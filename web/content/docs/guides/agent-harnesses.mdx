@@ -93,11 +93,13 @@ agentclash agent-harness failures summary
 # Per-execution classification
 agentclash agent-harness execution failure-review get <execution-id>
 agentclash agent-harness execution failure-review update <execution-id> \
-  --human-class flaky-test \
+  --human-class test_failure \
   --human-summary "Agent fixed the symptom but not the shared fixture."
 ```
 
 `failure-review update` also accepts suggested values (`--suggested-class`, `--suggested-summary`, `--suggested-source rules|llm`, `--suggested-confidence`) and JSON payloads (`--human-payload`, `--suggested-payload`, `--from-file`). At least one update flag is required.
+
+Failure classes (`--human-class`, `--suggested-class`, and `--failure-class` on `promote-task`) must be one of `setup`, `auth`, `tool_misuse`, `incomplete_implementation`, `no_op_diff`, `test_failure`, `overbroad_diff`, `no_pr`, `judge_failure`, `timeout`, `policy_privacy`, `infrastructure`, `none`, or `unknown`. Any other value is rejected.
 
 ## 5. Build a private task suite
 
@@ -133,7 +135,7 @@ agentclash agent-harness execution promote-task <execution-id> \
   --suite <suite-id> \
   --title "Flaky checkout under retry" \
   --public-prompt "Fix a flaky test in an order flow." \
-  --failure-class flaky-test \
+  --failure-class test_failure \
   --failure-summary "Shared fixture leaked state between tests."
 ```
 
