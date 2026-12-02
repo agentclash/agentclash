@@ -74,8 +74,6 @@ function isLoggedPublicOrContractPath(pathname: string): boolean {
     pathname === "/llms-full.txt" ||
     pathname === "/openapi.yaml" ||
     pathname === "/cli-schema.json" ||
-    pathname === "/schemas" ||
-    pathname.startsWith("/schemas/") ||
     isNoStorePublicPath(pathname)
   );
 }

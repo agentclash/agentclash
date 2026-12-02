@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getOpenAPI, HEAD as headOpenAPI } from "@/app/openapi.yaml/route";
-import { GET as getSchema, HEAD as headSchema } from "@/app/schemas/[...path]/route";
 import { GET as getCliSchema, HEAD as headCliSchema } from "@/app/cli-schema.json/route";
 
 afterEach(() => {
@@ -25,15 +24,6 @@ describe("machine contract routes", () => {
     const head = await headOpenAPI(request);
     expect(head.status).toBe(200);
     expect(await head.text()).toBe("");
-  });
-
-  it("rejects schemas outside the allowlist", async () => {
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const response = await getSchema(
-      new Request("https://www.agentclash.dev/schemas/../private.json"),
-      { params: Promise.resolve({ path: ["..", "private.json"] }) },
-    );
-    expect(response.status).toBe(404);
   });
 
   it("proxies the released CLI schema with one-hour caching", async () => {

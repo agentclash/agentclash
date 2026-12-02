@@ -19,7 +19,3 @@ export const PUBLIC_MACHINE_CONTRACTS = [
     contentType: "application/json",
   },
 ] as const satisfies readonly PublicMachineContract[];
-
-export const PUBLIC_SCHEMA_FILENAMES = PUBLIC_MACHINE_CONTRACTS.filter(
-  (contract) => contract.path.startsWith("/schemas/"),
-).map((contract) => contract.path.slice("/schemas/".length));
