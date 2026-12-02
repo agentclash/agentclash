@@ -1312,7 +1312,7 @@ function collectEnvRowsFromGo(filePath: string, sourceLabel: string) {
   };
 
   for (const match of source.matchAll(
-    /(?:envOrDefault|boolEnvOrDefault|int64EnvOrDefault|durationEnvOrDefault|durationSecondsEnvOrDefault)\("([^"]+)",\s*([^)]+)\)/g,
+    /\b\w*[eE]nvOrDefault\w*\("([^"]+)",\s*([^)]+)\)/g,
   )) {
     addRow(match[1], resolveFallback(match[2], consts));
   }

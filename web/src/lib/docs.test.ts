@@ -834,4 +834,23 @@ describe("agent skill docs", () => {
     expect(compare?.title).toBe("AgentClash vs prompt-evaluation tools");
     expect(compare?.searchText).toContain("prompt evaluation");
   });
+
+  it("lists env vars read through every *EnvOrDefault helper in the config reference", () => {
+    const content = getDocBySlug(["reference", "config"])?.content ?? "";
+
+    // intEnvOrDefault with literal and shifted defaults
+    expect(content).toContain("| `SANDBOX_MAX_CONCURRENT` | `0` |");
+    expect(content).toContain("| `SANDBOX_WARM_POOL_SIZE` | `0` |");
+    expect(content).toContain("| `SANDBOX_DOCKER_MAX_EXEC_OUTPUT_BYTES` | `4<<20` |");
+    // intEnvOrDefault with a const default resolved from the file
+    expect(content).toMatch(/\| `RUN_EVENT_INLINE_MAX_BYTES` \| `[^`]+` \|/);
+    expect(content).toMatch(/\| `WORKER_MAX_CONCURRENT_ACTIVITIES` \| `[^`]+` \|/);
+    expect(content).toMatch(/\| `WORKER_MAX_CONCURRENT_WORKFLOW_TASKS` \| `[^`]+` \|/);
+    // nonNegative* and duration*AllowZero helpers
+    expect(content).toContain("`AGENT_TRYOUT_ANONYMOUS_LIMIT`");
+    expect(content).toContain("`AGENT_TRYOUT_HOSTED_DAILY_SPEND_CAP_USD`");
+    expect(content).toContain("`WORKER_AGENT_TRYOUT_RETENTION_REAPER_INTERVAL`");
+    // pre-existing helpers still work
+    expect(content).toContain("`AGENT_TRYOUT_ANONYMOUS_WINDOW_SECONDS`");
+  });
 });
