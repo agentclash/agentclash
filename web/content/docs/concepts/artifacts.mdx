@@ -93,6 +93,16 @@ The upload path is multipart and supports:
 
 The download flow is intentionally indirect. The API returns a signed URL and expiry, then the actual file content is served through the public content endpoint. That keeps raw artifact content behind signed access rather than exposing direct permanent object URLs.
 
+## Artifacts from the CLI
+
+```bash
+agentclash artifact list --limit 20
+agentclash artifact upload ./cases.csv --type dataset --run <runId>
+agentclash artifact download <artifactId> -O cases.csv
+```
+
+`artifact upload` requires `--type`; `--metadata` (JSON), `--run`, and `--run-agent` are optional. `artifact download` writes to stdout by default so it can be piped; `-O` saves to a file. `artifact list` supports `--limit` (1-100) and `--offset`.
+
 ## Visibility and metadata matter
 
 Artifacts also carry `visibility` and arbitrary JSON `metadata`.
