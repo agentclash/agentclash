@@ -1,7 +1,7 @@
 ---
 title: "Top AI Agent Evaluation Tools in 2026: Prompt Evals vs Real-Task Gates"
 date: "2026-07-09"
-description: "A practical 2026 buyer guide to AI agent evaluation tools. Compare LangSmith, Braintrust, Maxim, MLflow, DeepEval, and open-source sandboxed agent evals with CI release gates."
+description: "A practical 2026 buyer guide to AI agent evaluation tools. Compare LangSmith, Braintrust, Maxim, MLflow, DeepEval, Inspect AI, and Harbor, and see when you need open-source sandboxed agent evals with Firecracker microVMs and CI release gates."
 author: "Atharva"
 ---
 
@@ -31,6 +31,17 @@ Most roundups optimize for (1) and (2). Production agent teams eventually need (
 
 None of those are "bad." They answer different questions. See the full matrix on [Compare](/compare).
 
+## Agent-native frameworks: Inspect AI and Harbor
+
+A separate class of tools already runs agents in real sandboxes. They are frameworks and harnesses you assemble yourself rather than a hosted release-gate product, but no 2026 shortlist is complete without them.
+
+| Tool | Best at | Trade-off |
+| --- | --- | --- |
+| [Inspect AI](/compare/agentclash-vs-inspect-ai) | UK AI Security Institute's open-source eval framework: composable datasets, solvers, and scorers, 200+ ready-made evals, and Docker, Kubernetes, Modal, Proxmox, or EC2 sandboxes | You build and operate the harness yourself; no managed same-task races, replay UI, or default CI regression gates |
+| [Harbor](/compare/agentclash-vs-harbor) | Terminal-Bench harness: run any agent on any model across parallel cloud sandboxes, with ATIF trajectories and RL rollouts | Benchmark-sweep oriented; no hosted scorecards, BYOK simplicity, or failure-to-regression promotion out of the box |
+
+Both are excellent and genuinely sandboxed, so the honest difference is altitude, not capability. Inspect AI and Harbor give you the parts to build rigorous agent evals in code. AgentClash wraps the same idea (a fresh Firecracker microVM per agent, same-task races, trajectory scorecards) in an MIT-licensed product with CI gates and a replay UI, so a team can run release gates this week without writing a harness.
+
 ## What "real-task agent evaluation" actually means
 
 A release-grade agent eval needs four properties:
@@ -44,7 +55,7 @@ That is the [AI agent evaluation platform](/platform/agent-evaluation) shape Age
 
 ## How to choose in one paragraph
 
-Keep LangSmith or Braintrust if you are still iterating prompts and datasets. Add Maxim or Phoenix if observability is the bottleneck. Reach for DeepEval or MLflow when you want code-first scorers inside an existing test or MLOps stack. Add a sandboxed agent eval layer when tool-using agents can pass a demo and still fail the job under policy, cost, or artifact checks.
+Keep LangSmith or Braintrust if you are still iterating prompts and datasets. Add Maxim or Phoenix if observability is the bottleneck. Reach for DeepEval or MLflow when you want code-first scorers inside an existing test or MLOps stack. Pick Inspect AI or Harbor when you want to author and run sandboxed agent evals yourself as code. Add AgentClash when tool-using agents can pass a demo and still fail the job under policy, cost, or artifact checks, and you want sandboxed same-task races, replay evidence, and CI release gates without building the harness.
 
 ## A minimal release-gate checklist
 
@@ -60,7 +71,7 @@ If you want the open-source path: install the CLI (`npm i -g agentclash`), follo
 
 ### What is the best open source AI agent evaluation tool in 2026?
 
-It depends on the unit you evaluate. DeepEval and MLflow are strong for metric libraries and experiment tracking. AgentClash is the open-source option when you need sandboxed same-task agent runs, replay evidence, and PR release gates.
+It depends on the unit you evaluate. DeepEval and MLflow are strong for metric libraries and experiment tracking, and Inspect AI and Harbor are strong open-source frameworks for sandboxed agent evals. AgentClash is the open-source option when you need sandboxed same-task agent runs, replay evidence, and PR release gates as a managed product rather than a harness you assemble yourself.
 
 ### Is LangSmith enough for agent evaluation?
 
@@ -69,3 +80,15 @@ LangSmith is excellent for tracing and prompt/dataset evals in the LangChain eco
 ### How is AgentClash different from Maxim AI or MLflow?
 
 Maxim is a hosted lifecycle suite. MLflow is an MLOps platform with pluggable scorers. AgentClash focuses on MIT-licensed, BYOK agent evaluation: real tasks in a fresh sandbox, trajectory scorecards, and CI gates. Many teams use them together.
+
+### Is Inspect AI enough for agent evaluation?
+
+Inspect AI is a serious open-source framework from the UK AI Security Institute, with real sandboxes (Docker, Kubernetes, Modal, Proxmox, EC2), 200+ ready-made evals, and multi-agent support. It is enough when you want to author and run rigorous evals in Python yourself. Teams add AgentClash when they want the same sandboxed evaluation as a managed product: same-task Firecracker races, replay scorecards, and CI regression gates without writing a harness.
+
+### How is AgentClash different from Harbor?
+
+Harbor is the open-source harness from the creators of Terminal-Bench: it runs any agent on any model across parallel cloud sandboxes and records trajectories for evals and RL. AgentClash is a self-hostable product focused on release gates. It freezes your own private tasks and production failures into challenge packs, races candidates in fresh Firecracker microVMs, and fails the PR when the trajectory regresses. Many teams use Harbor for benchmark sweeps and AgentClash for CI release evidence.
+
+### What is the best sandboxed agent evaluation tool in 2026?
+
+Inspect AI and Harbor are the strongest open-source frameworks for sandboxed agent evals, and AgentClash is the open-source product built on the same idea: a fresh Firecracker microVM per agent, same-task concurrent races, trajectory scorecards, and CI gates. Choose a framework when you want to build the harness in code. Choose AgentClash when you want release gates running this week.
