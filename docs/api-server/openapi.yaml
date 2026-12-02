@@ -329,7 +329,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/VibeSession' }
-        '400': { description: Invalid edit, non-executable plan, or unsupported evaluation coverage }
+        '400': { description: 'Invalid edit, non-executable plan, or unsupported evaluation coverage' }
         '409': { description: Stale revision or pending operation/approval }
   /v1/vibe/sessions/{sessionId}/messages:
     post:
@@ -374,8 +374,8 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/VibeOperation' }
         '400': { description: 'Invalid request or missing task brief, unusable artifact or evaluation' }
-        '409': { description: Revision, identity or execution-state conflict }
-        '429': { description: Trial, rate or capacity limit }
+        '409': { description: 'Revision, identity or execution-state conflict' }
+        '429': { description: 'Trial, rate or capacity limit' }
   /v1/vibe/sessions/{sessionId}/save:
     post:
       operationId: saveVibeDraft
@@ -7894,7 +7894,7 @@ components:
       type: object
       properties:
         mode: { type: string, enum: [exploring, idea, existing] }
-        stack: { type: string, description: User-reported context, not verified deployment evidence }
+        stack: { type: string, description: 'User-reported context, not verified deployment evidence' }
         evidence: { type: string }
         preview_consent: { type: boolean, description: Set only by an explicit user edit }
     VibeRequirement:
@@ -7967,7 +7967,7 @@ components:
         models: { $ref: '#/components/schemas/VibeModels' }
         baseline_id: { type: string, format: uuid }
         max_cost_nano_usd: { type: integer, format: int64 }
-        actual_cost_nano_usd: { type: integer, format: int64, nullable: true }
+        actual_cost_nano_usd: { type: [integer, "null"], format: int64 }
         model_calls: { type: integer }
         results: { type: array, items: { type: object } }
         error:
@@ -10978,6 +10978,9 @@ components:
                 const: custom
             required: [provider_key]
           then:
+            properties:
+              base_url:
+                type: string
             required: [base_url]
       properties:
         provider_key:
