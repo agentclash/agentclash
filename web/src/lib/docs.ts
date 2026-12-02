@@ -418,6 +418,13 @@ export const DOCS_NAV: DocNavSection[] = [
         slug: ["guides", "use-with-ai-tools"],
         href: "/docs/guides/use-with-ai-tools",
       },
+      {
+        title: "Organizations and workspaces",
+        description:
+          "Create and manage organizations, workspaces, and their members from the CLI, and choose the default workspace.",
+        slug: ["guides", "orgs-and-workspaces"],
+        href: "/docs/guides/orgs-and-workspaces",
+      },
     ],
   },
   {
