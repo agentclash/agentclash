@@ -5,6 +5,7 @@ import {
   collectBackendExampleRowsFromSource,
   collectEnvRowsFromGo,
   collectEnvRowsFromSource,
+  readCallArgument,
   collectBackendExampleRows,
   loadCLISchema,
   renderConfigReference,
@@ -357,9 +358,93 @@ describe("env row collection properties", () => {
 describe("const parsing edge cases", () => {
   it("only strips a trailing comma and keeps inner commas", () => {
     const consts = parseConstMap("const (\n\th = f(1,2),\n)\nconst g = f(3,4),\nconst k = 77");
-    expect(consts.get("h")).toBe("f(1,2");
+    expect(consts.get("h")).toBe("f(1,2)");
     expect(consts.get("g")).toBe("f(3,4)");
     expect(consts.get("k")).toBe("77");
+  });
+
+  it("reads arbitrarily nested call arguments up to the closing parenthesis", () => {
+    const expr: fc.Arbitrary<string> = fc.letrec<{ e: string }>((tie) => ({
+      e: fc.oneof(
+        { depthSize: "small", withCrossShrink: true },
+        fc.stringMatching(/^[A-Za-z0-9_.*+ ]{1,8}$/).filter((v) => v.trim().length > 0),
+        fc.tuple(fc.stringMatching(/^[A-Za-z_]\w{0,5}$/), fc.array(tie("e"), { maxLength: 3 })).map(
+          ([fn, args]) => `${fn}(${args.join(", ")})`,
+        ),
+      ),
+    })).e;
+    fc.assert(
+      fc.property(expr, (value) => {
+        const prefix = 'x := intEnvOrDefault("N", ';
+        const src = `${prefix}${value}) + rest()`;
+        const start = prefix.length;
+        expect(readCallArgument(src, start)).toBe(value);
+      }),
+    );
+  });
+
+  it("keeps call-expression defaults whole", () => {
+    const rows = collectEnvRowsFromSource(
+      [
+        'id, err := envOrDefault("WORKER_IDENTITY", defaultWorkerIdentity())',
+        'n, err := intEnvOrDefault("MAX", int(math.Max(1, 2)))',
+        'p, err := envOrDefault("PATH_SEP", ")")',
+        'q, err := envOrDefault("UNCLOSED", "x"',
+        'd, err := durationEnvOrDefault("WAIT", time.Duration(5) * time.Second)',
+      ].join("\n"),
+      "s",
+    );
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.defaultValue]))).toEqual({
+      WORKER_IDENTITY: "defaultWorkerIdentity()",
+      MAX: "int(math.Max(1, 2))",
+      PATH_SEP: '")"',
+      WAIT: "time.Duration(5) * time.Second",
+    });
+  });
+
+  it("skips parentheses inside string, raw string and rune literals", () => {
+    const rows = collectEnvRowsFromSource(
+      [
+        'a, _ := envOrDefault("ESCAPED", "x\\")y")',
+        'b, _ := envOrDefault("RAW", `p\\)q`)',
+        "c, _ := envOrDefault(\"RUNE\", string(')'))",
+        'd, _ := envOrDefault("DQ", "(")',
+        'e, _ := envOrDefault("RAW_TRAILING_BACKSLASH", `C:\\dir\\`)',
+      ].join("\n"),
+      "s",
+    );
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.defaultValue]))).toEqual({
+      ESCAPED: '"x\\")y"',
+      RAW: "`p\\)q`",
+      RUNE: "string(')')",
+      DQ: '"("',
+      RAW_TRAILING_BACKSLASH: "`C:\\dir\\`",
+    });
+  });
+
+  it("only reads const blocks that start a line", () => {
+    const consts = parseConstMap("x := fooconst (\n\tz = 1\n)\nconst (\n\ty = 2\n)");
+    expect(consts.has("z")).toBe(false);
+    expect(consts.get("y")).toBe("2");
+  });
+
+  it("reads a whole const block even when values or comments contain parentheses", () => {
+    const source = [
+      "const (",
+      "\ta = time.Duration(5) * time.Minute",
+      "\t// Swept hourly (default 24h, cleared on claim).",
+      "\tb = time.Hour",
+      "",
+      "\tc    = 100",
+      ")",
+      "",
+      "func f() (int, error) { return 0, nil }",
+    ].join("\n");
+    const consts = parseConstMap(source);
+    expect(consts.get("a")).toBe("time.Duration(5) * time.Minute");
+    expect(consts.get("b")).toBe("time.Hour");
+    expect(consts.get("c")).toBe("100");
+    expect(consts.size).toBe(3);
   });
 
   it("tolerates odd spacing and ignores non-assignment lines", () => {

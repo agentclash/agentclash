@@ -5,7 +5,7 @@ const config = {
   testRunner: "vitest",
   plugins: ["@stryker-mutator/vitest-runner"],
   vitest: { configFile: "vitest.stryker.config.ts" },
-  mutate: ["src/lib/docs.ts:1166-1406"],
+  mutate: ["src/lib/docs.ts:1166-1439"],
   inPlace: true,
   coverageAnalysis: "perTest",
   reporters: ["clear-text", "progress"],

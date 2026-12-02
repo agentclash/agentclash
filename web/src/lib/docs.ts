@@ -1268,7 +1268,7 @@ function renderCLIReference() {
 
 export function parseConstMap(source: string) {
   const values = new Map<string, string>();
-  const constBlocks = [...source.matchAll(/const\s*\(([\s\S]*?)\)/g)].map(
+  const constBlocks = [...source.matchAll(/^const\s*\(([\s\S]*?)^\)/gm)].map(
     (match) => match[1],
   );
 
@@ -1301,6 +1301,37 @@ export function collectEnvRowsFromGo(filePath: string, sourceLabel: string) {
   return collectEnvRowsFromSource(fs.readFileSync(filePath, "utf-8"), sourceLabel);
 }
 
+// Reads a Go call argument starting at `start` up to the call's closing
+// parenthesis, keeping nested calls and string literals whole. Returns null
+// when the call is never closed.
+export function readCallArgument(source: string, start: number): string | null {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let i = start; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      if (ch === "\\" && quote !== "`") {
+        i++;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "`" || ch === "'") {
+      quote = ch;
+    } else if (ch === "(") {
+      depth++;
+    } else if (ch === ")") {
+      if (depth === 0) {
+        const value = source.slice(start, i);
+        return value.trim() ? value : null;
+      }
+      depth--;
+    }
+  }
+  return null;
+}
+
 export function collectEnvRowsFromSource(source: string, sourceLabel: string) {
   const consts = parseConstMap(source);
   const rows = new Map<string, EnvRow>();
@@ -1315,10 +1346,11 @@ export function collectEnvRowsFromSource(source: string, sourceLabel: string) {
     });
   };
 
-  for (const match of source.matchAll(
-    /\b\w*[eE]nvOrDefault\w*\("([^"]+)",\s*([^)]+)\)/g,
-  )) {
-    addRow(match[1], resolveFallback(match[2], consts));
+  for (const match of source.matchAll(/\b\w*[eE]nvOrDefault\w*\("([^"]+)",\s*/g)) {
+    const fallback = readCallArgument(source, match.index + match[0].length);
+    if (fallback) {
+      addRow(match[1], resolveFallback(fallback, consts));
+    }
   }
 
   for (const match of source.matchAll(/(?:os\.(?:Getenv|LookupEnv)|optionalEnv)\("([^"]+)"\)/g)) {

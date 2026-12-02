@@ -848,6 +848,11 @@ describe("agent skill docs", () => {
     expect(content).toMatch(/\| `RUN_EVENT_INLINE_MAX_BYTES` \| `[^`]+` \|/);
     expect(content).toMatch(/\| `WORKER_MAX_CONCURRENT_ACTIVITIES` \| `[^`]+` \|/);
     expect(content).toMatch(/\| `WORKER_MAX_CONCURRENT_WORKFLOW_TASKS` \| `[^`]+` \|/);
+    // every local `default*` constant must resolve to its value, not its name
+    expect(content).not.toMatch(/\| `default[A-Z]\w*` \|/);
+    // call-expression defaults keep their parentheses
+    expect(content).toContain("| `WORKER_IDENTITY` | `defaultWorkerIdentity()` |");
+    expect(content).not.toMatch(/\| `[^`]*\(` \|/);
     // nonNegative* and duration*AllowZero helpers
     expect(content).toContain("`AGENT_TRYOUT_ANONYMOUS_LIMIT`");
     expect(content).toContain("`AGENT_TRYOUT_HOSTED_DAILY_SPEND_CAP_USD`");
