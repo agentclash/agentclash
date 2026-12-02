@@ -335,6 +335,13 @@ export const DOCS_NAV: DocNavSection[] = [
         href: "/docs/guides/builds-and-versions",
       },
       {
+        title: "Connectors",
+        description:
+          "Connect an application you already run to AgentClash over HTTP, review the approval step, and revoke access.",
+        slug: ["guides", "connectors"],
+        href: "/docs/guides/connectors",
+      },
+      {
         title: "Interpret Results",
         description:
           "Read timelines, scorecards, and ranking changes without getting lost in raw event volume.",
