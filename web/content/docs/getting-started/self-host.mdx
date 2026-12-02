@@ -1,7 +1,7 @@
 ---
 title: Self-Host Starter
 description: Bring up the local AgentClash stack with the repo’s existing scripts and understand which dependencies are mandatory versus optional.
-dateModified: 2026-08-20
+dateModified: 2026-12-03
 ---
 
 This is the shortest honest path to a local AgentClash environment today. It is based on the repo’s existing development scripts, not an imagined one-click installer.
@@ -14,7 +14,7 @@ This is the shortest honest path to a local AgentClash environment today. It is 
 
 ## Prerequisites
 
-- Go `1.25+`
+- Go `1.26.10+`
 - Docker
 - Node.js `22`
 - `pnpm`
@@ -26,10 +26,13 @@ the host CLI only as a fallback when it is installed.
 
 <Callout type="info">
   Just want to look around? The local stack runs with **zero external API
-  keys** — auth is stubbed, the sandbox provider is a no-op, and a throwaway
-  secrets key is generated at boot. Runs queue but won't execute until you set
-  a sandbox provider key (e.g. `E2B_API_KEY`) and a model-provider key, and
-  invite emails are logged instead of sent. Everything else works. See
+  keys** — auth is stubbed, the sandbox provider is `unconfigured`, and a
+  throwaway secrets key is generated at boot. Runs will not execute: with the
+  `unconfigured` provider, native runs fail with a sandbox error rather than
+  queue. To execute them, set `SANDBOX_PROVIDER=e2b` together with
+  `E2B_API_KEY` (and `E2B_TEMPLATE_ID`), or `SANDBOX_PROVIDER=docker` to use
+  local Docker without E2B, plus a model-provider key. Setting `E2B_API_KEY`
+  alone is not enough. Invite emails are logged instead of sent. Everything else works. See
   [Runs with zero API keys](https://github.com/agentclash/agentclash/blob/main/CONTRIBUTING.md#runs-with-zero-api-keys)
   in `CONTRIBUTING.md` for the full picture, including which env vars matter.
 </Callout>
@@ -100,22 +103,23 @@ Back in the repo root:
   throwaway local Postgres, never a database with data you care about.
 </Callout>
 
-Without a real sandbox provider such as E2B, native runs can still be created, but the model-backed execution path will not complete successfully.
+Without a sandbox provider (E2B, Docker, or Kubernetes), native runs can still be created, but they fail with a `sandbox_error` when execution starts.
 
 ## Required vs optional services
 
 - Managed local stack: PostgreSQL, Redis, Temporal, API server, worker
 - Redis can degrade gracefully in the backend, but the standard contributor
   lifecycle starts and reports it with the other four services
-- Optional: E2B for sandboxed native execution
+- Required for native execution: a sandbox provider (`SANDBOX_PROVIDER` = `e2b`, `docker`, or `kubernetes`)
 - Optional: S3-compatible storage for production artifact storage
 
 ## Production notes
 
 Documented production building blocks today include:
 
-- Railway for the API server and worker (simpler hosted path)
-- Helm chart + KEDA for Kubernetes ([Self-host at scale](/docs/fleet/self-host-scale))
+- Helm chart in `deploy/helm/agentclash` for Kubernetes ([self-host guide](https://github.com/agentclash/agentclash/blob/main/docs/deployment/self-host-kubernetes.md))
+- Single-host Docker Compose under `deploy/aws/` ([AWS EC2 guide](https://github.com/agentclash/agentclash/blob/main/docs/deployment/aws-ec2.md))
+- KEDA worker autoscaling on Kubernetes ([Self-host at scale](/docs/fleet/self-host-scale))
 - Temporal Cloud or self-hosted Temporal for orchestration
 - Vercel for `web/`
 - S3-compatible storage for artifacts
