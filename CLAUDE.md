@@ -88,10 +88,15 @@ make db-psql                       # Open psql shell
 ### Full Local Stack
 
 ```bash
-./scripts/dev/start-local-stack.sh  # Starts Postgres, Temporal, API, worker
+make setup   # installs deps, starts Postgres + Redis, runs migrations
+make start   # boots Postgres, Redis, Temporal, API server, and worker
 ```
 
-Requires: Go 1.26.10+, Docker, Temporal CLI (`brew install temporal`).
+Use `make status`, `make logs`, and `make stop` to inspect and shut down the
+stack. `./scripts/dev/start-local-stack.sh` is a compatibility wrapper around
+`make start`. Requires: Go 1.26.10+ and Docker. The host Temporal CLI
+(`brew install temporal`) is optional — it is only a fallback; `make start` runs
+Temporal in Docker.
 
 ## Architecture
 
@@ -150,7 +155,8 @@ Production uses WorkOS AuthKit. Local dev uses `AUTH_MODE=dev` which reads `X-De
 
 ## Key Conventions
 
-- Go module paths: `github.com/agentclash/agentclash/backend` and `github.com/agentclash/agentclash/cli`. Two separate modules — migrations and refactors must touch both and run builds/tests from each directory.
+- Go module paths: `github.com/agentclash/agentclash/backend`, `github.com/agentclash/agentclash/cli`, and `github.com/agentclash/agentclash/runtime`. Three separate modules — migrations and refactors that span them must run builds/tests from each directory.
+- `make check` builds, vets/lints, type-checks, and tests all four modules (`backend/`, `cli/`, `runtime/`, `web/`).
 - License: **MIT** (OSI-approved). Use `"MIT"` in npm `package.json` and `MIT` in other metadata; see root `LICENSE`.
 - Migrations: goose format (`-- +goose Up` / `-- +goose Down`) in `backend/db/migrations/`
 - All dependencies are constructor-injected; no global state

@@ -4,7 +4,7 @@ A living checklist for driving discovery and adoption. Tick items as they ship.
 Items marked **(admin)** need repo owner or maintain access.
 
 ## Discoverability (high leverage, low effort)
-- [ ] **(admin)** Set repo **topics**: `ai-agents`, `llm`, `agent-evaluation`, `evals`,
+- [x] **(admin)** Set repo **topics**: `ai-agents`, `llm`, `agent-evaluation`, `evals`,
       `llmops`, `ci`, `golang`, `nextjs`, `temporal`, `open-source`
       (`gh repo edit agentclash/agentclash --add-topic ai-agents …`).
 - [x] **(admin)** Repo **description** tightened and **homepage** set to
@@ -14,7 +14,7 @@ Items marked **(admin)** need repo owner or maintain access.
 
 ## README assets
 - [x] Star-history chart embedded.
-- [x] "Open in GitHub Codespaces" badge.
+- [x] Codespaces link in README (text link, no badge).
 - [x] "Try in 60 seconds" block.
 - [ ] **Demo cast:** record an [asciinema](https://asciinema.org) cast of
       `agentclash eval start --follow`, commit under `docs/assets/`, and embed it

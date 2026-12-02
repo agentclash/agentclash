@@ -8,12 +8,12 @@ This is a localhost-only development setup. It is not production readiness, real
 
 ## Tools and dependencies
 
-Use Go 1.25.5, Node 22, Docker/Compose (supporting `!override`), PostgreSQL client tools, Python 3 and GCC. Read `CONTRIBUTING.md`, `scripts/dev/bootstrap.sh` and `scripts/dev/local-stack.sh` for the wider repository setup. This machine uses Docker Desktop's Linux context.
+Use Go 1.26.10, Node 22, Docker/Compose (supporting `!override`), PostgreSQL client tools, Python 3 and GCC. Read `CONTRIBUTING.md`, `scripts/dev/bootstrap.sh` and `scripts/dev/local-stack.sh` for the wider repository setup. This machine uses Docker Desktop's Linux context.
 
 ```bash
 cd /home/tenxcoder/agentclash-vibe-evals
 export PATH="$HOME/.nvm/versions/node/v22.14.0/bin:/usr/local/go/bin:$PATH"
-export GOTOOLCHAIN=go1.25.5
+export GOTOOLCHAIN=go1.26.10
 go version
 node --version
 docker compose version

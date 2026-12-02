@@ -172,34 +172,35 @@ Supported CLI integration hosts are `claude`, `codex`, `cursor`, `openclaw`, `he
 
 ## Local Development
 
-AgentClash is a monorepo:
+AgentClash is a monorepo with four parts:
 
 - `backend/` - Go API server and Temporal worker.
 - `cli/` - Go CLI module published through the `agentclash` npm package.
+- `runtime/` - Go shared engine library (challenge packs, providers, sandbox, scoring, run events). Both `backend/` and `cli/` consume it through `replace` directives.
 - `web/` - Next.js marketing, app, and docs site.
 
-Run CLI checks from `cli/`:
+`make check` runs every module (`backend/`, `cli/`, `runtime/`, `web/`). Go commands run from inside each Go module directory (`cd cli`, `cd runtime`, `cd backend`), because they are separate modules.
 
-```bash
-cd cli
-go build ./...
-go vet ./...
-go test -short -race -count=1 ./...
-```
-
-For the full stack, start with [self-host](https://www.agentclash.dev/docs/getting-started/self-host), [local API development](docs/api-server/local-development.md), and the repo-specific guidance in [AGENTS.md](AGENTS.md).
+For the full setup, tiered approach, and build/test commands, see
+[CONTRIBUTING.md](CONTRIBUTING.md). For the full stack, start with
+[self-host](https://www.agentclash.dev/docs/getting-started/self-host),
+[local API development](docs/api-server/local-development.md), and the
+repo-specific guidance in [AGENTS.md](AGENTS.md).
 
 ## Contributing
 
 New contributors are welcome — and **most contributions don't need the backend**.
 Docs and web work need only Node + pnpm; CLI work needs only Go against the hosted
-API. See [CONTRIBUTING.md](CONTRIBUTING.md) for the tiered setup, or
+API. Comment on an issue to claim it, then follow
+[Your first pull request](CONTRIBUTING.md#your-first-pull-request). See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the tiered setup, or
 [open it in Codespaces](https://codespaces.new/agentclash/agentclash) for a
 ready-to-code environment.
 
 Looking for a first task? Check the
 [`good first issue`](https://github.com/agentclash/agentclash/labels/good%20first%20issue)
-label.
+and [`help wanted`](https://github.com/agentclash/agentclash/labels/help%20wanted)
+labels.
 
 ## Star AgentClash
 
@@ -217,7 +218,10 @@ for the full list.
 
 - [Contributing](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Governance](GOVERNANCE.md)
+- [Support](SUPPORT.md)
 - [Security policy](SECURITY.md)
+- [Roadmap](ROADMAP.md)
 - [CLI distribution](docs/cli-distribution.md)
 - [License](LICENSE)
 
