@@ -68,12 +68,12 @@ task-specific scoring.
 The catalog is embedded in the backend. To add a pack:
 
 1. Drop a complete, runnable bundle at
-   `backend/internal/challengepack/catalog/<slug>.yaml`. Keep it **asset-free**
+   `runtime/challengepack/catalog/<slug>.yaml`. Keep it **asset-free**
    (inline fixtures only) — artifact-backed assets can't be instantiated into a
    workspace.
 2. Add an editorial entry (category, tags, est. cost/runtime) to
-   `catalogMetadata` in `backend/internal/challengepack/catalog.go`.
-3. `go test ./internal/challengepack/` enforces the invariants: every pack
+   `catalogMetadata` in `runtime/challengepack/catalog.go`.
+3. `cd runtime && go test ./challengepack/...` enforces the invariants: every pack
    parses, validates, composes a manifest, is asset-free, has matching metadata,
    and round-trips through the builder (decompile → recompose).
 

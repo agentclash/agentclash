@@ -1,7 +1,7 @@
 ---
 title: Replay and Scorecards
 description: Understand how run events become a readable timeline, a defensible score, and a reusable evidence trail.
-dateModified: 2026-06-01
+dateModified: 2026-12-02
 ---
 
 Replay is the ordered event history of a run. Scorecards are the condensed judgments and summaries built from that evidence.
@@ -44,6 +44,15 @@ The fastest useful workflow is:
 4. compare against another run only after you trust the evidence on each side
 
 That sequence sounds basic, but it prevents a common failure mode: overreacting to a single score change without checking whether the underlying run actually exercised the same path.
+
+## Replay from the CLI
+
+```bash
+agentclash replay get <runAgentId> --limit 50 --cursor 0
+agentclash replay triage <runId> --agent <run-agent-id-or-label>
+```
+
+`replay get` pages through the replay steps of one run agent (1-200 per page, default 50). `replay triage` summarizes ranking, failures, scorecard, replay, and artifacts in one view for debugging; `--limit` sets how many replay steps to include (1-50, default 5) and `--cursor` the starting step.
 
 ## See also
 

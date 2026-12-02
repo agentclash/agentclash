@@ -4,117 +4,92 @@ Established from the landing page (landing-2). These tokens and patterns apply t
 
 ## Aesthetic Direction
 
-**Editorial precision meets dev tool.** Serif headlines for page titles, monospace for data, sans-serif for everything else. Warm palette. Centered layouts for marketing, left-aligned data for dashboards. The product should feel like a well-made instrument, not a flashy SaaS template.
+**Neutral graphite, dev-tool precision.** One sans family for UI, monospace for data, near-monochrome neutral surfaces. The app is dark by default (`<html class="dark">`). Centered layouts for marketing, left-aligned data for dashboards. The product should feel like a well-made instrument, not a flashy SaaS template.
 
-Inspirations: Resend (editorial warmth), Anthropic (terracotta accent), Linear (hierarchical opacity), Stripe (confidence through restraint).
+The source of truth is `web/src/app/globals.css` (tokens) and `web/src/app/layout.tsx` (fonts). The tokens follow the shadcn/ui convention, so components consume them through Tailwind utilities (`bg-background`, `text-muted-foreground`, `border-border`, ...).
+
+Inspirations: Linear (hierarchical opacity), Vercel/Geist (neutral restraint), Stripe (confidence through restraint).
 
 ---
 
 ## Typography
 
-Three font families. Each has a specific role.
+### Sans: Geist
 
-### Display: Instrument Serif
+- **Where:** Everything in the product UI: titles, paragraphs, buttons, labels, navigation, form fields
+- **Weight range:** 400 (body), 500 (emphasis), 600 (headings, strong labels)
+- **CSS variable:** `--font-sans` (applied via `font-sans` on `<html>`; Tailwind `--font-heading` also maps to it)
+- **Import:** `Geist` from `next/font/google`
 
-- **Where:** Page titles, section headings, hero text
-- **Weight:** 400 (regular only — this font is elegant at normal weight)
-- **CSS variable:** `--font-display`
-- **Google Fonts import:** `Instrument_Serif`, weight 400
-
-### Body: DM Sans
-
-- **Where:** Paragraphs, buttons, labels, navigation, form fields, descriptions
-- **Weight range:** 400 (body), 500 (emphasis), 600 (strong labels)
-- **CSS variable:** `--font-body`
-- **Google Fonts import:** `DM_Sans`
-
-### Mono: JetBrains Mono
+### Mono: Geist Mono
 
 - **Where:** Data tables, scorecard numbers, comparison deltas, replay events, code, terminal output, metric values
-- **Weight range:** 400 (data), 500 (column headers), 600 (highlighted values like deltas)
-- **CSS variable:** `--font-mono`
-- **Google Fonts import:** `JetBrains_Mono`, weights 400/500/600
+- **CSS variable:** `--font-race-mono` (`Geist_Mono`)
+- Docs prose code uses `--font-mono` (IBM Plex Mono, weights 400/500)
+
+### Marketing-only faces
+
+`layout.tsx` still loads a few families for the landing page, 404 and docs. They are not part of the app UI system:
+
+- `--font-display`: Instrument Serif (400) for marketing and docs headlines
+- `--font-body`: DM Sans
+- `--font-race-display`: Fraunces for race mode
+
+Do not use them in workspace pages.
 
 ### Usage rules
 
-- **Never** use the display font for body text or data
-- **Never** use the body font for numeric data in tables — always mono
-- **Never** use mono for marketing copy or descriptions
-- Page titles: display font
-- Section labels (uppercase small): body font, weight 600
-- Data tables: mono font throughout
-- Buttons: body font
-- Navigation: body font
+- Never use mono for marketing copy or descriptions
+- Use mono for numeric data in tables
+- Page titles, section labels, buttons and navigation use the sans font
+- Section labels (uppercase small): sans, weight 600
 
 ---
 
 ## Color
 
-Two themes: dark (default) and light. Both use warm tones — no pure black, no pure white.
+The app is dark by default. A light token set exists on `:root`, and the `.dark` class (set on `<html>`) overrides it. All core tokens are neutral oklch values with zero chroma (the "Graphite" palette), so there is no warm tint. Vibe Evals surfaces layer their own graphite canvas on top (`--vibe-bg` in `web/src/components/vibe/project-workspace.css`).
 
-### Dark theme
-
-```css
---bg: #14120F;               /* warm near-black, not #000 */
---bg-alt: #1A1815;            /* alternate section background */
---border: rgba(237,233,225,0.06);
---text-1: #EDE9E1;            /* primary text — warm off-white */
---text-2: rgba(237,233,225,0.55);  /* secondary — descriptions, body */
---text-3: rgba(237,233,225,0.28);  /* tertiary — labels, muted */
---text-4: rgba(237,233,225,0.12);  /* quaternary — section headers, dividers */
---accent: #D97757;            /* terracotta — CTAs, warnings, emphasis */
---surface: rgba(237,233,225,0.03); /* card/panel backgrounds */
-```
-
-### Light theme
+### Core tokens (dark, the default)
 
 ```css
---bg: #FAF8F5;               /* warm off-white, not #fff */
---bg-alt: #F0EDE8;            /* alternate section background */
---border: rgba(20,18,15,0.08);
---text-1: #1A1815;            /* primary text — warm near-black */
---text-2: rgba(26,24,21,0.55);
---text-3: rgba(26,24,21,0.28);
---text-4: rgba(26,24,21,0.1);
---accent: #C4593C;            /* darker terracotta for light backgrounds */
---surface: rgba(20,18,15,0.025);
+--background: oklch(0.078 0 0);          /* near-black canvas */
+--foreground: oklch(0.985 0 0);          /* primary text */
+--card: oklch(0.205 0 0);                /* cards, popovers */
+--primary: oklch(0.922 0 0);             /* primary buttons */
+--primary-foreground: oklch(0.205 0 0);
+--secondary: oklch(0.269 0 0);
+--muted: oklch(0.269 0 0);               /* muted surfaces */
+--muted-foreground: oklch(0.708 0 0);    /* secondary text */
+--accent: oklch(0.269 0 0);              /* hover / selected surface, NOT a brand color */
+--accent-foreground: oklch(0.985 0 0);
+--destructive: oklch(0.704 0.191 22.216);
+--border: oklch(1 0 0 / 10%);
+--input: oklch(1 0 0 / 15%);
+--ring: oklch(0.556 0 0);
+--radius: 0.625rem;
 ```
+
+Light values on `:root` use the same names (`--background: oklch(1 0 0)`, `--foreground: oklch(0.145 0 0)`, `--border: oklch(0.922 0 0)`, ...). Also defined: `--popover`, `--chart-1..5`, and `--sidebar*` variants.
 
 ### Text hierarchy
 
-Use the four text levels consistently:
-
 | Level | Token | When to use |
 |---|---|---|
-| `--text-1` | Primary | Headlines, important data, active states |
-| `--text-2` | Secondary | Body text, descriptions, most readable content |
-| `--text-3` | Tertiary | Labels, navigation items, muted information |
-| `--text-4` | Quaternary | Section headers (uppercase), divider labels, disabled states |
+| Primary | `text-foreground` | Headlines, important data, active states |
+| Secondary | `text-muted-foreground` | Descriptions, labels, muted information, section headers |
 
-**Rule:** Never hard-code gray hex values. Always use the opacity-based tokens. They adapt to both themes automatically.
+Rule: never hard-code gray hex values. Use the tokens so both themes keep working.
 
 ### Accent usage
 
-Terracotta (`--accent`) is used sparingly:
+`--accent` in the app is a neutral hover/selected surface, not a color accent. The old terracotta brand accent (`#D97757`) survives only as `--builder-warn` (with `--builder-warn-soft: rgba(217, 119, 87, 0.12)`), used sparingly for errors and warnings in the challenge-pack builder. The builder also has its own warm `--builder-*` set (`--builder-fg`, `--builder-surface`, `--builder-border`, ...) consumed via `builder-*` utilities.
 
-- Highlighted values (regression deltas, warnings)
-- CTAs on the landing page (but dashboards use `--text-1` for primary buttons)
-- The "clash" in "agentclash" logo
-- Release gate "WARN" badges
-- Emphasized words in prose ("_actually_ better")
+Use `--destructive` for destructive actions and failure states.
 
-**Do not** use accent for success states. Success is communicated through context (pass verdicts, completed statuses), not a green color. If a green is needed for explicit pass/fail badges, use `#22C55E` sparingly.
+### Semantic colors
 
-### Semantic colors (dashboards only)
-
-For dashboard UI that needs explicit pass/fail/warning states:
-
-```css
---status-pass: #22C55E;
---status-fail: #EF4444;
---status-warn: #D97757;       /* same as accent */
---status-pending: rgba(237,233,225,0.28); /* same as text-3 */
-```
+For UI that needs explicit pass/fail/warning states, reuse the existing status mapping in components (see `web/src/components/ui/badge.tsx` and `web/src/app/(workspace)/workspaces/[workspaceId]/compare/verdict-config.ts`) instead of adding new hex values. Pass is green, fail uses `--destructive`, warn uses `--builder-warn`.
 
 ---
 
@@ -134,9 +109,8 @@ No rigid spacing scale. Instead, follow these principles:
 ## Borders and Surfaces
 
 - **Border color:** `var(--border)` — very subtle, just enough to separate
-- **Border radius:** 6px for buttons, 8-10px for panels/tables, 4px for badges
-- **Surface background:** `var(--surface)` for table headers, panel backgrounds
-- **Alternate background:** `var(--bg-alt)` for alternating page sections
+- **Border radius:** derived from `--radius` (0.625rem): `rounded-md`/`rounded-lg` for buttons and panels, smaller for badges
+- **Surface background:** `bg-muted` / `bg-card` for table headers and panel backgrounds
 
 ---
 
@@ -149,11 +123,11 @@ This is the most important pattern — it appears in scorecards, comparisons, re
 ```
 ┌─ Header bar (surface bg, 10px 16px padding) ──────────────────┐
 │  [window dots]  title                           context label  │
-├─ Column headers (10px font, uppercase, text-4) ───────────────┤
+├─ Column headers (10px font, uppercase, muted) ───────────────┤
 │                              base      cand      delta         │
 ├─ Data rows (mono font, 13px, 7px 16px padding) ──────────────┤
 │  correctness                1.0000    1.0000      0.00         │
-│  reliability                1.0000    0.8000     −0.20  ←accent│
+│  reliability                1.0000    0.8000     −0.20  ←destructive│
 │  tokens                       847     1,178      +331          │
 ├─ Footer bar (surface bg) ─────────────────────────────────────┤
 │  label                                    VERDICT VALUE        │
@@ -165,11 +139,11 @@ This is the most important pattern — it appears in scorecards, comparisons, re
 - Entire table uses `--font-mono`
 - Numbers are right-aligned
 - Labels are left-aligned, lowercase
-- Column headers are uppercase, 10-11px, `--text-4`
+- Column headers are uppercase, 10-11px, `text-muted-foreground`
 - Header bar has three dot circles (window chrome) + title
 - Footer bar has verdict/summary
-- Negative deltas in `--accent` color
-- Positive/neutral deltas in `--text-2` or `--text-3`
+- Negative deltas in `--destructive` color
+- Positive/neutral deltas in `--muted-foreground` or `--muted-foreground`
 - Border between rows: `1px solid var(--border)`
 - Border radius on outer container: 10px
 
@@ -183,7 +157,7 @@ Used throughout landing and dashboard pages to introduce sections:
 WHAT AGENTCLASH DOES          ← 11px, font-weight 600
                                  letter-spacing 0.14em
                                  text-transform uppercase
-                                 color: var(--text-4)
+                                 color: var(--muted-foreground)
                                  margin-bottom: 24px
 ```
 
@@ -194,8 +168,8 @@ WHAT AGENTCLASH DOES          ← 11px, font-weight 600
 ### Primary (landing page)
 
 ```css
-background: var(--text-1);
-color: var(--bg);
+background: var(--foreground);
+color: var(--background);
 border-radius: 6px;
 font-size: 14px;
 font-weight: 500;
@@ -211,17 +185,17 @@ Same as landing page primary.
 ```css
 background: transparent;
 border: 1px solid var(--border);
-color: var(--text-2);
+color: var(--muted-foreground);
 border-radius: 6px;
 font-size: 13px;
 padding: 8px 20px;
 ```
 
-### Accent (rare — warnings, destructive)
+### Destructive (rare)
 
 ```css
-background: var(--accent);
-color: var(--bg);
+background: var(--destructive);
+color: var(--foreground);
 ```
 
 ---
@@ -243,14 +217,14 @@ border-radius: 4px;
 Variants:
 - **Pass:** `color: #22C55E; background: rgba(34,197,94,0.1)`
 - **Fail:** `color: #EF4444; background: rgba(239,68,68,0.1)`
-- **Warn:** `color: var(--accent); background: rgba(217,119,87,0.1)`
-- **Pending:** `color: var(--text-3); background: var(--surface)`
+- **Warn:** `color: var(--builder-warn); background: var(--builder-warn-soft)`
+- **Pending:** `color: var(--muted-foreground); background: var(--muted)`
 
 ---
 
 ## Theme Toggle
 
-Bottom-right fixed circle button, 44px, backdrop-blur, toggles `data-theme` attribute on `<html>`.
+The workspace app is always dark (`.dark` on `<html>`). There is no user-facing theme toggle.
 
 ---
 

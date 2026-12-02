@@ -107,8 +107,9 @@ They use the pinned Temporal SDK and an in-process gRPC service to verify
 plaintext development, bearer authentication over TLS, mTLS, server-name checks,
 CA trust, rejected client certificates and no plaintext fallback. All certificates
 and private keys are generated at test runtime and removed with temporary files.
-A real Temporal deployment, namespace and workflow/recovery rehearsal remain
-necessary before production cutover.
+Production has since cut over to the self-hosted Temporal server in the AWS
+Compose stack (see [aws-ec2.md](aws-ec2.md)); rehearse any change to the server,
+namespace or certificates against a real deployment before applying it.
 
 References: [Temporal Go client connection options](https://pkg.go.dev/go.temporal.io/sdk@v1.41.0/client#ConnectionOptions),
 [Temporal SDK API-key credentials](https://pkg.go.dev/go.temporal.io/sdk@v1.41.0/client#NewAPIKeyStaticCredentials).

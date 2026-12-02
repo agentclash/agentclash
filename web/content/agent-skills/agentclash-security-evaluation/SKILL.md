@@ -140,7 +140,7 @@ Posture: <0.0-1.0>
 Leaked: <count>/<total>
 Top incident kinds: <list>
 JSON artifact: <path or n/a>
-Next: agentclash eval-runner OR ci gate
+Next: the `agentclash-eval-runner` skill, or a CI gate
 ```
 
 ## Related Skills

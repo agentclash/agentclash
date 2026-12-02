@@ -1,7 +1,7 @@
 ---
 title: Try CLI — interactive terminal demos
 description: AgentClash primitive for one-click disposable terminal demos. README badges, E2B sandboxes, xterm.js.
-dateModified: 2026-06-01
+dateModified: 2026-12-02
 ---
 
 **Try CLI** is an AgentClash platform primitive: interactive, disposable terminal demos for CLI and TUI tools — including AI coding agents.
@@ -35,7 +35,7 @@ The build runs in E2B's cloud (Build System 2.0 — no local Docker). The demo's
 
 ## Auth: free demo, then bring-your-own
 
-**Anonymous free demo.** For agents that can run on AgentClash credentials, visitors can try them for a few minutes with **no login and no key**. The CLI is wired to a metered server-side gateway that holds AgentClash's provider keys, mints a short-lived spend-capped token per session, and never lets the real key into the sandbox. A durable Redis-backed daily ceiling is the hard backstop. **Grok CLI is the exception — it is key-only**, so you bring your own xAI API key from the first session.
+**Anonymous free demo.** For the agents wired to the gateway (Codex, Grok, Kimi K2, and Qwen3 Coder, when the operator has configured the matching provider key), visitors can try them for a few minutes with **no login and no key**. The CLI is wired to a metered server-side gateway that holds AgentClash's provider keys, mints a short-lived spend-capped token per session, and never lets the real key into the sandbox. A durable Redis-backed daily ceiling is the hard backstop. **Claude Code and OpenCode are bring-your-own only**: operator keys never enter their sandboxes, so you supply your own credentials from the first session.
 
 **Then sign in.** When the demo ends, signing in with AgentClash gives a longer session where you authenticate the CLI with your **own** account/key (running on your quota, not ours). We **never inject our keys** into the sandbox — that would violate provider terms and expose the key to anyone in the shell. Each demo's `auth:` block shows how to sign in with your own credentials:
 
@@ -94,7 +94,7 @@ try-cli/demos                 →  Curated demos (AI agents + dev tools)
 - 10 minute sessions (configurable per demo)
 - Max 3 concurrent sessions per IP (freed when a session ends)
 - Sandboxes destroyed on expiry — credentials wiped with them
-- Anonymous; AI agent demos use the visitor's own provider credentials (BYO)
+- Anonymous; the gateway-backed demos (Codex, Grok, Kimi K2, Qwen3 Coder) run on metered AgentClash credentials, while Claude Code and OpenCode use the visitor's own provider credentials (BYO)
 
 ## See also
 

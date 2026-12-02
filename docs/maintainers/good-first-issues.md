@@ -10,8 +10,8 @@ File one with the GitHub CLI. The `area:*` labels are live — `area:backend`,
 
 ```bash
 gh issue create \
-  --title "Add a /healthz/ready readiness probe" \
-  --label "good first issue" --label "area:backend" \
+  --title "Add an Examples block to agentclash --help" \
+  --label "good first issue" --label "area:cli" \
   --body-file - <<'EOF'
 ...acceptance criteria from below...
 EOF
@@ -21,20 +21,6 @@ EOF
 > `docs/maintainers/growth-checklist.md`.
 
 ---
-
-## Backend
-
-### 1. Add a `/healthz/ready` readiness probe
-**Labels:** `good first issue`, `area:backend`
-**Context:** Only `/healthz` (liveness) is registered (`backend/internal/api/server.go`,
-`backend/internal/api/health.go`). `/healthz/ready` already appears in the
-auth-skip test (`backend/internal/api/middleware_test.go:57`) but no route serves it.
-**Acceptance:**
-- `GET /healthz/ready` returns `200` with a small JSON body when Postgres and
-  Temporal are reachable, `503` otherwise.
-- Route registered next to `/healthz` in `server.go`.
-- Unit test covering ready/not-ready.
-- `docs/api-server/openapi.yaml` updated.
 
 ## CLI
 

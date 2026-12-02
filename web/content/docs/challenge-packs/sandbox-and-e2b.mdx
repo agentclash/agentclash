@@ -1,14 +1,14 @@
 ---
 title: Sandbox & E2B
 description: Pack sandbox fields, worker sandbox provider selection, and how native execution reaches E2B today.
-dateModified: 2026-06-01
+dateModified: 2026-12-02
 ---
 
-Native runs execute agent tool calls inside an isolated **sandbox provider** implementing `sandbox.Provider` (`backend/internal/sandbox/sandbox.go`). Production commonly uses **E2B** (`backend/internal/sandbox/e2b/provider.go`); local development may run **unconfigured** no-op providers so queues drain without real VMs.
+Native runs execute agent tool calls inside an isolated **sandbox provider** implementing `sandbox.Provider` (`runtime/sandbox/sandbox.go`). **E2B** (`backend/internal/sandbox/e2b/provider.go`) is the hosted default; `docker` and `kubernetes` providers (`runtime/sandbox/docker`, `runtime/sandbox/kubernetes`) are also supported. The worker picks one via `SANDBOX_PROVIDER`; the default `unconfigured` provider fails sandbox creation, so native runs error out rather than queue.
 
 ## Pack-level `version.sandbox`
 
-Set these under `version.sandbox` in your pack YAML (struct `SandboxConfig` in `backend/internal/challengepack/bundle.go`):
+Set these under `version.sandbox` in your pack YAML (struct `SandboxConfig` in `runtime/challengepack/bundle.go`):
 
 | Field | Purpose |
 | --- | --- |

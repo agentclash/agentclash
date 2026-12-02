@@ -1,7 +1,8 @@
 # Vibe Evals rollout and rollback
 
 Deploy the additive database schema and backend before exposing the workspace UI.
-This roadmap retains migrations 1–92; the CI roundtrip itself adds no migration.
+The CI roundtrip itself adds no migration; it relies on the migrations already on
+`main` (currently 00001 through 00101 in `backend/db/migrations`).
 Check the existing readiness response, including connector schema checks, using
 the deployment's configured dependencies. Liveness alone does not establish
 worker, funding, provider, email or PDF readiness.
