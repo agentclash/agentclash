@@ -263,6 +263,27 @@ agentclash challenge-pack draft compile <draft-id> --yaml-out support-eval.yaml
 agentclash challenge-pack draft publish <draft-id>
 ```
 
+Inspect, change, or remove a draft:
+
+```bash
+agentclash challenge-pack draft get <draft-id> --json
+agentclash challenge-pack draft update <draft-id> --composition-file composition.yaml
+agentclash challenge-pack draft delete <draft-id> --yes
+```
+
+`draft update` needs at least one of `--name`, `--execution-mode`, or `--composition-file`. `draft delete` cannot be undone; pass `--yes` for non-interactive use.
+
+## Start from the curated library
+
+Instead of authoring a pack, browse the curated library and add a pack to your workspace:
+
+```bash
+agentclash challenge-pack catalog list
+agentclash challenge-pack catalog use <slug>
+```
+
+`catalog use` adds the library pack to your workspace and makes it runnable.
+
 ## Verification
 
 You should now have:
