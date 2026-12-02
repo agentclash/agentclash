@@ -170,6 +170,36 @@ agentclash infra tool create --from-file tool.json
 
 That is separate from pack-defined composed tools. Do not mix those up in your mental model.
 
+## Inspect, archive, and delete resources
+
+Each infra resource has `get` and (where supported) removal commands:
+
+```bash
+agentclash infra provider-account get <PROVIDER_ACCOUNT_ID>
+agentclash infra provider-account delete <PROVIDER_ACCOUNT_ID>
+
+agentclash infra runtime-profile get <RUNTIME_PROFILE_ID>
+agentclash infra runtime-profile archive <RUNTIME_PROFILE_ID>
+
+agentclash infra tool get <TOOL_ID>
+```
+
+Runtime profiles are archived rather than deleted. Provider accounts are deleted with `provider-account delete`.
+
+## Routing and spend policies
+
+Routing policies and spend policies are workspace resources created from a JSON spec file and listed the same way as the other infra resources:
+
+```bash
+agentclash infra routing-policy create --from-file routing-policy.json
+agentclash infra routing-policy list
+
+agentclash infra spend-policy create --from-file spend-policy.json
+agentclash infra spend-policy list
+```
+
+Both commands only take `--from-file`; the spec shape is defined by the API (see the [OpenAPI spec](https://github.com/agentclash/agentclash/blob/main/docs/api-server/openapi.yaml)).
+
 ## Verification
 
 You should now have:
