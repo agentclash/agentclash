@@ -636,6 +636,308 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /v1/workspaces/{workspaceID}/agent-harnesses:
+    get:
+      operationId: listAgentHarnesses
+      tags: [AgentHarnesses]
+      summary: List Agent Harnesses
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Agent Harnesses in the workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      operationId: createAgentHarness
+      tags: [AgentHarnesses]
+      summary: Create an Agent Harness
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentHarnessRequest"
+      responses:
+        "201":
+          description: Agent Harness created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarness"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harnesses/{harnessID}:
+    get:
+      operationId: getAgentHarness
+      tags: [AgentHarnesses]
+      summary: Get an Agent Harness
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessID"
+      responses:
+        "200":
+          description: Agent Harness
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarness"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harnesses/{harnessID}/executions:
+    post:
+      operationId: startAgentHarnessExecution
+      tags: [AgentHarnesses]
+      summary: Start an Agent Harness execution
+      description: The request body is optional. Returns 429 when the workspace execution concurrency limit is exceeded.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessID"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartAgentHarnessExecutionRequest"
+      responses:
+        "201":
+          description: Execution created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarnessExecution"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-suites:
+    get:
+      operationId: listAgentHarnessSuites
+      tags: [AgentHarnesses]
+      summary: List Agent Harness suites
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Agent Harness suites
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessSuitesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      operationId: createAgentHarnessSuite
+      tags: [AgentHarnesses]
+      summary: Create an Agent Harness suite
+      description: Creates a suite with its first version. At least one task is required, and each task needs a title and task_prompt.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentHarnessSuiteRequest"
+      responses:
+        "201":
+          description: Suite created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarnessSuite"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-suites/{suiteID}/tasks:
+    get:
+      operationId: listAgentHarnessSuiteTasks
+      tags: [AgentHarnesses]
+      summary: List tasks in an Agent Harness suite
+      description: Returns public task fields only; task prompts and snapshots are not exposed.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessSuiteID"
+      responses:
+        "200":
+          description: Suite tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessSuiteTasksResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-suites/{suiteID}/runs:
+    post:
+      operationId: startAgentHarnessSuiteRun
+      tags: [AgentHarnesses]
+      summary: Run harnesses against an Agent Harness suite
+      description: Starts one execution per harness and task combination. Returns 429 when the workspace execution concurrency limit is exceeded.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessSuiteID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartAgentHarnessSuiteRunRequest"
+      responses:
+        "201":
+          description: Executions created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartAgentHarnessSuiteRunResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-executions:
+    get:
+      operationId: listAgentHarnessExecutions
+      tags: [AgentHarnesses]
+      summary: List Agent Harness executions
+      description: Each item includes its event timeline in `events`.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - name: harness_id
+          in: query
+          required: false
+          description: Only return executions of this harness.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Executions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessExecutionsResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-executions/{executionID}:
+    get:
+      operationId: getAgentHarnessExecution
+      tags: [AgentHarnesses]
+      summary: Get an Agent Harness execution
+      description: Includes the event timeline in `events`.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/ExecutionID"
+      responses:
+        "200":
+          description: Execution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarnessExecution"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/workspaces/{workspaceID}/agent-harness-executions/{executionID}/cancel:
     post:
       operationId: cancelAgentHarnessExecution
@@ -6798,6 +7100,26 @@ paths:
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
 
+  /v1/agent-build-version-templates:
+    get:
+      operationId: listAgentBuildVersionTemplates
+      tags: [AgentBuilds]
+      summary: List agent build version templates
+      description: Built-in starter specs that can be used when creating an agent build version.
+      security:
+        - bearerJWT: []
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentBuildVersionTemplatesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/agent-build-versions/{versionID}:
     get:
       operationId: getAgentBuildVersion
@@ -7900,6 +8222,13 @@ components:
         format: uuid
     ExecutionID:
       name: executionID
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AgentHarnessID:
+      name: harnessID
       in: path
       required: true
       schema:
@@ -9654,6 +9983,209 @@ components:
         updated_at:
           type: string
           format: date-time
+        events:
+          type: array
+          description: Event timeline; present on get and list responses.
+          items:
+            $ref: "#/components/schemas/AgentHarnessExecutionEvent"
+
+    AgentHarnessExecutionEvent:
+      type: object
+      required: [id, agent_harness_execution_id, sequence_number, event_type, actor_type, occurred_at, payload]
+      properties:
+        id: { type: integer, format: int64 }
+        agent_harness_execution_id: { type: string, format: uuid }
+        sequence_number: { type: integer, format: int64 }
+        event_type: { type: string }
+        actor_type: { type: string }
+        occurred_at: { type: string, format: date-time }
+        artifact_id: { type: string, format: uuid }
+        payload: { type: object, additionalProperties: true }
+
+    AgentHarness:
+      type: object
+      required: [id, organization_id, workspace_id, name, slug, description, status, harness_kind, task_prompt, codex_template, auth_mode, execution_config, evaluation_config, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        organization_id: { type: string, format: uuid }
+        workspace_id: { type: string, format: uuid }
+        created_by_user_id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        status: { type: string }
+        harness_kind: { type: string }
+        task_prompt: { type: string }
+        codex_template: { type: string }
+        codex_model: { type: string }
+        auth_mode: { type: string }
+        openai_api_key_secret_name: { type: string }
+        repository_url: { type: string }
+        repository_provider: { type: string }
+        github_repository_id: { type: integer, format: int64 }
+        github_installation_id: { type: integer, format: int64 }
+        repository_full_name: { type: string }
+        repository_clone_url: { type: string }
+        base_branch: { type: string }
+        execution_config: { type: object, additionalProperties: true }
+        evaluation_config: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ListAgentHarnessesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarness"
+
+    CreateAgentHarnessRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        harness_kind: { type: string }
+        task_prompt: { type: string }
+        codex_template: { type: string }
+        codex_model: { type: string }
+        auth_mode: { type: string }
+        openai_api_key_secret_name: { type: string }
+        repository_url: { type: string }
+        repository_provider: { type: string, description: "When `github`, github_repository_id and github_installation_id must reference a repository installed for the workspace (github_repo_not_installed otherwise)." }
+        github_repository_id: { type: integer, format: int64 }
+        github_installation_id: { type: integer, format: int64 }
+        base_branch: { type: string }
+        execution_config: { type: object, additionalProperties: true }
+        evaluation_config: { type: object, additionalProperties: true }
+
+    StartAgentHarnessExecutionRequest:
+      type: object
+      properties:
+        message: { type: string }
+
+    AgentHarnessSuite:
+      type: object
+      required: [id, organization_id, workspace_id, name, slug, description, status, current_version_number, current_version_id, task_count, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        organization_id: { type: string, format: uuid }
+        workspace_id: { type: string, format: uuid }
+        created_by_user_id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        status: { type: string }
+        current_version_number: { type: integer, format: int32 }
+        current_version_id: { type: string, format: uuid }
+        task_count: { type: integer }
+        metadata: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ListAgentHarnessSuitesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessSuite"
+
+    CreateAgentHarnessSuiteRequest:
+      type: object
+      required: [name, tasks]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        metadata: { type: object, additionalProperties: true }
+        tasks:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/CreateAgentHarnessSuiteTaskRequest"
+
+    CreateAgentHarnessSuiteTaskRequest:
+      type: object
+      required: [title, task_prompt]
+      properties:
+        title: { type: string }
+        public_prompt: { type: string }
+        task_prompt: { type: string }
+        source_type: { type: string, description: Defaults to `manual`. }
+        source_snapshot: { type: object, additionalProperties: true }
+        repository_url: { type: string }
+        base_branch: { type: string }
+        execution_config: { type: object, additionalProperties: true }
+        evaluation_config: { type: object, additionalProperties: true }
+        metadata: { type: object, additionalProperties: true }
+
+    ListAgentHarnessSuiteTasksResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessSuiteTask"
+
+    StartAgentHarnessSuiteRunRequest:
+      type: object
+      properties:
+        harness_ids:
+          type: array
+          items: { type: string, format: uuid }
+        task_ids:
+          type: array
+          items: { type: string, format: uuid }
+
+    StartAgentHarnessSuiteRunResponse:
+      type: object
+      required: [executions]
+      properties:
+        executions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessExecution"
+
+    ListAgentHarnessExecutionsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessExecution"
+
+    AgentBuildVersionTemplate:
+      type: object
+      required: [key, name, description, agent_kind, interface_spec, policy_spec, reasoning_spec, memory_spec, workflow_spec, guardrail_spec, model_spec, output_schema, trace_contract, publication_spec]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        description: { type: string }
+        agent_kind: { type: string }
+        interface_spec: { type: object, additionalProperties: true }
+        policy_spec: { type: object, additionalProperties: true }
+        reasoning_spec: { type: object, additionalProperties: true }
+        memory_spec: { type: object, additionalProperties: true }
+        workflow_spec: { type: object, additionalProperties: true }
+        guardrail_spec: { type: object, additionalProperties: true }
+        model_spec: { type: object, additionalProperties: true }
+        output_schema: { type: object, additionalProperties: true }
+        trace_contract: { type: object, additionalProperties: true }
+        publication_spec: { type: object, additionalProperties: true }
+
+    ListAgentBuildVersionTemplatesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentBuildVersionTemplate"
 
     EmptyObject:
       type: object
