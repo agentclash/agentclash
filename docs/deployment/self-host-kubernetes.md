@@ -45,10 +45,18 @@ kubectl -n agentclash create secret generic agentclash-secrets \
 | `workers.classes.*.minReplicas` / `maxReplicas` | KEDA bounds per queue class |
 | `workers.classes.*.targetQueueSize` | Temporal backlog target per replica |
 | `keda.enabled` | Install Temporal `ScaledObject`s |
-| `sandbox.provider` | `kubernetes` \| `e2b` \| `unconfigured` |
+| `sandbox.provider` | `kubernetes` \| `e2b` \| `unconfigured` (see note below on `docker`) |
 | `sandbox.maxConcurrent` | Fleet 3 semaphore (caps sandboxes even when workers scale out) |
 | `apiServer.metrics.enabled` / `workers.metrics.enabled` | Fleet 14 `/metrics` scrape |
 | `serviceMonitor.enabled` | Prometheus Operator ServiceMonitor |
+
+The worker binary also accepts `SANDBOX_PROVIDER=docker`, but the chart does not
+support it in-cluster: it passes `SANDBOX_PROVIDER` through unvalidated yet only
+renders the Kubernetes sandbox settings and RBAC, mounts no Docker socket, and
+sets none of the `SANDBOX_DOCKER_*` variables. Use `docker` for local or
+single-host workers, and `kubernetes` or `e2b` in the chart. The E2B settings
+(`E2B_API_KEY`, `E2B_TEMPLATE_ID`) are not templated either; add them to the
+Secret the workers load through `envFrom` (`secrets.existingSecret`).
 
 Full defaults live in [`deploy/helm/agentclash/values.yaml`](../../deploy/helm/agentclash/values.yaml).
 
