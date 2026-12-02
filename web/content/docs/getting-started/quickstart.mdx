@@ -1,7 +1,7 @@
 ---
 title: Hosted Quickstart
 description: Validate the CLI against the hosted production backend, set a workspace, and get to your first runnable command in a few minutes.
-dateModified: 2026-06-01
+dateModified: 2026-12-03
 ---
 
 This path is for people changing the CLI or trying the product without booting the whole stack locally.
@@ -71,7 +71,7 @@ agentclash baseline set
 agentclash eval scorecard
 ```
 
-The last three commands also need an agent deployment, which the CLI does not scaffold. A deployment sits on top of an agent build with a ready build version, and you create both in the web app under **Builds**, then wire up the deployment under **Deployments** (see [Agents and Deployments](/docs/concepts/agents-and-deployments) for the model, and [Configure Runtime Resources](/docs/guides/configure-runtime-resources) for the CLI equivalent, which assumes the build already exists). Until a deployment exists, stop after `challenge-pack publish`: `eval start` fails with `no deployments found in workspace`.
+The last three commands also need an agent deployment, which `challenge-pack init` does not scaffold. A deployment sits on top of an agent build with a ready build version. Create them with `agentclash build create --name <name>`, `agentclash build version create <buildId> --template <template-key>` (or `--spec-file`), and `agentclash build version ready <versionId>`, or use the web app under **Builds**. Then wire up the deployment under **Deployments** (or with `agentclash deployment create`) (see [Agents and Deployments](/docs/concepts/agents-and-deployments) for the model, and [Configure Runtime Resources](/docs/guides/configure-runtime-resources) for the CLI equivalent, which assumes the build already exists, so create one first). Until a deployment exists, stop after `challenge-pack publish`: `eval start` fails with `no deployments found in workspace`.
 
 ## Verification
 
