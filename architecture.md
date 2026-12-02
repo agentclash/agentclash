@@ -2,7 +2,7 @@
 
 Status: canonical architecture document
 
-Last updated: 2026-03-12
+Last updated: 2026-12-03
 
 ## 1. Purpose
 
@@ -142,13 +142,13 @@ Why:
 - `chi` for HTTP routing
 - `pgx` + `sqlc` for database access
 - `goose` for migrations
-- `Temporal Cloud` for workflows
-- `Redis 7` for pub/sub, rate limits, and ephemeral state
+- `Temporal` for workflows (self-hosted in production)
+- `Redis`-compatible cache (`Valkey` in production) for pub/sub, rate limits, and ephemeral state
 - `PostgreSQL 17` as the source of truth
 - `S3` for artifacts and replay payloads
 - `WorkOS` for auth and org identity
-- `Stripe` for billing and entitlements
-- `E2B` as the v1 sandbox provider
+- `Dodo Payments` for billing and entitlements
+- `E2B`, `Docker`, or `Kubernetes` as the sandbox provider (`SANDBOX_PROVIDER=unconfigured|e2b|docker|kubernetes`; E2B is the hosted default)
 
 Why:
 
@@ -161,19 +161,19 @@ Why:
 ## 5.3 Infrastructure
 
 - `Vercel` for the Next.js app
-- `AWS ECS/Fargate` for `api-server` and `worker`
-- `AWS RDS Postgres`
-- `AWS ElastiCache Redis`
-- `AWS S3`
-- `Temporal Cloud`
+- A single AWS EC2 host running Docker Compose (`deploy/aws/compose.yaml`) for `api-server`, `worker`, terminal, self-hosted `Temporal`, and `Valkey`, fronted by `Caddy`
+- `AWS RDS Postgres` (private, single-AZ)
+- Object storage for artifacts (S3-compatible; R2 stays in use)
 - `WorkOS`
-- `Stripe`
+- `Dodo Payments`
 - `E2B`
 
-Why not Kubernetes in v1:
+Why a single host in v1:
 
-- too much operational surface for the current stage
-- ECS/Fargate is enough to scale API and worker tiers independently
+- too much operational surface for a fleet at the current stage
+- one Compose host keeps cost and moving parts small; see `deploy/aws/README.md` for shape and capacity
+
+Kubernetes is not used for the hosted deployment, but a Helm chart (`deploy/helm/agentclash`) supports self-hosting on Kubernetes, and a Kubernetes sandbox provider exists.
 
 Why not Kafka in v1:
 
@@ -189,7 +189,7 @@ flowchart LR
     A[Go API Server]
     P[(Postgres)]
     R[(Redis)]
-    T[Temporal Cloud]
+    T[Temporal]
     WK[Go Worker]
     S[E2B Sandbox]
     O[(S3)]
@@ -284,7 +284,7 @@ Responsibilities:
 - run submission
 - WebSocket upgrade for live streams
 - publication endpoints
-- webhook handling for WorkOS and Stripe
+- webhook handling for WorkOS and Dodo Payments
 - read models for leaderboard and replay summaries
 
 What it should not do:
@@ -336,29 +336,24 @@ Responsibilities:
 - hold temporary challenge workspace and file writes
 - restrict capabilities according to tool policy
 
-The engine should depend on a `sandbox abstraction`, not directly on E2B types.
+The engine depends on a `sandbox abstraction` (`runtime/sandbox`), not directly on E2B types. Implementations: E2B (`backend/internal/sandbox/e2b`), Docker and Kubernetes (`runtime/sandbox/docker`, `runtime/sandbox/kubernetes`). Without a provider configured (`unconfigured`), runs fail with a sandbox error.
 
-## 8. Planned Monorepo Layout
+## 8. Monorepo Layout
 
 ```text
+/backend
+  /cmd                  # api-server, worker, db-migrate, vibe-retire entrypoints
+  /internal             # api, engine, repository, workflow, worker, billing, sandbox (e2b), ...
+  /db                   # migrations and sqlc queries
+/runtime                # separate Go module: domain, provider, sandbox, runevents, scoring, challengepack, ...
+/cli                    # Go CLI (Cobra), also shipped as the agentclash npm package
 /web                    # Next.js app
-/api-server             # Go API entrypoint
-/worker                 # Go worker entrypoint
-/internal
-  /domain               # canonical domain models
-  /repository           # db access and queries
-  /workflow             # Temporal workflows and activities
-  /provider             # provider adapters and policies
-  /sandbox              # sandbox abstraction and E2B adapter
-  /engine               # execution loop and tool orchestration
-  /scoring              # scorecards and validators
-  /replay               # event normalization and replay assembly
-  /public               # public snapshot materialization
-  /billing              # entitlements and usage accounting
-  /auth                 # WorkOS integration and authz helpers
-/db
-  /migrations
-  /queries
+/deploy                 # aws (single-host), helm (self-host), kind, observability
+/delivery               # deployment tooling
+/docs                   # documentation and OpenAPI spec
+/examples               # example challenge packs
+/npm                    # npm packaging for the CLI
+/scripts                # dev and release scripts
 /skills                 # repo-local skills
 ```
 
@@ -1014,27 +1009,24 @@ Key operational dashboards:
 - API server locally
 - worker locally
 - Postgres and Redis via Docker Compose
-- Temporal local dev server or Temporal Cloud dev namespace
+- Temporal via Docker (`make start`), or the Temporal CLI dev server as a fallback
 
 ### 20.2 Staging
 
 - Vercel preview app
-- ECS/Fargate API and worker
-- small RDS and Redis instances
-- Stripe test mode
+- API and worker on a small Compose host (same shape as production)
+- small RDS instance and Valkey
+- Dodo Payments test mode
 - WorkOS test tenant
 - E2B sandbox budget cap
 
 ### 20.3 Production
 
 - Vercel for web
-- ECS/Fargate service for API server
-- ECS/Fargate service for worker
-- autoscaling worker based on queue depth and workflow pressure
-- RDS Postgres Multi-AZ
-- ElastiCache Redis
-- S3 artifact bucket
-- Temporal Cloud
+- Single EC2 host running Docker Compose (`deploy/aws/`): Caddy, API server, worker, terminal, self-hosted Temporal, Valkey
+- RDS Postgres (private, single-AZ)
+- Object storage artifact bucket
+- Worker concurrency tuned per host (no queue-depth autoscaling yet)
 
 ## 21. Scale Path
 
@@ -1076,7 +1068,7 @@ When sandbox costs dominate:
 
 Do not build these into v1:
 
-- Kubernetes-first platform ops
+- Kubernetes-first platform ops for the hosted service (self-host Helm chart exists)
 - Kafka-centric event platform
 - gRPC-first internal architecture
 - user-authored workflow graph builder
@@ -1090,13 +1082,13 @@ The right architecture for AgentClash is:
 - `Next.js` for the product surface
 - `Go` for the API server and worker plane
 - `PostgreSQL` as the source of truth
-- `Redis` for live fanout and ephemeral coordination
+- `Redis`/`Valkey` for live fanout and ephemeral coordination
 - `Temporal` for durable run orchestration
 - `S3` for replay and artifact storage
-- `E2B` for native sandboxing in v1
+- `E2B` (or Docker/Kubernetes) for native sandboxing
 - `WorkOS` for auth
-- `Stripe` for billing
-- `AWS ECS/Fargate` plus `Vercel` as the deployment baseline
+- `Dodo Payments` for billing
+- A single AWS EC2 Compose host plus `Vercel` as the deployment baseline
 
 The most important architectural decision is not the exact framework list. It is the system boundary:
 
