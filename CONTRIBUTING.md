@@ -26,8 +26,12 @@ that entity once it exists.
 Confirm your agreement by checking the CLA box in the pull-request template. If
 your employer or another party may own your work, get authorization first. Do not
 include private keys, proprietary code, customer data, or third-party material you
-do not have the right to contribute. The CLA's exact wording is pending review by
-counsel; the terms above apply in the meantime.
+do not have the right to contribute. The CLA text has not yet been reviewed by
+counsel, so the summary above is what we ask contributors to accept in the
+meantime. There is currently no CLA bot, so the PR-template checkbox is the
+record of your agreement.
+
+<!-- TODO(maintainers): counsel review of the CLA wording; consider adding a CLA bot -->
 
 ## Repository layout
 
@@ -52,7 +56,8 @@ What you need depends on what you're changing (see the tiers below). The full se
 
 - Go 1.26.10+
 - Node.js 22 and `pnpm` (`corepack enable` provides it) — pinned in `.nvmrc` and
-  `.tool-versions`, and matched by CI
+  `.tool-versions`. Build and test CI uses Node 22; only the release workflows
+  use Node 24.
 - Docker (for Postgres, Redis, and Temporal in the full local stack)
 - A `psql` / libpq client — needed for migrations and seeding even though
   Postgres runs in Docker (`brew install libpq` · `apt install postgresql-client`)
@@ -87,9 +92,11 @@ Tier 1 runs the CLI against the hosted API, so no local backend is required.
 #### Tier 0: the `web/.env.local` step is not optional
 
 `web/src/middleware.ts` runs WorkOS `authkitMiddleware()` on **every** route
-except `/docs`, `/docs-md`, `/llms.txt`, `/llms-full.txt`, and `/share`. With no
-WorkOS environment variables set, that middleware throws and every other page —
-**including the homepage** — returns a 500. So `pnpm dev` alone is not enough:
+except machine/contract paths (see `MACHINE_PATH_PREFIXES` in
+`web/src/lib/public-http.ts`); public HTML pages call `withAuth()`, which
+requires that middleware to have run. With no WorkOS environment variables set,
+the middleware throws and those pages — **including the homepage** — return a
+500. So `pnpm dev` alone is not enough:
 
 ```bash
 cp web/.env.local.example web/.env.local
@@ -162,12 +169,15 @@ scripts/dev/seed-local-run-fixture.sh     # a full run fixture to explore
 
 The dev profile in `backend/.env.example` (copied to `backend/.env` by
 `make setup`) boots the API, worker, web, and CLI with **no external API keys**:
-`AUTH_MODE=dev` stubs auth (`X-Dev-User-ID`, no WorkOS), `SANDBOX_PROVIDER=unconfigured`
-uses a noop sandbox, and an ephemeral secrets key is generated at boot.
+`AUTH_MODE=dev` stubs auth (`X-Dev-User-ID`, no WorkOS),
+`SANDBOX_PROVIDER=unconfigured` selects an unconfigured provider that returns an
+explicit error, and an ephemeral secrets key is generated at boot.
 
-What's degraded without keys: agent **runs queue but don't execute** until you set
-`E2B_API_KEY` (a sandbox provider) plus a model-provider key; invite emails are
-logged instead of sent. Everything else works for local development.
+What's degraded without keys: with `SANDBOX_PROVIDER=unconfigured`, creating a
+run's sandbox fails with a provider-not-configured error, so agent runs cannot
+execute until you configure a sandbox provider (for example `E2B_API_KEY`) plus
+a model-provider key. Invite emails are logged instead of sent. Everything else
+(API, worker, web, CLI, docs) still works for local development.
 
 ### Common issues
 
@@ -197,18 +207,23 @@ tests all four modules (`backend/`, `cli/`, `runtime/`, `web/`).
 
 ## Build & test
 
+`make check` runs every module in one pass (it chains `check-dev`,
+`check-backend`, `check-cli`, `check-runtime`, and `check-web`). Run the whole
+thing, or the per-module target that matches your change. The expanded form of
+each target is:
+
 ```bash
-# Backend
+# Backend (make check-backend)
 cd backend && go build ./... && go vet ./... && go test -short -race -count=1 ./...
 
-# CLI (from the cli/ module)
+# CLI (make check-cli, from the cli/ module)
 cd cli && go build ./... && go vet ./... && go test -short -race -count=1 ./...
 
-# Runtime (from the runtime/ module)
+# Runtime (make check-runtime, from the runtime/ module)
 cd runtime && go build ./... && go vet ./... && go test -short -race -count=1 ./...
 
-# Frontend
-cd web && pnpm install && pnpm lint && npx tsc --noEmit && pnpm test
+# Frontend (make check-web)
+cd web && pnpm install && pnpm lint && pnpm exec tsc --noEmit && pnpm test
 ```
 
 Useful entry points: `make start`, `make status`, `make logs`, `make stop`, and
@@ -230,6 +245,65 @@ If you add/modify a backend API route, update `docs/api-server/openapi.yaml`.
    touched.
 5. Confirm you agree to the [CLA](CONTRIBUTOR_LICENSE_AGREEMENT.md) by checking its box in the PR template.
 6. Open the PR against `main` and fill in the template.
+
+### Your first pull request
+
+1. Pick a [`good first issue`](https://github.com/agentclash/agentclash/labels/good%20first%20issue) and comment to claim it.
+2. Fork and clone the repo, or branch directly if you have write access.
+3. Create a branch off `main`, for example `git checkout -b docs/fix-typo` (use a `<type>/short-name` that matches your change).
+4. Pick the smallest setup [Tier](#run-agentclash-locally) for your change.
+5. Make the change.
+6. Run `make check` (or the per-module target that matches your change).
+7. Commit with a [Conventional Commit](#commit-and-sign-off-rules) message.
+8. Push and open a PR against `main`, fill in the template, and tick the CLA checkbox.
+9. Respond to review feedback.
+
+### Claiming an issue
+
+Comment on an issue to claim it; a maintainer will assign it to you, usually
+first-come, first-served. If there's no PR or update after 14 days, the issue may
+be reassigned. First-time contributors should claim one issue at a time. Ask
+before starting big or unlabeled work.
+
+<!-- TODO(maintainers): confirm the 14-day claim window -->
+
+### What to expect from maintainers
+
+We are a small team. We aim to triage new issues and give a first review of PRs
+within about one week, but there are no guaranteed timelines. Security reports
+follow [SECURITY.md](SECURITY.md). PRs that fail CI or have an unchecked CLA box
+wait until they are fixed; stale PRs with no activity for 30 days may be closed
+with a note.
+
+<!-- TODO(maintainers): confirm response-time targets and the 30-day stale-PR policy -->
+
+### Labels and areas
+
+Labels you'll meet as a contributor:
+
+| Label | Meaning |
+| --- | --- |
+| `good first issue` | A self-contained task suitable for a first contribution. |
+| `help wanted` | Maintainers would especially welcome a contribution here. |
+| `bug` | Something is broken. The bug template applies this automatically. |
+| `enhancement` | A new feature or improvement. The feature template applies this automatically. |
+| `documentation` | Docs, guides, or reference changes. |
+| `question` | A request for clarification rather than a change. |
+| `area:backend` / `area:cli` / `area:web` / `area:runtime` / `area:docs` / `area:ci` / `area:other` | Which part of the repo the issue touches. The Area dropdown maps to these; maintainers apply them. |
+
+### Commit and sign-off rules
+
+There is no DCO sign-off requirement, so `Signed-off-by` lines are not needed.
+Your agreement is the CLA checkbox in the PR template. Commits follow
+[Conventional Commits](https://www.conventionalcommits.org/): `fix` / `feat` /
+`feat!` / `docs` / `chore` / `ci` / `refactor` / `test`. Use the same format for
+the PR title.
+
+### Where to ask questions
+
+Use [GitHub Discussions Q&A](https://github.com/agentclash/agentclash/discussions/categories/q-a)
+and [SUPPORT.md](SUPPORT.md) for questions and ideas. Use the issue templates for
+bugs and feature requests.
 
 ## Reporting bugs & requesting features
 

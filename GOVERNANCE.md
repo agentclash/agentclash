@@ -12,8 +12,10 @@ The project is currently led by its three founders:
 - [@AyushRajSinghParihar](https://github.com/AyushRajSinghParihar)
 - [@Shubham2582](https://github.com/Shubham2582)
 
-They are the maintainers of record and own the areas listed in
-[`.github/CODEOWNERS`](.github/CODEOWNERS).
+They are the maintainers of record. [`.github/CODEOWNERS`](.github/CODEOWNERS)
+currently assigns founder review only to the contribution-policy and
+legal-process files (CONTRIBUTING, the CLA, CODEOWNERS, and the PR template);
+all other changes are reviewed by any maintainer.
 
 ## How decisions are made
 
@@ -23,6 +25,11 @@ They are the maintainers of record and own the areas listed in
   first; the stewards make the final call and aim for rough consensus.
 - **Contribution-policy and legal-process files** (CONTRIBUTING, the CLA, CODEOWNERS,
   the PR template) require founder review — see CODEOWNERS.
+
+## Contribution process
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution workflow, the
+CLA, and what to expect from maintainers (including response expectations).
 
 ## Becoming a maintainer
 

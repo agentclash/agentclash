@@ -30,6 +30,5 @@ injection in the API or workflow layer.
 
 ## Supported versions
 
-This is an actively developed pre-1.0 project; security fixes target the latest
-`main` and the most recent release. Please test against the latest version before
-reporting.
+Security fixes target the latest release (currently the 3.x line) and `main`.
+Please test against the latest release or `main` before reporting.

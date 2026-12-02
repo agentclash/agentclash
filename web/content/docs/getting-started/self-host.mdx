@@ -1,7 +1,7 @@
 ---
 title: Self-Host Starter
 description: Bring up the local AgentClash stack with the repo’s existing scripts and understand which dependencies are mandatory versus optional.
-dateModified: 2026-08-20
+dateModified: 2026-12-02
 ---
 
 This is the shortest honest path to a local AgentClash environment today. It is based on the repo’s existing development scripts, not an imagined one-click installer.
@@ -14,7 +14,7 @@ This is the shortest honest path to a local AgentClash environment today. It is 
 
 ## Prerequisites
 
-- Go `1.25+`
+- Go `1.26.10+`
 - Docker
 - Node.js `22`
 - `pnpm`
@@ -26,10 +26,11 @@ the host CLI only as a fallback when it is installed.
 
 <Callout type="info">
   Just want to look around? The local stack runs with **zero external API
-  keys** — auth is stubbed, the sandbox provider is a no-op, and a throwaway
-  secrets key is generated at boot. Runs queue but won't execute until you set
-  a sandbox provider key (e.g. `E2B_API_KEY`) and a model-provider key, and
-  invite emails are logged instead of sent. Everything else works. See
+  keys** — auth is stubbed, the sandbox provider is unconfigured, and a
+  throwaway secrets key is generated at boot. Runs cannot execute until you set
+  a sandbox provider key (e.g. `E2B_API_KEY`) and a model-provider key: sandbox
+  creation fails with a provider-not-configured error. Invite emails are logged
+  instead of sent. Everything else works. See
   [Runs with zero API keys](https://github.com/agentclash/agentclash/blob/main/CONTRIBUTING.md#runs-with-zero-api-keys)
   in `CONTRIBUTING.md` for the full picture, including which env vars matter.
 </Callout>

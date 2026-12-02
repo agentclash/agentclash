@@ -20,7 +20,7 @@ missing=0
 need(){ if ! command -v "$1" >/dev/null 2>&1; then warn "Missing $1 — $2"; missing=1; fi; }
 
 note "Checking prerequisites"
-need go "Go 1.25+ (https://go.dev/dl/)"
+need go "Go 1.26.10+ (https://go.dev/dl/)"
 need node "Node 22 (https://nodejs.org — see .nvmrc / .tool-versions)"
 need pnpm "pnpm (corepack enable, or: npm i -g pnpm)"
 need docker "Docker (https://docs.docker.com/get-docker/)"

@@ -1,21 +1,18 @@
 # Roadmap
 
-The authoritative, always-current roadmap lives in a pinned GitHub issue:
+The roadmap is no longer tracked in a single pinned issue. Issue
+[#1181](https://github.com/agentclash/agentclash/issues/1181) (closed as not
+planned on 2026-08-19) is kept only as the last written v3 plan, for historical
+context.
 
-➡️ **[Roadmap (issue #1181)](https://github.com/agentclash/agentclash/issues/1181)**
+<!-- TODO(maintainers): decide whether to publish a new live roadmap issue or keep this file as the roadmap -->
 
-It's kept in sync automatically — `.github/workflows/roadmap-sync.yml` updates the
-roadmap issue as linked issues are closed and reopened.
+## How to influence direction
 
-## How to influence it
+- Propose direction in [GitHub Discussions, Ideas category](https://github.com/agentclash/agentclash/discussions/categories/ideas).
+- File a [feature request](https://github.com/agentclash/agentclash/issues/new/choose) for something concrete.
+- See work in progress in the [open issues](https://github.com/agentclash/agentclash/issues) and [pull requests](https://github.com/agentclash/agentclash/pulls).
 
-- Comment on [#1181](https://github.com/agentclash/agentclash/issues/1181) or open a
-  [Discussion](https://github.com/agentclash/agentclash/discussions) to propose
-  direction.
-- File a [feature request](https://github.com/agentclash/agentclash/issues/new/choose)
-  for something concrete.
-- Browse [`good first issue`](https://github.com/agentclash/agentclash/labels/good%20first%20issue)
-  to pick up roadmap-adjacent work.
+## First contributions
 
-This file is intentionally thin so the roadmap never lives in two places — see #1181
-for the current plan.
+Browse the [`good first issue`](https://github.com/agentclash/agentclash/labels/good%20first%20issue) label to pick up roadmap-adjacent work.

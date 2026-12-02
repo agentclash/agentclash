@@ -1,7 +1,7 @@
 ---
 title: Contributor Setup
 description: Clone the repo, bring up the local stack, and pick the fastest development loop for the part of AgentClash you are changing.
-dateModified: 2026-08-20
+dateModified: 2026-12-02
 ---
 
 If you are touching backend workflows, start the local backend stack. Web-only
@@ -86,9 +86,15 @@ This is the fastest way to change the CLI without also running the API server an
 - `backend/cmd/api-server` — API entry point
 - `backend/cmd/worker` — worker entry point
 - `cli/` — Cobra CLI
+- `runtime/` — shared Go engine library (challenge packs, providers, sandbox,
+  scoring, run events); `backend/` and `cli/` both consume it
 - `web/` — Next.js app
 - `docs/` — existing internal markdown docs and references
 - `testing/` — review contracts, test notes, and issue-specific validation docs
+- `scripts/dev/` — contributor lifecycle scripts (`bootstrap.sh`, `local-stack.sh`,
+  seed and smoke scripts)
+- `Makefile` — common targets (`make setup`, `make start`, `make status`,
+  `make check`, and the other `check-*`/`db-*` targets)
 
 ## See also
 

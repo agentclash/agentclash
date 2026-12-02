@@ -12,6 +12,7 @@
 
 - [ ] Backend (`backend/`)
 - [ ] CLI (`cli/`)
+- [ ] Runtime (`runtime/`)
 - [ ] Frontend (`web/`)
 - [ ] Docs / other
 
@@ -19,10 +20,12 @@
 
 <!-- How did you test this? Paste commands/output. -->
 
-- [ ] Builds, `vet`/`lint`, and type checks pass for every part I touched
+- [ ] `make check` (or the per-module `make check-*` target) passes for every part I touched
 - [ ] Tests added/updated (happy path and a failure path where applicable)
 - [ ] If a backend route changed, `docs/api-server/openapi.yaml` is updated
 - [ ] If DB queries changed, `sqlc generate` was run
+- [ ] If a backend/CLI change touches the shared engine, `make check-runtime` passes
+- [ ] If an Agent Skill changed, `make cli-skills-snapshot` was run
 
 ## Contributor License Agreement
 

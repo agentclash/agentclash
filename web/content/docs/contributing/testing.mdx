@@ -1,33 +1,29 @@
 ---
 title: Testing
 description: Choose the smallest useful validation loop and use review checkpoints to keep implementation work scoped.
-dateModified: 2026-06-01
+dateModified: 2026-12-02
 ---
 
 Testing in AgentClash should match the surface you changed. Do not default to the biggest possible loop.
 
 ## Pick the smallest loop that can prove the change
 
+The repo's `make check` runs every module in one pass; the per-module targets let
+you loop on just what you changed:
+
+- `make check` — all modules (`check-dev` + `check-backend` + `check-cli` + `check-runtime` + `check-web`)
+- `make check-backend` — `cd backend && go build ./... && go vet ./... && go test -short -race -count=1 ./...`
+- `make check-cli` — `cd cli && go build ./... && go vet ./... && go test -short -race -count=1 ./...`
+- `make check-runtime` — `cd runtime && go build ./... && go vet ./... && go test -short -race -count=1 ./...`
+- `make check-web` — `cd web && pnpm install && pnpm lint && pnpm exec tsc --noEmit && pnpm test`
+
 A useful rule is:
 
 - docs or web route changes: start with `pnpm build` in `web/`
 - CLI changes: use the `cli/` module commands and tests
-- packaging changes: rehearse the release flow instead of guessing
+- runtime changes: `cd runtime && go build ./... && go vet ./... && go test -short -race -count=1 ./...`
+- packaging changes: rehearse the release flow instead of guessing (see below)
 - workflow or backend changes: validate the specific service path you touched
-
-For CLI work, the repo already gives you a concrete baseline:
-
-```bash
-cd cli
-go build ./...
-go vet ./...
-go test -short -race -count=1 ./...
-go run github.com/goreleaser/goreleaser/v2@latest check
-go run github.com/goreleaser/goreleaser/v2@latest release --snapshot --clean
-cd ../web && pnpm build
-cd ..
-bash testing/cli-e2e-suite.sh --help
-```
 
 If the change affects human-facing CLI output, also add assertions for:
 
@@ -35,6 +31,20 @@ If the change affects human-facing CLI output, also add assertions for:
 - table output for the happy path
 - JSON output for commands that emit a machine-readable result envelope (the structured `{ candidate, baseline, scorecard, ... }` object printed under `--json`), such as `eval scorecard --json`
 - config persistence when the command writes local state
+
+### Packaging changes only
+
+The GoReleaser snapshot commands below are only needed when packaging changed
+(release artifacts, npm assembly) — they are not the default CLI baseline:
+
+```bash
+cd cli
+go run github.com/goreleaser/goreleaser/v2@latest check
+go run github.com/goreleaser/goreleaser/v2@latest release --snapshot --clean
+cd ../web && pnpm build
+cd ..
+bash testing/cli-e2e-suite.sh --help
+```
 
 ## Use review checkpoints for implementation work
 
@@ -82,6 +92,7 @@ Examples:
 
 ## See also
 
+- [Pull requests](https://github.com/agentclash/agentclash/blob/main/CONTRIBUTING.md#pull-requests)
 - [Codebase Tour](/docs/contributing/codebase-tour)
 - [Setup](/docs/contributing/setup)
 - [CLI Reference](/docs/reference/cli)

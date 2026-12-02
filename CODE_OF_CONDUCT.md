@@ -13,13 +13,11 @@ considerate in issues, pull requests, and other community spaces.
 
 ## Reporting
 
-To report a concern or a violation, contact the maintainers privately by opening
-a [private security advisory](https://github.com/agentclash/agentclash/security/advisories/new)
-(it is a private channel) or by reaching a maintainer directly. All reports will
-be reviewed and handled confidentially.
+To report a concern or a violation, contact a maintainer listed in
+[GOVERNANCE.md](GOVERNANCE.md) directly — their GitHub profiles list contact
+options. All reports will be reviewed and handled confidentially.
 
-> Maintainers: replace the reporting channel above with a dedicated contact email
-> when one is available.
+<!-- TODO(maintainers): add a dedicated conduct contact email here once one exists -->
 
 ## Enforcement
 
