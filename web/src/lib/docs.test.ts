@@ -128,6 +128,29 @@ describe("agent skill docs", () => {
     expect(doc?.content).toContain("agentclash dataset import-traces");
   });
 
+  it("renders factory-built commands and non-string defaults from the schema snapshot", () => {
+    const content = getDocBySlug(["reference", "cli"])?.content ?? "";
+
+    // infra resource commands are built by a factory, invisible to Go regex parsing
+    expect(content).toContain("`provider-account`");
+    expect(content).toContain("Create a provider-account");
+    expect(content).toContain("`--from-file` — JSON file with resource spec");
+    expect(content).toMatch(
+      /### `infra`[\s\S]*?#### `provider-account`[\s\S]*?##### `create`\s+Create a provider-account/,
+    );
+    // integration <agent> install|doctor are factory-built too
+    expect(content).toMatch(/### `integration`[\s\S]*?#### `claude`[\s\S]*?##### `doctor`/);
+    expect(content).toContain("`claude`");
+    expect(content).toContain("`doctor`");
+    expect(content).toContain("`install`");
+    // int and duration defaults
+    expect(content).toContain("`--max-regressions` default: `-1`");
+    expect(content).toContain("`--timeout` default: `30m0s`");
+    // zero-value defaults are noise
+    expect(content).not.toContain("default: `false`");
+    expect(content).not.toContain("default: `[]`");
+  });
+
   it("shows the issue #1418 API feature commands in the CLI reference", () => {
     const doc = getDocBySlug(["reference", "cli"]);
     const content = doc?.content ?? "";
@@ -171,7 +194,7 @@ describe("agent skill docs", () => {
       "`--scanner` — Built-in scanner to run; may be repeated (default: the scanners of the eval set manifest)",
     );
     expect(content).toContain("List the scanner findings of an eval set");
-    expect(content).toContain("`--limit` — Maximum findings to return, newest first (1-500)");
+    expect(content).toContain("`--limit` default: `100` — Maximum findings to return, newest first (1-500)");
     expect(content).toContain("Change the triage status of a scanner finding");
     expect(content).toContain(
       "`--status` (required) — New status of the finding: open, triaged or dismissed",

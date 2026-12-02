@@ -10,7 +10,13 @@ import { rewriteMarkdownDestinations, resolveDocsDestination } from "./doc-links
 const CONTENT_DIR = path.join(process.cwd(), "content", "docs");
 const AGENT_SKILLS_DIR = path.join(process.cwd(), "content", "agent-skills");
 const REPO_ROOT = path.join(process.cwd(), "..");
-const CLI_CMD_DIR = path.join(REPO_ROOT, "cli", "cmd");
+const CLI_SCHEMA_FILE = path.join(
+  REPO_ROOT,
+  "cli",
+  "cmd",
+  "testdata",
+  "schema_snapshot.json",
+);
 const API_CONFIG_FILE = path.join(
   REPO_ROOT,
   "backend",
@@ -90,23 +96,6 @@ type AgentSkillDoc = {
   description: string;
   metadata: Record<string, string>;
   raw: string;
-};
-
-type ParsedFlag = {
-  name: string;
-  shorthand?: string;
-  description: string;
-  defaultValue?: string;
-  required?: boolean;
-  persistent?: boolean;
-};
-
-type ParsedCommand = {
-  id: string;
-  use: string;
-  short: string;
-  flags: ParsedFlag[];
-  children: string[];
 };
 
 type EnvRow = {
@@ -1100,214 +1089,48 @@ function getGeneratedDocBySlug(slug: string[]) {
   );
 }
 
-function parseGoField(block: string, field: string) {
-  const match = block.match(
-    new RegExp(`${field}:\\s*(?:"([^"]*)"|\`([\\s\\S]*?)\`)`),
-  );
+export type SchemaFlag = {
+  name: string;
+  shorthand?: string;
+  usage?: string;
+  type?: string;
+  default?: string;
+  required?: boolean;
+};
 
-  return normalizeWhitespace(match?.[1] ?? match?.[2] ?? "");
+export type SchemaArg = { name: string; required?: boolean };
+
+export type SchemaCommand = {
+  name: string;
+  path?: string;
+  short?: string;
+  flags?: SchemaFlag[];
+  args?: SchemaArg[];
+  subcommands?: SchemaCommand[];
+};
+
+export type CLISchema = {
+  global_flags?: SchemaFlag[];
+  commands?: SchemaCommand[];
+};
+
+function loadCLISchema(): CLISchema | null {
+  if (!fs.existsSync(CLI_SCHEMA_FILE)) return null;
+  return JSON.parse(fs.readFileSync(CLI_SCHEMA_FILE, "utf-8")) as CLISchema;
 }
 
-function findMatchingGoBrace(source: string, braceStart: number) {
-  let depth = 0;
-  let quote: '"' | "'" | "`" | null = null;
-  let escaped = false;
-  let inLineComment = false;
-  let inBlockComment = false;
-
-  for (let i = braceStart; i < source.length; i += 1) {
-    const char = source[i];
-    const next = source[i + 1];
-
-    if (inLineComment) {
-      if (char === "\n") {
-        inLineComment = false;
-      }
-      continue;
-    }
-
-    if (inBlockComment) {
-      if (char === "*" && next === "/") {
-        inBlockComment = false;
-        i += 1;
-      }
-      continue;
-    }
-
-    if (quote === "`") {
-      if (char === "`") {
-        quote = null;
-      }
-      continue;
-    }
-
-    if (quote) {
-      if (escaped) {
-        escaped = false;
-        continue;
-      }
-      if (char === "\\") {
-        escaped = true;
-        continue;
-      }
-      if (char === quote) {
-        quote = null;
-      }
-      continue;
-    }
-
-    if (char === "/" && next === "/") {
-      inLineComment = true;
-      i += 1;
-      continue;
-    }
-
-    if (char === "/" && next === "*") {
-      inBlockComment = true;
-      i += 1;
-      continue;
-    }
-
-    if (char === '"' || char === "'" || char === "`") {
-      quote = char;
-      continue;
-    }
-
-    if (char === "{") {
-      depth += 1;
-      continue;
-    }
-
-    if (char === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return i;
-      }
-    }
+function isZeroDefault(flag: SchemaFlag) {
+  const value = flag.default;
+  if (value === undefined || value === "" || value === "[]") return true;
+  if (flag.type === "bool") return value === "false";
+  if (flag.type === "duration") return value === "0s";
+  if (flag.type === "int" || flag.type === "int64" || flag.type === "float64") {
+    return Number(value) === 0;
   }
-
-  return -1;
+  return false;
 }
 
-function extractCommandBlocks(source: string) {
-  const blocks: Array<{ id: string; block: string }> = [];
-  const pattern = /var\s+(\w+)\s*=\s*&cobra\.Command\s*{/g;
-  let match: RegExpExecArray | null;
-
-  while ((match = pattern.exec(source))) {
-    const id = match[1];
-    const braceStart = pattern.lastIndex - 1;
-    const end = findMatchingGoBrace(source, braceStart);
-    if (end === -1) continue;
-
-    blocks.push({ id, block: source.slice(braceStart + 1, end) });
-  }
-
-  return blocks;
-}
-
-function parseCobraCommands() {
-  const commands = new Map<string, ParsedCommand>();
-  if (!fs.existsSync(CLI_CMD_DIR)) {
-    return commands;
-  }
-
-  const files = fs
-    .readdirSync(CLI_CMD_DIR)
-    .filter((entry) => entry.endsWith(".go"))
-    .map((entry) => fs.readFileSync(path.join(CLI_CMD_DIR, entry), "utf-8"));
-
-  for (const source of files) {
-    for (const { id, block } of extractCommandBlocks(source)) {
-      const use = parseGoField(block, "Use");
-      if (!use) continue;
-
-      commands.set(id, {
-        id,
-        use,
-        short: parseGoField(block, "Short"),
-        flags: [],
-        children: [],
-      });
-    }
-  }
-
-  for (const source of files) {
-    const lines = source.split(/\r?\n/);
-    for (const line of lines) {
-      const addMatch = line.match(/(\w+)\.AddCommand\(([^)]+)\)/);
-      if (addMatch) {
-        const parent = commands.get(addMatch[1]);
-        if (parent) {
-          for (const childID of addMatch[2]
-            .split(",")
-            .map((value) => value.trim())
-            .filter(Boolean)) {
-            if (commands.has(childID) && !parent.children.includes(childID)) {
-              parent.children.push(childID);
-            }
-          }
-        }
-      }
-
-      const flagMatch = line.match(/(\w+)\.(Persistent)?Flags\(\)\.(\w+)\((.*)\)/);
-      if (flagMatch) {
-        const command = commands.get(flagMatch[1]);
-        if (!command) continue;
-
-        const method = flagMatch[3];
-        const stringLiterals = [...flagMatch[4].matchAll(/"([^"]*)"/g)].map(
-          (value) => value[1],
-        );
-        if (stringLiterals.length < 2) continue;
-
-        const flag: ParsedFlag = {
-          name: stringLiterals[0],
-          description: stringLiterals[stringLiterals.length - 1],
-          persistent: Boolean(flagMatch[2]),
-        };
-
-        if (method.endsWith("P") && stringLiterals[1]) {
-          flag.shorthand = stringLiterals[1];
-        }
-
-        if (method.includes("Var")) {
-          if (stringLiterals.length >= 4) {
-            flag.defaultValue = stringLiterals[stringLiterals.length - 2];
-          }
-        } else if (stringLiterals.length >= 3) {
-          flag.defaultValue = stringLiterals[stringLiterals.length - 2];
-        }
-
-        command.flags.push(flag);
-      }
-
-      const requiredMatch = line.match(/(\w+)\.MarkFlagRequired\("([^"]+)"\)/);
-      if (requiredMatch) {
-        const command = commands.get(requiredMatch[1]);
-        if (!command) continue;
-
-        const flag = command.flags.find((item) => item.name === requiredMatch[2]);
-        if (flag) {
-          flag.required = true;
-        }
-      }
-    }
-  }
-
-  for (const command of commands.values()) {
-    command.children.sort((a, b) => {
-      const left = commands.get(a)?.use ?? a;
-      const right = commands.get(b)?.use ?? b;
-      return left.localeCompare(right);
-    });
-    command.flags.sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  return commands;
-}
-
-function formatFlag(flag: ParsedFlag) {
+function formatFlag(flag: SchemaFlag) {
   const pieces = [`\`--${flag.name}\``];
   if (flag.shorthand) {
     pieces.push(`(\`-${flag.shorthand}\`)`);
@@ -1315,57 +1138,57 @@ function formatFlag(flag: ParsedFlag) {
   if (flag.required) {
     pieces.push("(required)");
   }
-  if (flag.defaultValue) {
-    pieces.push(`default: \`${flag.defaultValue}\``);
+  if (!isZeroDefault(flag)) {
+    pieces.push(`default: \`${flag.default}\``);
   }
 
-  return `${pieces.join(" ")} — ${flag.description}`;
+  return `${pieces.join(" ")} — ${flag.usage ?? ""}`;
 }
 
-function renderCommandSection(
-  commandID: string,
-  commands: Map<string, ParsedCommand>,
-  depth: number,
-  seen = new Set<string>(),
-): string[] {
-  const command = commands.get(commandID);
-  if (!command || seen.has(commandID)) return [];
-  seen.add(commandID);
+function byName<T extends { name: string }>(items: T[]) {
+  return [...items].sort((a, b) => a.name.localeCompare(b.name));
+}
 
+function commandUse(command: SchemaCommand) {
+  const args = (command.args ?? []).map((arg) =>
+    arg.required ? `<${arg.name}>` : `[${arg.name}]`,
+  );
+  return [command.name, ...args].join(" ");
+}
+
+export function renderCommandSection(command: SchemaCommand, depth: number): string[] {
   const heading = "#".repeat(Math.min(depth, 6));
-  const lines = [`${heading} \`${command.use}\``, ""];
+  const lines = [`${heading} \`${commandUse(command)}\``, ""];
 
   if (command.short) {
     lines.push(command.short, "");
   }
 
-  if (command.flags.length > 0) {
+  if (command.flags?.length) {
     lines.push("Flags", "");
-    for (const flag of command.flags) {
+    for (const flag of byName(command.flags)) {
       lines.push(`- ${formatFlag(flag)}`);
     }
     lines.push("");
   }
 
-  for (const childID of command.children) {
-    lines.push(...renderCommandSection(childID, commands, depth + 1, seen));
+  for (const child of byName(command.subcommands ?? [])) {
+    lines.push(...renderCommandSection(child, depth + 1));
   }
 
   return lines;
 }
 
-function renderCLIReference() {
-  const commands = parseCobraCommands();
-  const root = commands.get("rootCmd");
+export function renderCLIReferenceFromSchema(schema: CLISchema | null) {
   const lines = [
-    "This page is generated from the Cobra command definitions in `cli/cmd`.",
+    "This page is generated from the CLI command schema (`agentclash schema --json`).",
     "",
     "## Global flags",
     "",
   ];
 
-  if (root?.flags.length) {
-    for (const flag of root.flags.filter((item) => item.persistent)) {
+  if (schema?.global_flags?.length) {
+    for (const flag of byName(schema.global_flags)) {
       lines.push(`- ${formatFlag(flag)}`);
     }
   } else {
@@ -1374,21 +1197,23 @@ function renderCLIReference() {
 
   lines.push("", "## Command groups", "");
 
-  for (const childID of root?.children ?? []) {
-    lines.push(...renderCommandSection(childID, commands, 3));
+  for (const command of byName(schema?.commands ?? [])) {
+    lines.push(...renderCommandSection(command, 3));
   }
 
   lines.push(
     "## Source pointers",
     "",
+    "- `cli/cmd/testdata/schema_snapshot.json`",
     "- `cli/cmd/root.go`",
-    "- `cli/cmd/auth.go`",
-    "- `cli/cmd/workspace.go`",
-    "- `cli/cmd/run.go`",
-    "- `cli/cmd/compare.go`",
+    "- `cli/cmd/schema.go`",
   );
 
   return lines.join("\n");
+}
+
+function renderCLIReference() {
+  return renderCLIReferenceFromSchema(loadCLISchema());
 }
 
 function parseConstMap(source: string) {
