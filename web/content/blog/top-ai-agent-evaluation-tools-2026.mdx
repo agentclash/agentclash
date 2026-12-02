@@ -36,7 +36,7 @@ None of those are "bad." They answer different questions. See the full matrix on
 A release-grade agent eval needs four properties:
 
 1. **Same task, same constraints.** Every candidate gets the same tools, time budget, and inputs.
-2. **Fresh sandbox.** No warm caches, leftover files, or shared state between agents.
+2. **Fresh Firecracker microVM.** Each agent boots into its own isolated microVM (via E2B), so there are no warm caches, leftover files, or shared state between runs.
 3. **Trajectory evidence.** Tool calls, artifacts, cost, latency, and recovery, not only the final string.
 4. **Regression promotion.** Escaped failures become permanent cases that gate future PRs.
 

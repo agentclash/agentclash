@@ -4,7 +4,7 @@ description: Pack sandbox fields, worker sandbox provider selection, and how nat
 dateModified: 2026-06-01
 ---
 
-Native runs execute agent tool calls inside an isolated **sandbox provider** implementing `sandbox.Provider` (`backend/internal/sandbox/sandbox.go`). Production commonly uses **E2B** (`backend/internal/sandbox/e2b/provider.go`); local development may run **unconfigured** no-op providers so queues drain without real VMs.
+Native runs execute agent tool calls inside an isolated **sandbox provider** implementing `sandbox.Provider` (`backend/internal/sandbox/sandbox.go`). Production commonly uses **E2B** (`backend/internal/sandbox/e2b/provider.go`), which runs each agent in its own Firecracker microVM; local development may run **unconfigured** no-op providers so queues drain without real VMs.
 
 ## Pack-level `version.sandbox`
 

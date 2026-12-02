@@ -59,7 +59,7 @@ const workflow = [
   {
     icon: GitCompare,
     title: "Compare against a baseline",
-    text: "Run the candidate under the same constraints and compare correctness, latency, cost, and evidence against known-good behavior.",
+    text: "Run the candidate in a fresh Firecracker microVM under the same constraints, then compare correctness, latency, cost, and evidence against known-good behavior.",
   },
   {
     icon: ShieldCheck,
@@ -77,6 +77,7 @@ const gateSignals = [
   "OTel-compatible trace import",
   "Pinned datasets and golden examples",
   "Baseline versus candidate scorecards",
+  "Fresh Firecracker microVM per candidate run (via E2B)",
   "Replay timelines for every failed gate",
   "Artifact checks for files, logs, and evidence",
   "Cost and latency thresholds for production budgets",

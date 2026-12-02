@@ -19,7 +19,7 @@ That is why the architecture keeps a boundary between orchestration and executio
 
 ## Why E2B is the current fit
 
-E2B is a managed service that runs each agent in its own cloud sandbox (an isolated microVM). It is the concrete sandbox provider in use today. That gives AgentClash a managed isolation layer without having to invent a bespoke container orchestration story inside the app itself.
+E2B is a managed service that runs each agent in its own cloud sandbox (an isolated Firecracker microVM). It is the concrete sandbox provider in use today. That gives AgentClash a managed isolation layer without having to invent a bespoke container orchestration story inside the app itself.
 
 The main benefits are straightforward:
 
