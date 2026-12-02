@@ -1402,6 +1402,160 @@ paths:
         "409":
           $ref: "#/components/responses/ConflictError"
 
+  /v1/github/webhook:
+    post:
+      operationId: receiveGitHubWebhook
+      tags: [GitHubIntegrations]
+      summary: Receive a GitHub App webhook
+      description: >
+        Called by GitHub, not by API clients. The request is authenticated by the
+        HMAC-SHA256 signature in `X-Hub-Signature-256` computed with the configured
+        webhook secret. `installation` and `installation_repositories` events update
+        linked installations and repositories; other events are accepted and ignored.
+        The payload is the unmodified GitHub event body (max 10 MiB).
+      security: []
+      parameters:
+        - name: X-Hub-Signature-256
+          in: header
+          required: true
+          description: "`sha256=` followed by the hex HMAC-SHA256 of the raw request body."
+          schema:
+            type: string
+        - name: X-GitHub-Event
+          in: header
+          required: true
+          description: GitHub event name, for example `installation`.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "202":
+          description: Event accepted.
+        "400":
+          description: Unreadable body (invalid_body) or invalid signature (invalid_github_signature).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub webhook secret is not configured (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/github/installations:
+    get:
+      operationId: listGitHubInstallations
+      tags: [GitHubIntegrations]
+      summary: List GitHub App installations linked to the workspace
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Linked installations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListGitHubInstallationsResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub App configuration is missing (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/github/repositories:
+    get:
+      operationId: listGitHubRepositories
+      tags: [GitHubIntegrations]
+      summary: List repositories available through linked GitHub installations
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - name: query
+          in: query
+          required: false
+          description: Optional repository search text.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Repositories
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListGitHubRepositoriesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub App configuration is missing (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/github/installations/start:
+    post:
+      operationId: startGitHubInstallation
+      tags: [GitHubIntegrations]
+      summary: Start a GitHub App installation link
+      description: >
+        Returns the GitHub install URL and a signed state value to pass to the
+        complete endpoint. The request body is optional.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGitHubInstallationRequest"
+      responses:
+        "200":
+          description: Installation start details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartGitHubInstallationResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub App configuration is missing (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /v1/workspaces/{workspaceID}/github/installations/complete:
     post:
       operationId: completeGitHubInstallation
@@ -9512,6 +9666,39 @@ components:
         installation_id: { type: integer, format: int64, minimum: 1 }
         state: { type: string, minLength: 1, description: Signed state from the installation start request. }
         code: { type: string, minLength: 1, writeOnly: true, description: One-time GitHub user authorization code from the callback. }
+
+    StartGitHubInstallationRequest:
+      type: object
+      properties:
+        return_path:
+          type: string
+          description: Same-origin path to return to after installation. Values that are not a single-slash absolute path fall back to `/`.
+
+    StartGitHubInstallationResponse:
+      type: object
+      required: [install_url, state, expires_at]
+      properties:
+        install_url: { type: string }
+        state: { type: string, description: Signed state to send to the complete endpoint. }
+        expires_at: { type: string, description: Expiry of the state value. }
+
+    ListGitHubInstallationsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubInstallation"
+
+    ListGitHubRepositoriesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubInstallationRepository"
 
     CompleteGitHubInstallationResponse:
       type: object
