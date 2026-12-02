@@ -565,6 +565,13 @@ export const DOCS_NAV: DocNavSection[] = [
         slug: ["reference", "config"],
         href: "/docs/reference/config",
       },
+      {
+        title: "Auth and Config",
+        description:
+          "Sign in with agentclash auth, manage CLI tokens, and see where the CLI stores config and how it resolves API URL, workspace, and token.",
+        slug: ["reference", "auth-and-config"],
+        href: "/docs/reference/auth-and-config",
+      },
     ],
   },
   {
