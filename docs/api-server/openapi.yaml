@@ -515,6 +515,127 @@ paths:
         "500":
           $ref: "#/components/responses/InternalError"
 
+  /public/shares/{token}:
+    get:
+      operationId: getPublicShare
+      tags: [Publications]
+      summary: Resolve a public share link by its capability token
+      description: >
+        Returns the redacted public resource behind an active, unexpired share
+        link and records a view. Responses are sent with `Cache-Control:
+        no-store` and `X-Robots-Tag: noindex, nofollow`. Returns 404 when the
+        link is unknown, revoked, expired, or its resource is no longer available.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          description: Secret capability token returned when the share link was created.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Share metadata and redacted resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSharePayload"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/share-links:
+    post:
+      operationId: createShareLink
+      tags: [Publications]
+      summary: Create a public share link
+      description: >
+        Creates a share link for a resource the caller can access in a workspace
+        they belong to. The capability token and URL are returned only in this
+        response. Report snapshot links require an `expires_at` in the future.
+        Returns 409 `agent_tryout_redaction_not_ready` when an agent tryout's
+        evidence is still being redacted.
+      security:
+        - bearerJWT: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShareLinkRequest"
+      responses:
+        "201":
+          description: Share link created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateShareLinkResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/share-links/{shareID}:
+    patch:
+      operationId: updateShareLink
+      tags: [Publications]
+      summary: Update a share link's search indexing
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/ShareID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateShareLinkRequest"
+      responses:
+        "204":
+          description: Share link updated.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      operationId: revokeShareLink
+      tags: [Publications]
+      summary: Revoke a share link
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/ShareID"
+      responses:
+        "204":
+          description: Share link revoked.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/workspaces/{workspaceID}/agent-harness-executions/{executionID}/cancel:
     post:
       operationId: cancelAgentHarnessExecution
@@ -7497,6 +7618,13 @@ components:
       schema:
         type: string
         format: uuid
+    ShareID:
+      name: shareID
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     RunID:
       name: runID
       in: path
@@ -8067,6 +8195,93 @@ components:
         next_cursor:
           type: string
           format: uuid
+
+    PublicShareLink:
+      type: object
+      required: [id, resource_type, resource_id, search_indexing, view_count, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        resource_type:
+          $ref: "#/components/schemas/ShareResourceType"
+        resource_id:
+          type: string
+          format: uuid
+        search_indexing:
+          type: boolean
+        view_count:
+          type: integer
+          format: int64
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+
+    ShareResourceType:
+      type: string
+      enum:
+        - report_snapshot
+        - challenge_pack_version
+        - run_scorecard
+        - run_agent_scorecard
+        - run_agent_replay
+        - agent_tryout
+
+    PublicSharePayload:
+      type: object
+      required: [share, resource]
+      properties:
+        share:
+          $ref: "#/components/schemas/PublicShareLink"
+        resource:
+          type: object
+          description: Type-specific, explicitly allowlisted redacted public resource.
+          additionalProperties: true
+
+    CreateShareLinkRequest:
+      type: object
+      required: [resource_type, resource_id]
+      properties:
+        resource_type:
+          $ref: "#/components/schemas/ShareResourceType"
+        resource_id:
+          type: string
+          format: uuid
+        search_indexing:
+          type: boolean
+          default: false
+        expires_at:
+          type: [string, "null"]
+          format: date-time
+
+    CreateShareLinkResponse:
+      type: object
+      required: [share, token, url]
+      properties:
+        share:
+          $ref: "#/components/schemas/PublicShareLink"
+        token:
+          type: string
+          description: Secret capability token; only returned at creation.
+        url:
+          type: string
+        publication_url:
+          type: string
+
+    UpdateShareLinkRequest:
+      type: object
+      required: [search_indexing]
+      properties:
+        search_indexing:
+          type: boolean
 
     # --- Shared ---
 
