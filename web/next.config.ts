@@ -20,7 +20,6 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": [
       "../docs/api-server/openapi.yaml",
-      "../docs/schemas/**/*.json",
       "../try-cli/demos/*.trycli.yml",
     ],
   },

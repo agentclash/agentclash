@@ -18,36 +18,6 @@ export const PUBLIC_MACHINE_CONTRACTS = [
     title: "CLI command schema",
     contentType: "application/json",
   },
-  {
-    path: "/schemas/prompt-eval.schema.json",
-    title: "Prompt eval schema",
-    contentType: "application/schema+json",
-  },
-  {
-    path: "/schemas/prompt-eval-result.schema.json",
-    title: "Prompt eval result schema",
-    contentType: "application/schema+json",
-  },
-  {
-    path: "/schemas/voice-artifact-manifest.schema.json",
-    title: "Voice artifact manifest schema",
-    contentType: "application/schema+json",
-  },
-  {
-    path: "/schemas/voice-live-continuity-report.schema.json",
-    title: "Voice live continuity schema",
-    contentType: "application/schema+json",
-  },
-  {
-    path: "/schemas/voice-source-separation-report.schema.json",
-    title: "Voice source separation schema",
-    contentType: "application/schema+json",
-  },
-  {
-    path: "/schemas/voice-video-sync-report.schema.json",
-    title: "Voice video sync schema",
-    contentType: "application/schema+json",
-  },
 ] as const satisfies readonly PublicMachineContract[];
 
 export const PUBLIC_SCHEMA_FILENAMES = PUBLIC_MACHINE_CONTRACTS.filter(

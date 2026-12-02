@@ -198,13 +198,6 @@ export const DOCS_NAV: DocNavSection[] = [
         slug: ["concepts", "try-cli"],
         href: "/docs/concepts/try-cli",
       },
-      {
-        title: "Voice Artifact Contracts",
-        description:
-          "Use generic audio, timing, sync, and media reports to evaluate voice agents across providers.",
-        slug: ["concepts", "voice-artifact-contracts"],
-        href: "/docs/concepts/voice-artifact-contracts",
-      },
     ],
   },
   {

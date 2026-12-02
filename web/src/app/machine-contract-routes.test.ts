@@ -2,11 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getOpenAPI, HEAD as headOpenAPI } from "@/app/openapi.yaml/route";
 import { GET as getSchema, HEAD as headSchema } from "@/app/schemas/[...path]/route";
 import { GET as getCliSchema, HEAD as headCliSchema } from "@/app/cli-schema.json/route";
-import { PUBLIC_MACHINE_CONTRACTS } from "@/lib/public-contracts";
-
-const SCHEMAS = PUBLIC_MACHINE_CONTRACTS
-  .filter((contract) => contract.path.startsWith("/schemas/"))
-  .map((contract) => contract.path.slice("/schemas/".length));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -28,24 +23,6 @@ describe("machine contract routes", () => {
     expect(body).toContain("https://api.agentclash.dev");
 
     const head = await headOpenAPI(request);
-    expect(head.status).toBe(200);
-    expect(await head.text()).toBe("");
-  });
-
-  it.each(SCHEMAS)("serves %s with its deployed canonical ID", async (name) => {
-    vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const request = new Request(`https://www.agentclash.dev/schemas/${name}`);
-    const context = { params: Promise.resolve({ path: [name] }) };
-    const response = await getSchema(request, context);
-    const body = (await response.json()) as { $id?: string };
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe(
-      "application/schema+json; charset=utf-8",
-    );
-    expect(body.$id).toBe(`https://www.agentclash.dev/schemas/${name}`);
-
-    const head = await headSchema(request, context);
     expect(head.status).toBe(200);
     expect(await head.text()).toBe("");
   });

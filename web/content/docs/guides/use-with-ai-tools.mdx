@@ -1,7 +1,7 @@
 ---
 title: Use with AI Tools
 description: Feed AgentClash docs into ChatGPT, Codex, Claude Code, and similar tools using llms.txt and markdown exports, and install the AgentClash Agent Skills.
-dateModified: 2026-08-14
+dateModified: 2026-12-03
 ---
 
 Goal: give an assistant or coding agent enough AgentClash context to answer questions, draft workflows, or transform the docs into internal runbooks.
@@ -19,7 +19,7 @@ AgentClash exposes explicit content and contract surfaces for agents:
 - `/llms-full.txt`: one bundled markdown-oriented export of the full docs corpus
 - `/md/...`: page-level Markdown exports that mirror every public page
 - `/docs-md/...`: compatibility URLs for existing docs integrations
-- `/openapi.yaml`, `/schemas/...`, and `/cli-schema.json`: API, artifact, and CLI contracts
+- `/openapi.yaml` and `/cli-schema.json`: API and CLI contracts
 - `/publications` and `/publications/sitemap.xml`: explicitly published, redacted evaluation artifacts
 
 Use them differently:
@@ -78,12 +78,6 @@ You should now be able to hand any of these URLs to a tool and get grounded answ
 - `https://www.agentclash.dev/md/docs/getting-started/quickstart`
 - `https://www.agentclash.dev/openapi.yaml`
 - `https://www.agentclash.dev/cli-schema.json`
-- `https://www.agentclash.dev/schemas/prompt-eval.schema.json`
-- `https://www.agentclash.dev/schemas/prompt-eval-result.schema.json`
-- `https://www.agentclash.dev/schemas/voice-artifact-manifest.schema.json`
-- `https://www.agentclash.dev/schemas/voice-live-continuity-report.schema.json`
-- `https://www.agentclash.dev/schemas/voice-source-separation-report.schema.json`
-- `https://www.agentclash.dev/schemas/voice-video-sync-report.schema.json`
 - `https://www.agentclash.dev/publications`
 
 ## Troubleshooting
