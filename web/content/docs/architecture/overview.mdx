@@ -1,7 +1,7 @@
 ---
 title: Architecture Overview
 description: AgentClash is a monorepo with a small number of load-bearing runtime components. This page names them and explains why they are split this way.
-dateModified: 2026-06-01
+dateModified: 2026-12-03
 ---
 
 AgentClash has four main runtime surfaces:
@@ -25,7 +25,7 @@ browser / CLI
    Temporal  <----> worker
                     |
                     +----> provider router
-                    +----> sandbox provider (optional E2B)
+                    +----> sandbox provider (E2B, Docker, or Kubernetes)
                     +----> artifact storage
 ```
 
@@ -51,12 +51,12 @@ The worker entry point is `backend/cmd/worker/main.go`. It loads config, connect
 
 ### CLI
 
-The CLI lives in `cli/`. The root Cobra command is defined in `cli/cmd/root.go`, and the user-facing workflows are grouped under `auth`, `workspace`, `run`, and `compare`.
+The CLI lives in `cli/`. The root Cobra command is defined in `cli/cmd/root.go`, and the user-facing workflows are grouped into command groups such as `auth`, `link`, and `workspace` (setup), `build` and `deployment` (agents), `challenge-pack`, `eval`, `run`, `compare`, and `release-gate` (evaluation), `secret` and `infra` (configuration), `artifact`, `replay`, and `share` (results), plus `doctor`, `quickstart`, and `integration` for readiness checks and coding-agent skills. Run `agentclash --help` for the full list.
 
 ## Optional infrastructure
 
 - Redis enables event publishing and fanout.
-- E2B enables sandboxed native execution.
+- A sandbox provider (`SANDBOX_PROVIDER`: `e2b`, `docker`, or `kubernetes`) enables sandboxed native execution; the default `unconfigured` provider makes native runs fail.
 - S3-compatible storage replaces local filesystem artifact storage in production.
 
 ## Code pointers
