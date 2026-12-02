@@ -1,7 +1,7 @@
 ---
 title: LLM judges
 description: LLM-as-judge declarations, rubric/assertion modes, consensus, budgets, evidence wiring—straight from scoring/spec.go and validation_judges.go.
-dateModified: 2026-06-01
+dateModified: 2026-12-03
 ---
 
 An **LLM judge** is a model you task with scoring another agent's output against a rubric or assertion you write—an LLM-as-judge. Set `evaluation_spec.judge_mode` to choose how a pack is scored:
@@ -10,7 +10,7 @@ An **LLM judge** is a model you task with scoring another agent's output against
 - `llm_judge` — LLM judges only
 - `hybrid` — both validators and judges
 
-(The `judge_mode` field lives on `EvaluationSpec` in `backend/internal/scoring/spec.go`.)
+(The `judge_mode` field lives on `EvaluationSpec` in `runtime/scoring/spec.go`.)
 
 Declare judge bodies under **`evaluation_spec.llm_judges[]`**. Each judge has a unique `key`. A scorecard dimension consumes a judge by setting `source: llm_judge` and `judge_key` pointing at exactly one declaration—one dimension maps to one judge.
 
@@ -51,7 +51,7 @@ Boolean-scope modes restrict some aggregations (assertions cannot be mean-averag
 ## Samples & ceilings
 
 - `samples` — per-model repeat count. Omitting it (or setting `0`) defaults to **3**; any other value must be between `1` and `10`.
-- The hard ceiling is **10**: a pack that requests more than 10 samples is **rejected** at publish with `must be at most 10` (a cost-attack guard, not a silent clamp). Validation contributed by `JudgeMaxSamplesCeiling` (`backend/internal/scoring/spec.go`).
+- The hard ceiling is **10**: a pack that requests more than 10 samples is **rejected** at publish with `must be at most 10` (a cost-attack guard, not a silent clamp). Validation contributed by `JudgeMaxSamplesCeiling` (`runtime/scoring/spec.go`).
 
 ## Evidence conditioning (`context_from[]`)
 

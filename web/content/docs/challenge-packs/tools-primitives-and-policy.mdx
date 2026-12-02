@@ -1,7 +1,7 @@
 ---
 title: Tools, primitives & policy
 description: How tool_policy and tools.custom map to engine primitives in backend/internal/engine and sandbox.ToolPolicy.
-dateModified: 2026-06-01
+dateModified: 2026-12-03
 ---
 
 AgentClash stacks **three** tool notions (also summarized in [Tools, network, and secrets](/docs/concepts/tools-network-and-secrets)):
@@ -14,14 +14,14 @@ Only (2) and (3) are pack-controlled.
 
 ## Tool policy shape
 
-Set `version.tool_policy` in your pack YAML. Two keys drive it (the JSON hydrates `sandbox.ToolPolicy`, `backend/internal/sandbox/sandbox.go`):
+Set `version.tool_policy` in your pack YAML. Two keys drive it (the JSON hydrates `sandbox.ToolPolicy`, `runtime/sandbox/sandbox.go`):
 
 - **`allowed_tool_kinds`** — the list of capability groups (kinds) the model may use
 - **`allow_shell`** — a separate boolean that gates the `exec` primitive
 
 ### Recognized kind strings
 
-`allowed_tool_kinds` accepts exactly these six values; anything else fails validation (the set is `supportedToolKinds` in `backend/internal/challengepack/validation.go`):
+`allowed_tool_kinds` accepts exactly these six values; anything else fails validation (the set is `supportedToolKinds` in `runtime/challengepack/validation.go`):
 
 `browser`, `build`, `data`, `file`, `network`, `terminal`
 
@@ -102,6 +102,6 @@ The model only ever sees tools that pass both the tool policy and the pack manif
 ## See also
 
 - [Sandbox & E2B](/docs/challenge-packs/sandbox-and-e2b) for network pairing with `http_request`
-- `backend/internal/challengepack/tools_validation_test.go` for edge-case fixtures
+- `runtime/challengepack/tools_validation_test.go` for edge-case fixtures
 - [Multi-turn packs](/docs/challenge-packs/multi-turn)
 - [Security evaluation](/docs/guides/security-evaluation)

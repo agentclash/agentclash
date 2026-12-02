@@ -1,14 +1,21 @@
 ---
 title: Bundle YAML reference
-description: Structured reference for challenge-pack bundles as parsed by backend/internal/challengepack.
-dateModified: 2026-06-01
+description: Structured reference for challenge-pack bundles as parsed by runtime/challengepack.
+dateModified: 2026-12-03
 ---
 
-AgentClash challenge packs ship as **one YAML file** decoded into `challengepack.Bundle` (`backend/internal/challengepack/bundle.go`). Publication stores a JSON manifest combining the pack body with metadata for execution and scoring (`ManifestJSON` in the same file).
+AgentClash challenge packs ship as **one YAML file** decoded into `challengepack.Bundle` (`runtime/challengepack/bundle.go`). Publication stores a JSON manifest combining the pack body with metadata for execution and scoring (`ManifestJSON` in the same file).
 
 ## Top-level keys
 
 All keys listed here are persisted or validated somewhere in publish/validate—not decorative.
+
+### `modality`, `interface_spec`, `scenario` (optional)
+
+Voice-pack extensions. `modality` currently accepts only `voice`; leave all three out for text packs. `interface_spec` or `scenario` without `modality` is rejected, and with `modality: voice` both are required.
+
+- `interface_spec` — `transports` (non-empty, unique, from `text_sim`, `webrtc`, `sip`, `pstn`, `websocket`), `channel_profile` (required), `supports_barge_in` (bool)
+- `scenario` — `persona`, `language` (both required), `max_turns` and `max_duration_ms` (both must be greater than 0)
 
 ### `pack` (required)
 

@@ -1,12 +1,12 @@
 ---
 title: Evaluation spec reference
-description: Validators, metrics, behavioral signals, runtime limits, and scorecard semantics from backend/internal/scoring.
-dateModified: 2026-06-01
+description: Validators, metrics, behavioral signals, runtime limits, and scorecard semantics from runtime/scoring.
+dateModified: 2026-12-03
 ---
 
 The `evaluation_spec` block in a challenge pack declares how a run is scored: which validators check the output, which metrics get collected, and how those roll up into a scorecard. It is decoded strictly—unknown keys fail validation rather than being ignored—so every field documented here must match exactly. This page lists only the enums and collectors that are actually implemented, not aspirational placeholders.
 
-(Contributor pointer: the block unmarshals into `scoring.EvaluationSpec` in `backend/internal/scoring/spec.go`.)
+(Contributor pointer: the block unmarshals into `scoring.EvaluationSpec` in `runtime/scoring/spec.go`.)
 
 For LLM graders see the dedicated guide: [LLM judges](/docs/challenge-packs/llm-judges).
 
@@ -66,7 +66,7 @@ Two distinct outcomes, not one:
 - **Unknown collector** (a `collector` key not in the list above) is rejected outright: the metric resolves to an error state with `collector "…" is not supported`. It is never silent.
 - **Known collector, missing evidence** (e.g. a latency metric when no latency was recorded) resolves to an *unavailable* state with a reason, which is the only "quiet" path.
 
-Copy collector keys verbatim from the implemented switch (contributor pointer: the `switch` in `backend/internal/scoring/engine_metrics.go`) to avoid the first case.
+Copy collector keys verbatim from the implemented switch (contributor pointer: the `switch` in `runtime/scoring/engine_metrics.go`) to avoid the first case.
 
 ## Behavioral panel (`behavioral`)
 
