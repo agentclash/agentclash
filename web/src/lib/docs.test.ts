@@ -146,6 +146,8 @@ describe("agent skill docs", () => {
     // int and duration defaults
     expect(content).toContain("`--max-regressions` default: `-1`");
     expect(content).toContain("`--timeout` default: `30m0s`");
+    expect(content).toContain("`compare <tryout-id> <tryout-id> [tryout-id...]`");
+    expect(content).toContain("`schema [command...]`");
     // zero-value defaults are noise
     expect(content).not.toContain("default: `false`");
     expect(content).not.toContain("default: `[]`");

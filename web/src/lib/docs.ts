@@ -1147,7 +1147,7 @@ export type SchemaFlag = {
   required?: boolean;
 };
 
-export type SchemaArg = { name: string; required?: boolean };
+export type SchemaArg = { name: string; required?: boolean; variadic?: boolean };
 
 export type SchemaCommand = {
   name: string;
@@ -1199,9 +1199,10 @@ function byName<T extends { name: string }>(items: T[]) {
 }
 
 function commandUse(command: SchemaCommand) {
-  const args = (command.args ?? []).map((arg) =>
-    arg.required ? `<${arg.name}>` : `[${arg.name}]`,
-  );
+  const args = (command.args ?? []).map((arg) => {
+    if (arg.required) return arg.variadic ? `<${arg.name}>...` : `<${arg.name}>`;
+    return arg.variadic ? `[${arg.name}...]` : `[${arg.name}]`;
+  });
   return [command.name, ...args].join(" ");
 }
 

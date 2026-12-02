@@ -49,7 +49,7 @@ const commandArb: fc.Arbitrary<SchemaCommand> = fc.letrec<{ cmd: SchemaCommand }
       name: ident,
       short: text,
       flags: fc.array(flagArb, { maxLength: 4 }),
-      args: fc.array(fc.record({ name: ident, required: fc.boolean() }), { maxLength: 2 }),
+      args: fc.array(fc.record({ name: ident, required: fc.boolean(), variadic: fc.boolean() }), { maxLength: 2 }),
       subcommands: fc.array(tie("cmd"), { maxLength: 3 }),
     },
     { requiredKeys: ["name"] },
@@ -105,9 +105,12 @@ describe("CLI reference renderer properties", () => {
 
   it("renders positional args and required markers", () => {
     fc.assert(
-      fc.property(ident, ident, fc.boolean(), (name, arg, required) => {
-        const lines = renderCommandSection({ name, args: [{ name: arg, required }] }, 3);
-        expect(lines[0]).toBe(`### \`${name} ${required ? `<${arg}>` : `[${arg}]`}\``);
+      fc.property(ident, ident, fc.boolean(), fc.boolean(), (name, arg, required, variadic) => {
+        const lines = renderCommandSection({ name, args: [{ name: arg, required, variadic }] }, 3);
+        const expected = required
+          ? `<${arg}>${variadic ? "..." : ""}`
+          : `[${arg}${variadic ? "..." : ""}]`;
+        expect(lines[0]).toBe(`### \`${name} ${expected}\``);
       }),
     );
     fc.assert(
