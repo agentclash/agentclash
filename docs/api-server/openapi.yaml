@@ -10043,16 +10043,22 @@ components:
 
     CreateAgentHarnessRequest:
       type: object
-      required: [name]
+      required: [name, task_prompt, auth_mode, openai_api_key_secret_name]
       properties:
-        name: { type: string }
+        name: { type: string, minLength: 1 }
         description: { type: string }
-        harness_kind: { type: string }
-        task_prompt: { type: string }
+        harness_kind:
+          type: string
+          enum: [codex_e2b, claude_e2b, hermes_e2b, openclaw_e2b]
+          default: codex_e2b
+        task_prompt: { type: string, minLength: 1 }
         codex_template: { type: string }
         codex_model: { type: string }
-        auth_mode: { type: string }
-        openai_api_key_secret_name: { type: string }
+        auth_mode:
+          type: string
+          enum: [api_key_secret]
+          description: Hosted harness execution only supports `api_key_secret`.
+        openai_api_key_secret_name: { type: string, minLength: 1 }
         repository_url: { type: string }
         repository_provider: { type: string, description: "When `github`, github_repository_id and github_installation_id must reference a repository installed for the workspace (github_repo_not_installed otherwise)." }
         github_repository_id: { type: integer, format: int64 }
@@ -10133,9 +10139,11 @@ components:
 
     StartAgentHarnessSuiteRunRequest:
       type: object
+      required: [harness_ids]
       properties:
         harness_ids:
           type: array
+          minItems: 1
           items: { type: string, format: uuid }
         task_ids:
           type: array
