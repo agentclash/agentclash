@@ -356,6 +356,13 @@ export const DOCS_NAV: DocNavSection[] = [
         href: "/docs/guides/agent-harnesses",
       },
       {
+        title: "Agent tryouts",
+        description:
+          "Run a ready-made agent task from a template, inspect events and artifacts, rerun under other models, compare, and promote to an eval.",
+        slug: ["guides", "tryouts"],
+        href: "/docs/guides/tryouts",
+      },
+      {
         title: "CI/CD Agent Gates",
         description:
           "Define the agent revision, workload, baseline, and release gate a pull request should run.",
