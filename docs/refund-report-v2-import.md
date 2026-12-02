@@ -1,6 +1,6 @@
 # Private alpha: saving refund report v2
 
-This is a source-bound import contract. Backend rollout is pending; no current deployed support or live account acceptance is implied. The plugin remains private. Real customer-agent report/save acceptance and ACQ-07/#8 remain open. The included fixtures are actual executions of explicitly scripted synthetic refund functions.
+This is a source-bound import contract. Backend support is merged on main (`backend/internal/vibe/sdk_reports.go`); no production deployment or live account acceptance is implied. The plugin remains private. Real customer-agent report/save acceptance and ACQ-07/#8 remain open. The included fixtures are actual executions of explicitly scripted synthetic refund functions.
 
 Use the existing authenticated workspace report importer with envelope 1. Supported tuples are `eval_report/1`, `agent_result/1`, and explicit `eval_report/2` for the known refund session format. `agent_result/2`, version relabeling, unknown structural fields and inconsistent reports reject. Existing v1 schemas and behavior are unchanged. Existing platform bounds remain: 1 MiB source, 200 exactly mapped cases, 256-byte report ID and the existing JSON/metadata budgets. These are narrower than some canonical wire-schema maxima; no storage limits are relaxed. GET `/v1/vibe/config` advertises `sdk_report_import_formats`; clients offer v2 only when the exact `(1, eval_report, 2)` tuple is present. Older servers continue to offer v1. Discovery performs no write and never retries v2 as v1.
 
