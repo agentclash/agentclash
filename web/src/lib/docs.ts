@@ -391,6 +391,13 @@ export const DOCS_NAV: DocNavSection[] = [
         href: "/docs/guides/dataset-ci-gates",
       },
       {
+        title: "Regression suites",
+        description:
+          "Collect failures as reusable regression cases, promote them from runs, and use suites as release-gate workloads.",
+        slug: ["guides", "regression-suites"],
+        href: "/docs/guides/regression-suites",
+      },
+      {
         title: "Security evaluation",
         description:
           "Stress-run security packs, score secret leaks and adversarial acceptance, and measure posture.",
