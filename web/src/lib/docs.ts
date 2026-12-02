@@ -98,7 +98,7 @@ type AgentSkillDoc = {
   raw: string;
 };
 
-type EnvRow = {
+export type EnvRow = {
   name: string;
   defaultValue?: string;
   source: string;
@@ -1163,7 +1163,7 @@ export type CLISchema = {
   commands?: SchemaCommand[];
 };
 
-function loadCLISchema(): CLISchema | null {
+export function loadCLISchema(): CLISchema | null {
   if (!fs.existsSync(CLI_SCHEMA_FILE)) return null;
   return JSON.parse(fs.readFileSync(CLI_SCHEMA_FILE, "utf-8")) as CLISchema;
 }
@@ -1265,7 +1265,7 @@ function renderCLIReference() {
   return renderCLIReferenceFromSchema(loadCLISchema());
 }
 
-function parseConstMap(source: string) {
+export function parseConstMap(source: string) {
   const values = new Map<string, string>();
   const constBlocks = [...source.matchAll(/const\s*\(([\s\S]*?)\)/g)].map(
     (match) => match[1],
@@ -1289,15 +1289,18 @@ function parseConstMap(source: string) {
   return values;
 }
 
-function resolveFallback(value: string, consts: Map<string, string>) {
+export function resolveFallback(value: string, consts: Map<string, string>) {
   const trimmed = normalizeWhitespace(value);
   return consts.get(trimmed) ?? trimmed;
 }
 
-function collectEnvRowsFromGo(filePath: string, sourceLabel: string) {
+export function collectEnvRowsFromGo(filePath: string, sourceLabel: string) {
   if (!fs.existsSync(filePath)) return [];
 
-  const source = fs.readFileSync(filePath, "utf-8");
+  return collectEnvRowsFromSource(fs.readFileSync(filePath, "utf-8"), sourceLabel);
+}
+
+export function collectEnvRowsFromSource(source: string, sourceLabel: string) {
   const consts = parseConstMap(source);
   const rows = new Map<string, EnvRow>();
 
@@ -1324,11 +1327,14 @@ function collectEnvRowsFromGo(filePath: string, sourceLabel: string) {
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function collectBackendExampleRows() {
+export function collectBackendExampleRows() {
   if (!fs.existsSync(BACKEND_ENV_FILE)) return [];
 
+  return collectBackendExampleRowsFromSource(fs.readFileSync(BACKEND_ENV_FILE, "utf-8"));
+}
+
+export function collectBackendExampleRowsFromSource(source: string) {
   const rows = new Map<string, EnvRow>();
-  const source = fs.readFileSync(BACKEND_ENV_FILE, "utf-8");
 
   for (const line of source.split(/\r?\n/)) {
     const trimmed = line.trim();
@@ -1350,7 +1356,7 @@ function collectBackendExampleRows() {
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function renderEnvTable(title: string, rows: EnvRow[]) {
+export function renderEnvTable(title: string, rows: EnvRow[]) {
   const lines = [`## ${title}`, "", "| Variable | Default | Description |", "| --- | --- | --- |"];
 
   for (const row of rows) {
@@ -1363,7 +1369,7 @@ function renderEnvTable(title: string, rows: EnvRow[]) {
   return lines;
 }
 
-function renderConfigReference() {
+export function renderConfigReference() {
   const apiRows = collectEnvRowsFromGo(API_CONFIG_FILE, "backend/internal/api/config.go");
   const workerRows = collectEnvRowsFromGo(
     WORKER_CONFIG_FILE,
