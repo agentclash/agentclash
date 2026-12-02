@@ -31,22 +31,42 @@ const faqItems = [
   {
     question: "What is AI agent regression testing?",
     answer:
-      "AI agent regression testing reruns production-inspired tasks against a candidate agent, compares the result to a baseline, and flags behavior that got worse before it ships.",
+      "AI agent regression testing reruns a saved set of real tasks against a candidate agent, compares the result to a known-good baseline, and flags any behavior that got worse before it ships. Prompt regression tests score a single model response; agent regression testing checks the whole multi-turn trajectory, including tool calls, files produced, cost, latency, and final outcome.",
+  },
+  {
+    question: "How do you turn a failed production run into a repeatable agent test?",
+    answer:
+      "You freeze the failure into a regression case. AgentClash imports the production trace (OTel-compatible) or dataset row, pins its inputs, tools, and expected artifacts, and saves it to a regression suite. Every future candidate then reruns that exact task in a fresh Firecracker microVM, so the same mistake is caught automatically instead of recurring in production.",
+  },
+  {
+    question: "What is a regression suite for AI agents?",
+    answer:
+      "A regression suite is a saved collection of agent tasks that must keep passing. In AgentClash, each suite holds the inputs, tools, baselines, and expected artifacts for its cases, and promoted production failures are added automatically. The whole suite reruns against every candidate in CI, so coverage grows each time a new failure appears.",
+  },
+  {
+    question: "How is AgentClash regression testing different from Braintrust?",
+    answer:
+      "Braintrust is excellent for prompt and dataset evaluation: scoring model outputs and logging them in CI. AgentClash regression testing reruns the full agent task end to end. Each candidate gets a fresh Firecracker microVM, real tools, and the same budget, and the gate scores the trajectory (tool choices, artifacts, cost, recovery), not just the final text. Many teams keep Braintrust for prompt scoring and add AgentClash for agent release gates.",
+  },
+  {
+    question: "Does agent regression testing need a sandbox?",
+    answer:
+      "For tool-using agents, yes. A regression result is only meaningful if the candidate reruns the task in the same kind of real environment. AgentClash gives every run a fresh Firecracker microVM (via E2B) with real files, shell, and network, so a candidate cannot pass by relying on warm caches or leftover state from a previous run.",
   },
   {
     question: "Can AgentClash use production traces or datasets?",
     answer:
-      "Yes. AgentClash supports OTel-compatible trace import and pinned datasets so real failures, golden examples, and curated cases can become repeatable regression coverage.",
+      "Yes. AgentClash imports OTel-compatible production traces and pinned datasets, so real failures, golden examples, and curated cases become repeatable regression coverage that runs against every candidate.",
   },
   {
     question: "How do AgentClash CI gates work?",
     answer:
-      "AgentClash can run a challenge pack in CI, compare candidate and baseline scorecards, then fail a pull request when correctness, cost, latency, or required artifacts cross the threshold you set.",
+      "AgentClash runs a challenge pack in CI, compares the candidate scorecard to the baseline, and fails the pull request when correctness, cost, latency, or required artifacts cross the threshold you set.",
   },
   {
     question: "Can teams debug a failed agent gate?",
     answer:
-      "Yes. Each run keeps replay evidence, tool calls, logs, artifacts, and scorecards so reviewers can see why the candidate failed instead of guessing from a final answer alone.",
+      "Yes. Each run keeps replay evidence, tool calls, logs, artifacts, and scorecards, so reviewers can see exactly why a candidate failed instead of guessing from the final answer alone.",
   },
 ];
 
