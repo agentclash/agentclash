@@ -1,5 +1,5 @@
 {
-  "snapshot_version": "f24be1f48f36",
+  "snapshot_version": "3c6dea80394f",
   "skills": [
     {
       "name": "agentclash-agent-build-author",
@@ -137,7 +137,7 @@
       "name": "agentclash-security-evaluation",
       "role": "security",
       "requires_cli": true,
-      "sha256": "f97be5393b3bb298f25de78303f8057db30c123f62652f407415da8cf62e7e06"
+      "sha256": "04bb3d11f4695796396a2e3a003d46826cc8d2f7c490484a30ba20a90596679e"
     },
     {
       "name": "agentclash-workspace-admin",
