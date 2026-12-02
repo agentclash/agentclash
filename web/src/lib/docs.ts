@@ -328,6 +328,13 @@ export const DOCS_NAV: DocNavSection[] = [
         href: "/docs/guides/configure-runtime-resources",
       },
       {
+        title: "Builds and versions",
+        description:
+          "Create agent builds, draft and validate build versions from a template or spec file, mark them ready, and use them in deployments.",
+        slug: ["guides", "builds-and-versions"],
+        href: "/docs/guides/builds-and-versions",
+      },
+      {
         title: "Interpret Results",
         description:
           "Read timelines, scorecards, and ranking changes without getting lost in raw event volume.",
