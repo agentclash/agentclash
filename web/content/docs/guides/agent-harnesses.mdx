@@ -109,7 +109,7 @@ agentclash agent-harness suite create \
   --task-json '{"title":"Fix flaky checkout","public_prompt":"Fix a flaky test.","task_prompt":"Find and fix the flaky checkout test.","source_type":"manual"}'
 ```
 
-Each `--task-json` is one task object and may be repeated; you can also pass `--from-file`. A task has a `title`, a `public_prompt`, a `task_prompt`, a `source_type` (`manual`, `github_issue`, `upload`, or `prior_harness_run`), and optional `repository_url`, `base_branch`, `execution_config`, `evaluation_config`, and `metadata`. If a task sets `repository_url`, every harness you run it on must have the same one.
+Each `--task-json` is one task object and may be repeated. Pass at least one `--task-json`, or pass `--from-file` instead. A task has a `title`, a `public_prompt`, a `task_prompt`, a `source_type` (`manual`, `github_issue`, `upload`, or `prior_harness_run`), and optional `repository_url`, `base_branch`, `execution_config`, `evaluation_config`, and `metadata`. If a task sets `repository_url`, every harness you run it on must have the same one.
 
 Then run and rank:
 

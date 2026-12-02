@@ -41,7 +41,7 @@ timeout_seconds: 30
 Rules enforced by the CLI before it sends anything:
 
 - `adapter` must be `http_json` or `hosted`.
-- `endpoint_url` must be a valid endpoint URL.
+- `endpoint_url` must be an absolute `https` URL with no credentials, query string, or fragment.
 - `secret_key` is the workspace secret name. It must start with an ASCII letter or underscore and use only ASCII letters, digits, or underscores.
 - `auth` is `bearer` or `api_key` (sent as `X-API-Key`).
 - `timeout_seconds` is between 1 and 300.
