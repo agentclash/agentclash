@@ -13355,6 +13355,14 @@ components:
           $ref: "#/components/schemas/RunStatus"
         execution_mode:
           type: string
+        mode:
+          type: string
+          description: Run mode from the execution plan, when set.
+        modality:
+          type: string
+          description: Run modality from the execution plan, when set.
+        voice:
+          $ref: "#/components/schemas/RunVoiceMetadata"
         created_at:
           type: string
           format: date-time
@@ -13412,6 +13420,17 @@ components:
         run:
           $ref: "#/components/schemas/RunDetail"
 
+    RunVoiceMetadata:
+      type: object
+      required: [mode, modality]
+      properties:
+        mode:
+          type: string
+        modality:
+          type: string
+        transport:
+          type: string
+
     RunDetail:
       type: object
       required: [id, workspace_id, challenge_pack_version_id, official_pack_mode, name, status, execution_mode, race_context, created_at, updated_at, links]
@@ -13437,6 +13456,14 @@ components:
           $ref: "#/components/schemas/RunStatus"
         execution_mode:
           type: string
+        mode:
+          type: string
+          description: Run mode from the execution plan, when set.
+        modality:
+          type: string
+          description: Run modality from the execution plan, when set.
+        voice:
+          $ref: "#/components/schemas/RunVoiceMetadata"
         temporal_workflow_id:
           type: string
         temporal_run_id:
@@ -16450,8 +16477,11 @@ components:
 
     AgentDeployment:
       type: object
-      required: [id, organization_id, workspace_id, current_build_version_id, name, status, created_at, updated_at]
+      required: [adapter, id, organization_id, workspace_id, current_build_version_id, name, status, created_at, updated_at]
       properties:
+        adapter:
+          type: string
+          description: Deployment adapter; `native` when none is recorded, otherwise for example `http_json` or `hosted` for connector deployments.
         id:
           type: string
           format: uuid
