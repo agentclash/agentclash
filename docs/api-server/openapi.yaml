@@ -6898,6 +6898,33 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
 
   /v1/workspaces/{workspaceID}/connectors:
+    get:
+      operationId: listConnectors
+      tags: [AgentDeployments]
+      summary: List connector snapshots in a workspace
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Connector snapshots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListConnectorsResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "503":
+          description: The connector registry is unavailable (`connectors_unavailable`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
     post:
       operationId: createConnector
       tags: [AgentDeployments]
@@ -6938,6 +6965,77 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/connectors/{snapshotID}/approve:
+    post:
+      operationId: approveConnector
+      tags: [AgentDeployments]
+      summary: Approve a reviewed connector snapshot
+      description: >
+        Requires infrastructure management permission. The request must echo the
+        reviewed snapshot's target origin, secret ID and secret revision;
+        otherwise the approval is rejected as stale (`stale_approval`).
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/ConnectorSnapshotID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveConnectorRequest"
+      responses:
+        "200":
+          description: Connector approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorBinding"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          description: The approval does not match the reviewed snapshot or the workspace credential changed (`stale_approval`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /v1/workspaces/{workspaceID}/connectors/{snapshotID}/revoke:
+    post:
+      operationId: revokeConnector
+      tags: [AgentDeployments]
+      summary: Revoke a connector snapshot
+      description: Requires infrastructure management permission. Takes no request body.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/ConnectorSnapshotID"
+      responses:
+        "200":
+          description: Connector revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokeConnectorResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
 
   /v1/agent-tryout-templates:
     get:
@@ -7613,6 +7711,13 @@ components:
   parameters:
     WorkspaceID:
       name: workspaceID
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ConnectorSnapshotID:
+      name: snapshotID
       in: path
       required: true
       schema:
@@ -15751,6 +15856,36 @@ components:
           type: integer
           format: int64
         approved:
+          type: boolean
+
+    ListConnectorsResponse:
+      type: object
+      required: [connectors]
+      properties:
+        connectors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConnectorBinding"
+
+    ApproveConnectorRequest:
+      type: object
+      additionalProperties: false
+      required: [target_origin, secret_id, secret_revision]
+      properties:
+        target_origin:
+          type: string
+        secret_id:
+          type: string
+          format: uuid
+        secret_revision:
+          type: integer
+          format: int64
+
+    RevokeConnectorResponse:
+      type: object
+      required: [revoked]
+      properties:
+        revoked:
           type: boolean
 
     QuickCreateAgentRequest:
