@@ -349,6 +349,13 @@ export const DOCS_NAV: DocNavSection[] = [
         href: "/docs/guides/interpret-results",
       },
       {
+        title: "Agent harnesses",
+        description:
+          "Evaluate coding agents on real repository tasks in isolated sandboxes, score them with validators and judges, and build private task suites.",
+        slug: ["guides", "agent-harnesses"],
+        href: "/docs/guides/agent-harnesses",
+      },
+      {
         title: "CI/CD Agent Gates",
         description:
           "Define the agent revision, workload, baseline, and release gate a pull request should run.",
