@@ -554,7 +554,7 @@ export const DOCS_NAV: DocNavSection[] = [
       {
         title: "CLI",
         description:
-          "Commands, flags, and command groups generated from the Cobra source tree.",
+          "Commands, flags, and command groups generated from the CLI command schema.",
         slug: ["reference", "cli"],
         href: "/docs/reference/cli",
       },
