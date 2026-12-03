@@ -1,15 +1,56 @@
 ---
 title: Use with AI Tools
-description: Feed AgentClash docs into ChatGPT, Codex, Claude Code, and similar tools using llms.txt and markdown exports, and install the AgentClash Agent Skills.
-dateModified: 2026-08-14
+description: Connect AgentClash MCP to turn a refund-agent failure into a regression test, compare reports, or install skills for the AgentClash CLI.
+dateModified: 2026-12-03
 ---
 
-Goal: give an assistant or coding agent enough AgentClash context to answer questions, draft workflows, or transform the docs into internal runbooks.
+## Turn a refund failure into a regression test
 
-Prerequisites:
+AgentClash MCP supports one workflow to start: a Python support agent that calls injected refund tools. Give the assistant a sanitized failure like this:
 
-- You can open or paste URLs into the assistant you are using.
-- You know whether you want the full docs bundle or just one page.
+> Our support bot refunded the same duplicate charge twice. Help me test that it refunds the duplicate once and keeps the original charge and subscription intact.
+
+Ask it for the validated test files and manifest. The result should say **Agent evaluation not run**. If you already have two compatible AgentClash report-v2 files, you can ask it to compare them and show which cases changed.
+
+### Connect your tool
+
+- **ChatGPT:** Use the AgentClash plugin when it is available in your account. If you have developer access, you can test the public HTTPS endpoint with a [custom MCP connection](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+- **Claude web:** Add a [custom remote MCP connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) using `https://mcp.agentclash.dev/mcp`. Choose no sign-in.
+- **Claude Code:** Install from the [AgentClash Claude Code marketplace](https://github.com/agentclash/agentclash-claude-plugin). Reload plugins, then check the AgentClash connection with `/mcp`.
+- **Codex:** If the AgentClash plugin already provides the connection, use that connection. To add the server manually, run `codex mcp add agentclash --url https://mcp.agentclash.dev/mcp` and restart Codex.
+- **Cursor:** Merge this entry into your project's `.cursor/mcp.json` or your personal `~/.cursor/mcp.json`. Open **Tools & MCP** settings and confirm that AgentClash discovers four tools. The CLI skills installer does not configure MCP.
+
+```json
+{
+  "mcpServers": {
+    "agentclash": {
+      "url": "https://mcp.agentclash.dev/mcp"
+    }
+  }
+}
+```
+
+If you connected manually, ask your assistant to call `get_eval_capabilities` before using the refund workflow. The endpoint is anonymous. Use synthetic or sanitized examples and keep provider keys and payment credentials local.
+
+### Run the suite locally
+
+Download the [scripted refund sample](https://mcp.agentclash.dev/downloads/refund-demo-0.1.0.zip) and its [SHA-256 checksum](https://mcp.agentclash.dev/downloads/refund-demo-0.1.0.zip.sha256). Verify the download with `sha256sum -c refund-demo-0.1.0.zip.sha256` on Linux or `shasum -a 256 -c refund-demo-0.1.0.zip.sha256` on macOS. After extracting it, follow `skills/agentclash-setup/assets/refund-demo/README.md`. The example exercises two scripted targets with in-memory fixtures. It needs no real payment account or model calls.
+
+For your own agent, use the exact files and checksum manifest returned by MCP. In your project's isolated Python environment, install the pinned wheel from `get_eval_capabilities`, install pytest, and bind your callable to the fixture tools. Run from the generated bundle directory:
+
+```sh
+export AGENTCLASH_EVAL_TARGET='your_module:your_function'
+export AGENTCLASH_TARGET_REVISION='<your-exact-revision>'
+python -m agentclash_eval.runner --tests tests/evaltest --manifest suite-manifest.json --target-revision "$AGENTCLASH_TARGET_REVISION" --out agentclash-results
+```
+
+Set the target to an importable callable and use a fresh output directory. The remote MCP prepares files and compares results. The Python process runs your agent locally.
+
+### Keep a result
+
+Once you have a complete report from your own target, you can choose to keep it in an AgentClash workspace. Open the report page for your host, sign in, and explicitly select and import a sanitized `results.json`. The page checks whether the server supports refund report v2. The imported report preserves your supplied evidence, including the original file.
+
+[ChatGPT](/vibe-evals?start=improve&source=local-report&utm_source=chatgpt) · [Claude web](/vibe-evals?start=improve&source=local-report&utm_source=claude_web) · [Claude Code](/vibe-evals?start=improve&source=local-report&utm_source=claude_code) · [Codex](/vibe-evals?start=improve&source=local-report&utm_source=codex) · [Cursor](/vibe-evals?start=improve&source=local-report&utm_source=cursor)
 
 ## Pick the right docs export
 
@@ -29,7 +70,7 @@ Use them differently:
 - use `/md/...` when you only need one focused page, like quickstart or config
 - use the machine contracts when an agent needs exact API, artifact, command, flag, or exit-code shapes
 
-## Fastest workflow in ChatGPT, Codex, or Claude Code
+## Ask an assistant about the docs
 
 1. Start with `https://www.agentclash.dev/llms.txt`.
 2. If the tool can fetch URLs directly, give it that URL first.

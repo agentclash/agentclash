@@ -72,13 +72,13 @@ export function ImproveStart(p: {
       <FileUp aria-hidden="true" /><p>Keep a local report</p>
       <p className="vibe-muted">Choose the results.json that the local runner wrote. We make placeholder tests from its case IDs and keep the report with them. Nothing runs, and no inference credits are used.</p>
       <p className="vibe-muted">The complete original file is kept privately in your workspace, including any prompts, replies and tool arguments. Its results are uploader claims, not verified execution. The placeholder tests cannot run here.</p>
-      {!p.signedIn ? <p><a className="underline" href={localReportReturn}>Sign in to keep a local report</a></p> : <>
+      {!p.signedIn ? (p.reportBlockedReason ? null : <p><a className="underline" href={localReportReturn}>Sign in to keep a local report</a></p>) : <>
         <label className="sr-only" htmlFor={`${id}-report`}>Local report file</label><input id={`${id}-report`} hidden ref={file} type="file" accept="application/json,.json" disabled={p.busy} onChange={event => { void chooseReport(event.target.files?.[0]); event.target.value = ""; }} />
         <VibeButton disabled={p.busy} onClick={() => file.current?.click()}>{reportFile ? "Choose a different file" : "Choose results.json"}</VibeButton>
         {reportFile && <p role="status">Selected: {reportFile.name}</p>}
         <VibeButton variant="primary" aria-describedby={[p.reportBlockedReason && `${id}-report-blocked`, p.error && `${id}-error`].filter(Boolean).join(" ") || undefined} disabled={reportBlocked || !reportFile} loading={p.busy} onClick={() => { if (reportFile && !reportBlocked) p.onImportReport?.(reportFile.source); }}>Import</VibeButton>
-        {p.reportBlockedReason && <p id={`${id}-report-blocked`} role="status">{p.reportBlockedReason}</p>}
       </>}
+      {p.reportBlockedReason && <p id={`${id}-report-blocked`} role="status">{p.reportBlockedReason}</p>}
       {reportError && <p role="alert">{reportError}</p>}{p.error && <p id={`${id}-error`} role="alert">{p.error}</p>}
       <VibeButton variant="quiet" disabled={p.busy} onClick={() => p.onMode("instructions")}>Bring an agent a different way</VibeButton>
     </div> : p.mode === "pack" ? <div className="vibe-improve-drop" role="group" aria-label="Test pack file" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); importFile(event.dataTransfer.files[0]); }}>
@@ -111,7 +111,7 @@ export function ImproveStart(p: {
     <details className="vibe-improve-other"><summary>Other ways to bring your agent</summary><div>
       <VibeButton variant="quiet" disabled={p.busy} onClick={() => p.onOther("chat")}>Describe it in chat</VibeButton>
       {p.signedIn ? <><VibeButton variant="quiet" disabled={p.busy} onClick={() => p.onOther("live_app")}>Connect a live app</VibeButton><VibeButton variant="quiet" disabled={p.busy} onClick={() => p.onOther("sdk_report")}>Import an SDK report</VibeButton>{p.mode !== "report" && <VibeButton variant="quiet" disabled={p.busy} onClick={() => p.onMode("report")}>Keep a local report</VibeButton>}</>
-        : <><p><a href="/auth/login?returnTo=%2Fvibe-evals%3Fstart%3Dimprove">Sign in to connect a live app</a></p><p><a href="/auth/login?returnTo=%2Fvibe-evals%3Fstart%3Dimprove">Sign in to import an SDK report</a></p>{p.mode !== "report" && <p><a href={localReportReturn}>Sign in to keep a local report</a></p>}</>}
+        : <><p><a href="/auth/login?returnTo=%2Fvibe-evals%3Fstart%3Dimprove">Sign in to connect a live app</a></p><p><a href="/auth/login?returnTo=%2Fvibe-evals%3Fstart%3Dimprove">Sign in to import an SDK report</a></p>{p.mode !== "report" && !p.reportBlockedReason && <p><a href={localReportReturn}>Sign in to keep a local report</a></p>}</>}
     </div></details>
     <footer className="vibe-start-footer">
       <VibeDataUseNotice />
