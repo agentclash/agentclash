@@ -1,12 +1,13 @@
 # User simulator manifest
 
-Per-case `user_simulator` blocks define hybrid multi-turn user actors for packs with `version.execution_mode: multi_turn`. This issue validates schema only; execution lands in later sub-issues.
+Per-case `user_simulator` blocks define hybrid multi-turn user actors for packs with `version.execution_mode: multi_turn`. The schema is validated at bundle load and executed by the multi-turn engine (`backend/internal/engine/multi_turn_executor.go`); see [multi-turn](multi-turn.md) for the execution model.
 
 ## Case field
 
 ```yaml
 input_sets:
   - key: default
+    name: Default
     cases:
       - challenge_key: fix-order
         case_key: case-1

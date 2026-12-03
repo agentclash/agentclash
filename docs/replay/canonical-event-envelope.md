@@ -32,7 +32,7 @@ Every event written for Step 6a must answer:
 
 ## Canonical Envelope
 
-The code-level definition lives in `backend/internal/runevents`.
+The code-level definition lives in `runtime/runevents`.
 
 Required envelope fields:
 
@@ -58,9 +58,16 @@ Important sequencing rule:
 Current canonical sources:
 
 - `native_engine`: native step loop and sandbox-driven execution
+- `prompt_eval_engine`: `prompt_eval` execution mode (emitted by the worker's prompt-eval event observer)
+- `responses_engine`: `responses` execution mode (emitted by the worker's responses event observer)
+- `multi_turn_engine`: `multi_turn` execution mode turn and conversation events
 - `hosted_external`: hosted agent callback data normalized into AgentClash vocabulary
 - `hosted_callback`: reserved for API/control-plane callback lifecycle events if they need separate persistence later
+- `agent_harness_worker`: synthetic `system.run.*` events the Agent Harness execution workflow builds for scoring
 - `worker_scoring`: scorecard and metric emission
+- `grader_verification`: defined for post-execution grader evidence; currently the `grader.verification.*` events are persisted with source `native_engine`
+- `voice_adapter`: defined for voice-conversation adapters; no emitter exists today. Turn validation relaxes `phase_id`/actor requirements for this source
+- `media_gateway`: defined for media-gateway events; no emitter exists today. Same turn-validation relaxation as `voice_adapter`
 
 The current database column is still named `actor_type`; Step 6a should treat it as the persisted source field.
 
@@ -98,6 +105,44 @@ Canonical event types are grouped by responsibility, not by provider.
 - `sandbox.file.read`
 - `sandbox.file.written`
 - `sandbox.file.listed`
+
+### Grader verification events
+
+Post-execution verification evidence captured for graders, emitted by the native event observer.
+
+- `grader.verification.file_captured`: a `file_capture` verification result
+- `grader.verification.directory_listed`: a `directory_listing` verification result
+- `grader.verification.code_executed`: a `code_execution` verification result
+
+### Race events
+
+- `race.standings.injected`: the race-context feature injected a standings snapshot into the agent's context (payload carries the snapshot, trigger and token count)
+
+### Turn and conversation events
+
+Emitted by the `multi_turn` execution mode (`multi_turn_engine`); read back by the transcript builder in `runtime/runevents/transcript.go`.
+
+- `turn.user.message`: a scripted user message was sent
+- `turn.user.simulated`: an LLM user simulator produced a message
+- `turn.awaiting_human`: the run is waiting for a human turn
+- `turn.assistant.message`: the agent replied
+- `turn.completed`: a turn finished
+- `turn.state.captured`: defined and consumed by the transcript builder; no emitter exists today
+- `conversation.completed`: the whole conversation finished
+
+### Voice, audio and media events
+
+These types are defined in the vocabulary but nothing in the current backend emits them; they come from voice features that are not shipped. They remain valid event types.
+
+- `media.session.started`, `media.frame.received`: media session lifecycle and frames
+- `speech.started`, `speech.stopped`: speech activity boundaries
+- `transcript.partial`, `transcript.final`: streaming and final speech transcripts
+- `agent.audio.started`, `agent.audio.completed`: agent audio playback
+- `barge_in.detected`, `audio.buffer.cleared`: user interruption and the resulting buffer flush
+- `dtmf.received`: DTMF keypress
+- `telephony.answered`, `telephony.voicemail`: call answer outcome
+- `transfer.started`, `transfer.bridged`: call transfer lifecycle
+- `voice.metric.recorded`: a voice-quality metric
 
 ### Scoring events
 
@@ -210,7 +255,7 @@ Move to artifact/object storage later when payloads become large:
 
 ## Package Placement
 
-Step 6a foundation code should live in `backend/internal/runevents`.
+Step 6a foundation code should live in `runtime/runevents`.
 
 Why this package exists:
 

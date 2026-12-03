@@ -1,14 +1,14 @@
 ---
 title: Datasets overview
-description: Generate pinned dataset evals, record baselines, sync regression suites, and gate releases with agentclash dataset commands.
-dateModified: 2026-06-01
+description: Generate pinned dataset evals, record baselines, sync regression suites, and gate releases with the dataset CLI.
+dateModified: 2026-12-02
 ---
 
 Dataset evals run a **pinned version** of labeled examples through a challenge pack and deployment, then compare candidate runs against recorded baselines. They complement ad-hoc eval runs when you need reproducible regression signal tied to curated examples.
 
 ## Lifecycle
 
-1. **Create or import a dataset** in the workspace (web UI or API).
+1. **Create or import a dataset** in the workspace (web UI, API, or the `agentclash dataset` CLI commands below).
 2. **Pin a version** with examples linked to challenge cases.
 3. **Run a dataset eval** — AgentClash executes each example and aggregates pass/fail.
 4. **Record a baseline** from a green eval run.
@@ -26,6 +26,71 @@ agentclash dataset eval <datasetId> \
   --challenge support \
   --deployment <deployment-id>
 ```
+
+## Manage datasets from the CLI
+
+The whole dataset lifecycle is available under `agentclash dataset`.
+
+```bash
+# Create, inspect, list, archive
+agentclash dataset create --name "Support set" --slug support \
+  --description "Curated support questions" \
+  --default-challenge-pack-version-id <challenge-pack-version-id>
+agentclash dataset list --limit 20
+agentclash dataset view <datasetId>
+agentclash dataset delete <datasetId>        # archives the dataset
+```
+
+`dataset create` also accepts `--input-schema` (a JSON Schema), `--enforce-schema` to reject examples that do not match it, and `--from-file` to load the whole create payload from JSON.
+
+### Examples
+
+```bash
+agentclash dataset example add <datasetId> \
+  --external-id refund-001 \
+  --input '{"question":"Can I get a refund?"}' \
+  --expected '{"answer":"Yes, within 30 days"}' \
+  --tag refunds
+agentclash dataset example list <datasetId>
+agentclash dataset example edit <datasetId> <exampleId> --status muted
+agentclash dataset example rm <datasetId> <exampleId>   # archives the example
+```
+
+`--external-id` makes `example add` an idempotent upsert. `--source` accepts `manual`, `import`, `trace`, `synthetic`, or `promotion`. `example edit --status` accepts `active`, `archived`, or `muted`.
+
+### Import and export
+
+```bash
+# Preview first, then import
+agentclash dataset import <datasetId> ./examples.jsonl --format jsonl --dry-run
+agentclash dataset import <datasetId> ./examples.jsonl --format jsonl --mode add
+
+# Export a pinned version
+agentclash dataset export <datasetId> --version <dataset-version-id> --format csv
+```
+
+`--format` is one of `openai`, `braintrust`, `langsmith`, `phoenix`, `jsonl`, or `csv`. `--mode` is `add` (default) or `replace`. For generic JSONL or CSV files, describe the columns with `--mapping '<json>'` or repeatable `--map key=value` entries (comma-separated values are allowed for `input_keys`, `output_keys`, and `metadata_keys`). `dataset export` defaults to `jsonl`.
+
+### Versions
+
+```bash
+agentclash dataset version create <datasetId> --label "before prompt change"
+agentclash dataset version list <datasetId>
+```
+
+`version create` snapshots the current examples. Use the resulting version ID with `dataset eval`, `dataset test`, and `dataset export`.
+
+### Production traces
+
+Import traces as reviewable candidates, then promote the good ones into examples.
+
+```bash
+agentclash dataset import-traces <datasetId> ./traces.json --source otel
+agentclash dataset trace-candidates list <datasetId> --status pending
+agentclash dataset promote <datasetId> <candidateId> --tag from-prod
+```
+
+`--source` is one of `otel`, `braintrust`, `langsmith`, `phoenix`, or `agentclash`. For `agentclash` traces pass `--run` and `--run-agent` instead of a file, or reference an existing artifact with `--artifact`. `--redaction` takes a JSON config that drops or hashes metadata keys. `trace-candidates list --status` filters by `pending`, `promoted`, or `rejected`. `promote` accepts `--expected` to replace the expected output with an edited JSON value.
 
 ## Record a baseline
 

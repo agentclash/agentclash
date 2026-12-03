@@ -1,7 +1,7 @@
 ---
 title: Write a Challenge Pack
 description: Author a challenge-pack bundle in YAML, validate it against the current parser, and publish it into a workspace.
-dateModified: 2026-06-01
+dateModified: 2026-12-02
 ---
 
 Goal: write a pack that the current AgentClash parser, validator, and publish flow will accept.
@@ -88,8 +88,8 @@ version:
   tool_policy:
     allowed_tool_kinds:
       - file
-      - shell
       - network
+    allow_shell: true
   sandbox:
     network_access: true
     network_allowlist:
@@ -103,8 +103,25 @@ version:
         type: exact_match
         target: final_output
         expected_from: challenge_input
+    llm_judges:
+      - key: answer_quality
+        mode: rubric
+        model: claude-sonnet-4-6
+        samples: 1
+        context_from:
+          - final_output
+        rubric: |
+          Score the answer from 1 to 5 for accuracy and helpfulness.
     scorecard:
-      dimensions: [correctness]
+      dimensions:
+        - key: correctness
+          source: validators
+          validators: [exact]
+          better_direction: higher
+        - key: quality
+          source: llm_judge
+          judge_key: answer_quality
+          better_direction: higher
 
 tools:
   custom:
@@ -126,7 +143,8 @@ tools:
 
 Use these sections deliberately.
 
-- `tool_policy` decides what kinds of tools are even available.
+- `tool_policy` decides what kinds of tools are even available. `allowed_tool_kinds` takes `browser`, `build`, `data`, `file`, `network`, or `terminal`; shell access is the separate boolean `allow_shell`.
+- `judge_mode: hybrid` requires at least one entry in `llm_judges`.
 - `sandbox.network_access` and `network_allowlist` control outbound networking.
 - `tools.custom` defines the tool contract the agent sees.
 - `implementation.primitive` picks the executor primitive that actually runs.
@@ -244,6 +262,27 @@ Publish the valid draft to get a runnable version ID.
 agentclash challenge-pack draft compile <draft-id> --yaml-out support-eval.yaml
 agentclash challenge-pack draft publish <draft-id>
 ```
+
+Inspect, change, or remove a draft:
+
+```bash
+agentclash challenge-pack draft get <draft-id> --json
+agentclash challenge-pack draft update <draft-id> --composition-file composition.yaml
+agentclash challenge-pack draft delete <draft-id> --yes
+```
+
+`draft update` needs at least one of `--name`, `--execution-mode`, or `--composition-file`. `draft delete` cannot be undone; pass `--yes` for non-interactive use.
+
+## Start from the curated library
+
+Instead of authoring a pack, browse the curated library and add a pack to your workspace:
+
+```bash
+agentclash challenge-pack catalog list
+agentclash challenge-pack catalog use <slug>
+```
+
+`catalog use` adds the library pack to your workspace and makes it runnable.
 
 ## Verification
 

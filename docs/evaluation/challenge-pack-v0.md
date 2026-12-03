@@ -1,14 +1,16 @@
 # Challenge Pack v0
 
-This document defines the v0 evaluation contract for Step 6a.10.
+This document defines the v0 evaluation contract (introduced in Step 6a.10).
 
 ## Purpose
 
 The v0 contract gives each runnable challenge-pack version a versioned `evaluation_spec`
-that later scoring code can load, persist, and reference from scorecards.
+that the scoring engine loads, persists, and references from scorecards.
 
-This step does not execute validators.
-It defines the schema, loading path, validation rules, and versioning rules.
+This document covers the schema, loading path, validation rules, and versioning
+rules. Validators are executed by the scoring engine in `runtime/scoring`
+(see `engine_validators.go`), which evaluates each declared validator against
+the run evidence when it builds the scorecard.
 
 ## Authoring format
 
@@ -85,11 +87,11 @@ The manifest may contain a top-level `evaluation_spec` block like this:
 - `evaluation_spec.name`: stable logical name for the scoring contract
 - `evaluation_spec.version_number`: positive integer version
 - `evaluation_spec.judge_mode`: one of `deterministic`, `llm_judge`, `hybrid`
-- `validators`: declared checks that later validator execution can implement
-- `metrics`: declared collectors that later metric execution can implement
+- `validators`: declared checks the scoring engine executes against run evidence
+- `metrics`: declared collectors the scoring engine evaluates
 - `runtime_limits`: pack-level hard ceilings and normalization fallbacks, including the optional default native-agent `max_iterations` budget for runs created from the pack
 - `pricing.models`: configurable provider/model pricing rows used for cost scoring
-- `scorecard.dimensions`: score groups later surfaced to users
+- `scorecard.dimensions`: score groups surfaced to users
 - `scorecard.normalization`: dimension-specific thresholds for turning raw latency/cost into scores
 
 ## Loader behavior
@@ -113,9 +115,11 @@ Invalid specs fail early with field-specific errors.
 
 This preserves comparability while still allowing the benchmark to evolve through new versions.
 
-## Deferred to later issues
+## Delivered by later issues
 
-- `#46`: validator execution and metric collectors
-- `#47`: scorecard generation
-- `#48`-`#50`: comparison and release gates
+These were deferred when v0 was defined and now exist in the codebase:
+
+- `#46`: validator execution and metric collectors (`runtime/scoring`)
+- `#47`: scorecard generation (`runtime/scoring`)
+- `#48`-`#50`: comparison and release gates (`backend/internal/releasegate`)
 - `#82`: failure-to-eval flywheel

@@ -44,3 +44,8 @@ next-env.d.ts
 # Local browser verification
 /test-results/
 /playwright-report/
+
+# Stryker mutation testing (in-place runs)
+.stryker-tmp/
+stryker-setup-*.js
+reports/mutation/

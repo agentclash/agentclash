@@ -128,6 +128,31 @@ describe("agent skill docs", () => {
     expect(doc?.content).toContain("agentclash dataset import-traces");
   });
 
+  it("renders factory-built commands and non-string defaults from the schema snapshot", () => {
+    const content = getDocBySlug(["reference", "cli"])?.content ?? "";
+
+    // infra resource commands are built by a factory, invisible to Go regex parsing
+    expect(content).toContain("`provider-account`");
+    expect(content).toContain("Create a provider-account");
+    expect(content).toContain("`--from-file` — JSON file with resource spec");
+    expect(content).toMatch(
+      /### `infra`[\s\S]*?#### `provider-account`[\s\S]*?##### `create`\s+Create a provider-account/,
+    );
+    // integration <agent> install|doctor are factory-built too
+    expect(content).toMatch(/### `integration`[\s\S]*?#### `claude`[\s\S]*?##### `doctor`/);
+    expect(content).toContain("`claude`");
+    expect(content).toContain("`doctor`");
+    expect(content).toContain("`install`");
+    // int and duration defaults
+    expect(content).toContain("`--max-regressions` default: `-1`");
+    expect(content).toContain("`--timeout` default: `30m0s`");
+    expect(content).toContain("`compare <tryout-id> <tryout-id> [tryout-id...]`");
+    expect(content).toContain("`schema [command...]`");
+    // zero-value defaults are noise
+    expect(content).not.toContain("default: `false`");
+    expect(content).not.toContain("default: `[]`");
+  });
+
   it("shows the issue #1418 API feature commands in the CLI reference", () => {
     const doc = getDocBySlug(["reference", "cli"]);
     const content = doc?.content ?? "";
@@ -171,7 +196,7 @@ describe("agent skill docs", () => {
       "`--scanner` — Built-in scanner to run; may be repeated (default: the scanners of the eval set manifest)",
     );
     expect(content).toContain("List the scanner findings of an eval set");
-    expect(content).toContain("`--limit` — Maximum findings to return, newest first (1-500)");
+    expect(content).toContain("`--limit` default: `100` — Maximum findings to return, newest first (1-500)");
     expect(content).toContain("Change the triage status of a scanner finding");
     expect(content).toContain(
       "`--status` (required) — New status of the finding: open, triaged or dismissed",
@@ -810,5 +835,29 @@ describe("agent skill docs", () => {
 
     expect(compare?.title).toBe("AgentClash vs prompt-evaluation tools");
     expect(compare?.searchText).toContain("prompt evaluation");
+  });
+
+  it("lists env vars read through every *EnvOrDefault helper in the config reference", () => {
+    const content = getDocBySlug(["reference", "config"])?.content ?? "";
+
+    // intEnvOrDefault with literal and shifted defaults
+    expect(content).toContain("| `SANDBOX_MAX_CONCURRENT` | `0` |");
+    expect(content).toContain("| `SANDBOX_WARM_POOL_SIZE` | `0` |");
+    expect(content).toContain("| `SANDBOX_DOCKER_MAX_EXEC_OUTPUT_BYTES` | `4<<20` |");
+    // intEnvOrDefault with a const default resolved from the file
+    expect(content).toMatch(/\| `RUN_EVENT_INLINE_MAX_BYTES` \| `[^`]+` \|/);
+    expect(content).toMatch(/\| `WORKER_MAX_CONCURRENT_ACTIVITIES` \| `[^`]+` \|/);
+    expect(content).toMatch(/\| `WORKER_MAX_CONCURRENT_WORKFLOW_TASKS` \| `[^`]+` \|/);
+    // every local `default*` constant must resolve to its value, not its name
+    expect(content).not.toMatch(/\| `default[A-Z]\w*` \|/);
+    // call-expression defaults keep their parentheses
+    expect(content).toContain("| `WORKER_IDENTITY` | `defaultWorkerIdentity()` |");
+    expect(content).not.toMatch(/\| `[^`]*\(` \|/);
+    // nonNegative* and duration*AllowZero helpers
+    expect(content).toContain("`AGENT_TRYOUT_ANONYMOUS_LIMIT`");
+    expect(content).toContain("`AGENT_TRYOUT_HOSTED_DAILY_SPEND_CAP_USD`");
+    expect(content).toContain("`WORKER_AGENT_TRYOUT_RETENTION_REAPER_INTERVAL`");
+    // pre-existing helpers still work
+    expect(content).toContain("`AGENT_TRYOUT_ANONYMOUS_WINDOW_SECONDS`");
   });
 });

@@ -1,12 +1,12 @@
 # AgentClash CLI Workflow Handoff
 
-Last updated: May 12, 2026
+Last updated: December 3, 2026
 
 This document is the current handoff for the AgentClash CLI user workflow work.
 The original Phase 1 handoff has been removed; this file is the canonical CLI
 workflow handoff. It supersedes that older snapshot because the CLI now has
 substantial additional surface area: CI, harnesses, infra resources, artifacts,
-regression suites, release gates, prompt evals, quota reporting, run series,
+regression suites, release gates, quota reporting, run series,
 run comparison/replay tools, run transcripts, and repeated eval sessions.
 
 ## Current State

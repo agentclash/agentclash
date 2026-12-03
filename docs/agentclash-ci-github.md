@@ -105,3 +105,37 @@ workspace. When the check passes, run the full workflow on a CI branch:
 ```bash
 npx agentclash ci run --manifest .agentclash/ci.yaml
 ```
+
+## Setup From The CLI
+
+The CLI covers the same setup without the UI. From the root of a local clone:
+
+```bash
+agentclash ci init .agentclash/ci.yaml        # write a sample manifest, then edit it
+agentclash ci validate .agentclash/ci.yaml    # add --remote to check resource IDs
+agentclash ci setup --repo acme/support-agent # open the setup PR
+```
+
+`ci setup` sends the manifest and the workflow at `.github/workflows/agentclash.yml`
+to the server, which opens a draft PR from an `agentclash/ci-setup/<id>` branch
+through the workspace's GitHub App. Use `--check-only` to list files that already
+exist on the base branch without opening a PR, `--overwrite` to replace them, and
+`--file <path>` (repeatable) to add more files, such as `.agentclash/agent.json`.
+
+Inside a workflow, `ci should-run` applies the manifest `triggers` to a change set
+and decides whether to run the gate:
+
+```bash
+agentclash ci should-run --manifest .agentclash/ci.yaml --base origin/main --head HEAD
+# or pass explicit inputs
+agentclash ci should-run --changed-file prompts/system.md --labels agentclash/eval
+```
+
+### Baselines
+
+`agentclash ci baseline --manifest .agentclash/ci.yaml` resolves the baseline the
+manifest points at and prints the exact run ID the gate will compare against. A
+locked `baseline.run_id` is preferred for PR gates.
+
+Separately, `agentclash baseline set <run>`, `baseline show` and `baseline clear`
+manage a workspace-scoped default baseline run, bookmarked outside any manifest.

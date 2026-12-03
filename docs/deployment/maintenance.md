@@ -1,5 +1,10 @@
 # API and worker maintenance
 
+> **Historical runbook.** This is the Railway to AWS cutover runbook, kept for
+> the record. Production now runs on AWS as described in
+> [aws-ec2.md](aws-ec2.md); references below to Railway, pre-cutover state and
+> source retirement describe the migration, not the current platform.
+
 This is the reusable Step 6 runbook. Actual accounts, service identifiers, roles,
 endpoints, credentials, workflow inventories and backup locations belong in the
 private operator checkpoint. Completing this preparation does not authorize
