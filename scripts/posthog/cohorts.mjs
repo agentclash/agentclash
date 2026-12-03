@@ -31,7 +31,7 @@ export function cohortInsights(input) {
   const cutoff = `toDateTime('${c.cutoff}', 'UTC')`;
   const asOf = `toDateTime('${c.asOf}', 'UTC')`;
   const host = `if(properties.observed_host IN ('claude', 'codex'), toString(properties.observed_host), 'unknown')`;
-  const channel = `if(pdi.person.properties.acquisition_channel IN ('claude', 'codex'), toString(pdi.person.properties.acquisition_channel), 'unknown')`;
+  const channel = `if(pdi.person.properties.acquisition_channel IN ('chatgpt', 'claude', 'claude_code', 'claude_web', 'codex', 'cursor'), toString(pdi.person.properties.acquisition_channel), 'unknown')`;
   const filters = `timestamp >= ${cutoff} AND timestamp < ${asOf}
       AND match(distinct_id, '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
       AND distinct_id NOT IN ${list(c.excludedUserIds)}

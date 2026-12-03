@@ -54,13 +54,56 @@ describe("first-touch attribution", () => {
   });
 });
 
-it.each(["claude", "codex"])("retains original %s channel across auth and later visits", (host) => {
-  window.localStorage.clear();
-  window.history.replaceState({}, "", `/tryouts?utm_source=${host}`);
-  recordFirstTouch();
-  window.history.replaceState({}, "", "/auth/callback?utm_source=other");
-  recordFirstTouch();
-  expect(attributionSetOnce().acquisition_channel).toBe(host);
+it.each(["chatgpt", "claude_web", "claude_code", "codex", "cursor", "claude"])(
+  "retains original %s channel across auth and later visits",
+  (source) => {
+    window.localStorage.clear();
+    window.history.replaceState({}, "", `/vibe-evals?start=improve&source=local-report&utm_source=${source}`);
+    recordFirstTouch();
+    window.history.replaceState({}, "", "/auth/callback?utm_source=other");
+    recordFirstTouch();
+    expect(attributionSetOnce().acquisition_channel).toBe(source);
+  },
+);
+
+it.each(["ChatGPT", "claude-code", "cursor.example", "constructor", "__proto__", "private@example.com"])(
+  "keeps unsupported source %s in the unknown channel",
+  (source) => {
+    window.localStorage.clear();
+    window.history.replaceState({}, "", `/vibe-evals?utm_source=${encodeURIComponent(source)}`);
+    recordFirstTouch();
+    expect(attributionSetOnce().acquisition_channel).toBe("unknown");
+  },
+);
+
+it("keeps seeded near-miss tags and vendor referrers out of the channel", () => {
+  const channels = ["chatgpt", "claude", "claude_code", "claude_web", "codex", "cursor"];
+  const referrer = Object.getOwnPropertyDescriptor(document, "referrer");
+  let seed = 0xaca10;
+  try {
+    for (const channel of channels) {
+      Object.defineProperty(document, "referrer", {
+        configurable: true,
+        value: `https://${channel.replaceAll("_", "-")}.example/referral`,
+      });
+      const prefixes = Array.from({ length: channel.length - 1 }, (_, index) => channel.slice(0, index + 1));
+      const variants = ["", ...prefixes.filter((value) => !channels.includes(value))];
+      for (let index = 0; index < 8; index += 1) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        variants.push(`${channel}.${seed.toString(36)}`);
+      }
+      for (const source of variants) {
+        window.localStorage.clear();
+        const search = source ? `?utm_source=${encodeURIComponent(source)}` : "";
+        window.history.replaceState({}, "", `/vibe-evals${search}`);
+        recordFirstTouch();
+        expect(attributionSetOnce().acquisition_channel, `source=${source}, referrer=${document.referrer}`).toBe("unknown");
+      }
+    }
+  } finally {
+    if (referrer) Object.defineProperty(document, "referrer", referrer);
+    else Reflect.deleteProperty(document, "referrer");
+  }
 });
 
 it("sanitizes tampered storage before identifying a person", () => {

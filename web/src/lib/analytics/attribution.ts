@@ -1,6 +1,14 @@
 const ATTRIBUTION_KEY = "agentclash:analytics-attribution:v1";
 const SESSION_KEY_PREFIX = "agentclash:analytics-session:";
 const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1_000;
+const ACQUISITION_CHANNELS = new Set([
+  "chatgpt",
+  "claude",
+  "claude_code",
+  "claude_web",
+  "codex",
+  "cursor",
+]);
 const SAFE_UTM_KEYS = [
   "utm_source",
   "utm_medium",
@@ -142,7 +150,7 @@ export function attributionSetOnce(): Record<string, string> {
   if (state.first_touch) {
     properties.acquisition_entry_path = state.first_touch.entry_path;
     const source = state.first_touch.utm?.utm_source;
-    properties.acquisition_channel = source === "claude" || source === "codex" ? source : "unknown";
+    properties.acquisition_channel = source && ACQUISITION_CHANNELS.has(source) ? source : "unknown";
     if (state.first_touch.referrer_hostname) {
       properties.acquisition_referrer_hostname =
         state.first_touch.referrer_hostname;
