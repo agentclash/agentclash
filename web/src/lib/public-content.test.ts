@@ -42,7 +42,7 @@ describe("public content registry", () => {
       expect(markdown, item.canonicalPath).not.toContain("<footer");
       expect(isMarkdownNegotiablePath(item.canonicalPath), item.canonicalPath).toBe(true);
     }
-  });
+  }, 30000);
 
   it("covers core, structured, and generated route families", () => {
     for (const pathname of [

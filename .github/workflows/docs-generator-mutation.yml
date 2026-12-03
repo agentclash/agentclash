@@ -1,0 +1,66 @@
+name: Docs generator mutation tests
+
+# Mutation-tests the generated reference pages (CLI and config) in
+# web/src/lib/docs.ts with Stryker. The job fails below the break threshold
+# in web/stryker.config.mjs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/src/lib/docs.ts"
+      - "web/src/lib/docs.test.ts"
+      - "web/src/lib/docs.property.test.ts"
+      - "web/stryker.config.mjs"
+      - "web/vitest.stryker.config.ts"
+      - "web/package-lock.json"
+      - "backend/.env.example"
+      - "backend/internal/api/config.go"
+      - "backend/internal/worker/config.go"
+      - "cli/cmd/testdata/schema_snapshot.json"
+      - "cli/internal/config/manager.go"
+      - ".github/workflows/docs-generator-mutation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "web/src/lib/docs.ts"
+      - "web/src/lib/docs.test.ts"
+      - "web/src/lib/docs.property.test.ts"
+      - "web/stryker.config.mjs"
+      - "web/vitest.stryker.config.ts"
+      - "web/package-lock.json"
+      - "backend/.env.example"
+      - "backend/internal/api/config.go"
+      - "backend/internal/worker/config.go"
+      - "cli/cmd/testdata/schema_snapshot.json"
+      - "cli/internal/config/manager.go"
+      - ".github/workflows/docs-generator-mutation.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  mutation:
+    name: Stryker (docs generators)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Property tests
+        run: npx vitest run src/lib/docs.test.ts src/lib/docs.property.test.ts
+
+      - name: Mutation tests
+        run: npm run test:mutation -- --reporters clear-text,progress

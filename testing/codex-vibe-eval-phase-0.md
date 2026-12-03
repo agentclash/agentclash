@@ -28,5 +28,5 @@ N/A — no user-facing workflow is implemented in this slice.
 
 ## Manual / cURL Tests
 
-- Review `docs/vibe-eval-phase-0-inventory.md` against #868 acceptance criteria.
+- Review the phase-0 inventory (since removed; see git history for `docs/vibe-eval-phase-0-inventory.md`) against #868 acceptance criteria.
 - Confirm the existing untracked `evals/` directory is not modified.

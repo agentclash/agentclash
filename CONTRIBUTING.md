@@ -165,8 +165,11 @@ The dev profile in `backend/.env.example` (copied to `backend/.env` by
 `AUTH_MODE=dev` stubs auth (`X-Dev-User-ID`, no WorkOS), `SANDBOX_PROVIDER=unconfigured`
 uses a noop sandbox, and an ephemeral secrets key is generated at boot.
 
-What's degraded without keys: agent **runs queue but don't execute** until you set
-`E2B_API_KEY` (a sandbox provider) plus a model-provider key; invite emails are
+What's degraded without keys: agent **runs fail with a sandbox error** until you
+configure a sandbox provider (`UnconfiguredProvider` returns
+`ErrProviderNotConfigured` on create, which the engine reports as `sandbox_error`)
+plus a model-provider key. Set `E2B_API_KEY` (with `SANDBOX_PROVIDER=e2b`), or use
+`SANDBOX_PROVIDER=docker`, which needs no E2B key. Invite emails are
 logged instead of sent. Everything else works for local development.
 
 ### Common issues

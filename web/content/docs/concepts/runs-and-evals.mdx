@@ -1,7 +1,7 @@
 ---
 title: Runs and Evals
 description: The product language around runs and evals is easy to blur. The current codebase makes one distinction especially important.
-dateModified: 2026-08-09
+dateModified: 2026-12-02
 ---
 
 A **run** is the concrete execution object you create, stream, rank, compare, and inspect in AgentClash today.
@@ -36,6 +36,75 @@ The day-to-day single-comparison workflow still revolves around runs and ranked 
 ## Practical rule of thumb
 
 Use **run** when you are talking about a real resource ID. Use **eval** when you are talking about the experiment design or the larger testing loop. Use **eval set** when you are sweeping a cartesian product of packs and agents.
+
+## Inspect a run
+
+```bash
+agentclash run agents <runId>                 # list the agents in the run
+agentclash run events <runId>                 # stream live events (Ctrl+C to stop)
+agentclash run events <runId> --filter 'model.*' --since <eventId>
+agentclash run cancel <runId>                 # cancel an active run
+```
+
+`--filter` matches event types exactly or by glob (`model.*` matches `model.call.started`) and can be repeated. `--since` resumes the stream after a given event ID.
+
+## Export events and transcripts
+
+```bash
+agentclash run events export <runId> > events.jsonl   # full ordered persisted events as JSONL
+agentclash run transcript <runId> > transcript.md     # readable, secret-safe Markdown
+```
+
+`events export` reads the persisted event stream, so it works after the run has finished. `run transcript` builds the Markdown from those same persisted events.
+
+## Debug failures
+
+```bash
+agentclash run failures <runId> --severity blocking
+agentclash run replay <run-agent-id> --limit 50 --cursor 0
+```
+
+`run failures` lists failure review items and can filter by `--agent`, `--class`, `--cluster`, `--evidence-tier`, and `--severity` (`info`, `warning`, or `blocking`), with `--limit` and `--cursor` for paging. `run replay` pages through the replay steps of one run agent (1-200 steps per page, default 50).
+
+Turn a failure into a permanent regression case with `promote-failure`:
+
+```bash
+agentclash run promote-failure <runId> <challengeIdentityId> \
+  --suite <regression-suite-id> \
+  --title "Refund policy hallucination" \
+  --severity blocking \
+  --promotion-mode full_executable
+```
+
+`--promotion-mode` is `full_executable` or `output_only`. You can also pass `--run-agent`, `--failure-summary`, or `--from-file` with the full JSON payload.
+
+## Compare runs and baselines
+
+```bash
+agentclash run compare --baseline <baselineRunId> --candidate <candidateRunId>
+
+agentclash baseline set <runId>      # bookmark the workspace default baseline
+agentclash baseline show
+agentclash compare latest --gate     # saved baseline vs. latest non-baseline run
+agentclash baseline clear
+```
+
+`run compare` accepts `--baseline-agent` and `--candidate-agent` to compare specific run agents. `baseline set` takes an optional run and `--agent`; `compare latest` accepts `--agent`, `--baseline-agent`, and `--candidate-agent`. With `--gate` it also evaluates the release gate and returns a nonzero exit code for non-pass verdicts. `baseline clear` removes the bookmark for the current workspace.
+
+## Series and eval sessions
+
+```bash
+agentclash run series create \
+  --challenge-pack-version <challenge-pack-version-id> \
+  --deployment-lineups <lineup> --seeds 5 --name "nightly"
+agentclash run series report <evalSessionId>   # aggregate score, correctness, and cost
+
+agentclash eval session list --limit 20
+agentclash eval session get <evalSessionId>
+agentclash eval session follow <evalSessionId> --timeout 30m
+```
+
+`run series create` crosses each deployment lineup with `--seeds` seeds (1-100); `--input-set` and `--max-iter` are optional. `eval session follow` polls until aggregation finishes (default poll interval 5s, default timeout 30m; `--timeout 0` disables the timeout).
 
 ## See also
 

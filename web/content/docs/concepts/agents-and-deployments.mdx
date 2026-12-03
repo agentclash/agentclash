@@ -1,7 +1,7 @@
 ---
 title: Agents and Deployments
 description: Understand how AgentClash turns a build plus runtime/provider resources into a concrete deployment that can be scheduled into a run.
-dateModified: 2026-06-22
+dateModified: 2026-12-02
 ---
 
 A deployment is the workspace-scoped runnable target that AgentClash can attach to a run.
@@ -100,6 +100,14 @@ The current repo already exposes the resource model across multiple surfaces:
 - run creation UI that asks for challenge pack and deployment selection separately
 
 That separation is deliberate. A run is an execution event. A deployment is reusable infrastructure state.
+
+To retire a deployment, archive it:
+
+```bash
+agentclash deployment delete <deploymentId> --yes
+```
+
+An archived deployment disappears from `deployment list` and cannot be used in new runs; old runs keep their results. Without `--yes` the CLI asks for confirmation. Archiving a connector deployment requires the workspace admin role.
 
 ## What is stable versus still moving
 

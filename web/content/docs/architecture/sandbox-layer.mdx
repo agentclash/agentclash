@@ -1,7 +1,7 @@
 ---
 title: Sandbox Layer
 description: Understand why AgentClash isolates execution behind a sandbox provider boundary and how E2B, Docker, and Kubernetes fit.
-dateModified: 2026-08-09
+dateModified: 2026-12-02
 ---
 
 The sandbox layer is the execution boundary between AgentClash orchestration and the environment where an agent actually runs.
@@ -17,9 +17,9 @@ That is why the architecture keeps a boundary between orchestration and executio
 - the worker performs execution work
 - the sandbox provider supplies isolation for the runnable target
 
-## Why E2B is the current fit
+## Why E2B is the hosted default
 
-E2B is a managed service that runs each agent in its own cloud sandbox (an isolated microVM). It is the concrete sandbox provider in use today. That gives AgentClash a managed isolation layer without having to invent a bespoke container orchestration story inside the app itself.
+E2B is a managed service that runs each agent in its own cloud sandbox (an isolated Firecracker microVM). It is the hosted default; `docker` and `kubernetes` providers are also supported (see below). That gives AgentClash a managed isolation layer without having to invent a bespoke container orchestration story inside the app itself.
 
 The main benefits are straightforward:
 

@@ -37,4 +37,4 @@ No production deployment, paid model, top-up, automatic retry, trial reset or id
 
 On September 9, 2026, the public OpenRouter endpoint API still advertised `dots-studio/dots-3-note-preview:free`, `atlas-cloud/fp8`, zero pricing and structured-output support. This is metadata only, not accounting conformance or a renewed usable profile. No key was configured during offline validation; inference was left disabled with an empty model catalog. Actual clarification loops, hallucinated business claims, live schema failure rate, latency and provider accounting remain unmeasured in this continuation.
 
-Ubuntu setup and verified command results are recorded in [vibe-evals-ubuntu.md](../docs/vibe-evals-ubuntu.md).
+Ubuntu setup and verified command results were recorded in `docs/vibe-evals-ubuntu.md` (since removed; see git history).

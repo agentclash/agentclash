@@ -53,6 +53,8 @@ pytest tests/
 - Configure authentication, connect/read timeouts and an overall invocation deadline in your adapter. Use the timeout appropriate to your stack; an unset timeout is not an integration contract. Do not automatically retry actions after an uncertain outcome.
 - Record missing outputs, timeouts and unobserved actions as unavailable evidence. Never fill those gaps with passing mock results.
 
+Scaffold the local config and an example test with `agentclash evaltest init` (`--force` overwrites existing files). After a local run, `agentclash evaltest promote-failures` turns failed cases from the JSON report (default `agentclash-results/results.json`) into a draft challenge pack at `.agentclash/challenge-packs/local-regressions.yaml`; use `--dry-run` to print the YAML, `--append` to add to an existing draft, and `--from` / `--to` to change the paths.
+
 The current `agentclash evaltest run` bridge invokes built-in smoke cases. Use pytest with your actual tests for this workflow; smoke results are not evidence about your agent. Hosted report import and live Vibe connections are separate capabilities.
 
 ## Trying an idea here

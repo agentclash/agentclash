@@ -29,6 +29,7 @@ validators:
 
 input_sets:
   - key: default
+    name: Default
     cases:
       - challenge_key: fix-order
         case_key: case-1

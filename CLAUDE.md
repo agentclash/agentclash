@@ -88,10 +88,17 @@ make db-psql                       # Open psql shell
 ### Full Local Stack
 
 ```bash
-./scripts/dev/start-local-stack.sh  # Starts Postgres, Temporal, API, worker
+make setup    # One-command bootstrap (Postgres + Redis + migrations + web deps)
+make start    # Boot the full stack (Postgres, Redis, Temporal, API, worker)
+make status   # Ownership, process state, and health
+make logs     # Follow all local-stack logs (FOLLOW=0 for a snapshot)
+make stop     # Stop the stack, preserving containers, volumes, and logs
+make check    # Build + vet/lint + test every module
 ```
 
-Requires: Go 1.26.10+, Docker, Temporal CLI (`brew install temporal`).
+`./scripts/dev/start-local-stack.sh` is a compatibility wrapper around `make start`. It does not start the web dev server (`cd web && pnpm dev`).
+
+Requires: Go 1.26.10+, Docker (Temporal runs as a container from `docker-compose.yml`). The Temporal CLI (`brew install temporal`) is only an optional fallback.
 
 ## Architecture
 
@@ -126,11 +133,11 @@ Authorization is data-aware — it happens in the manager after loading the reso
 
 ### Provider Router
 
-`backend/internal/provider/` uses an adapter pattern. Each LLM provider (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Mistral) implements the `Client` interface. The `Router` dispatches by provider name. Providers normalize tool call shapes and classify errors into provider-agnostic failure codes. Adapter registrations are wired in `backend/cmd/worker/main.go`.
+`runtime/provider/` uses an adapter pattern. Each LLM provider (OpenAI, Anthropic, Gemini, xAI, OpenRouter, Mistral, plus `custom` OpenAI-compatible endpoints) implements the `Client` interface. The `Router` dispatches by provider name. Providers normalize tool call shapes and classify errors into provider-agnostic failure codes. Adapter registrations live in `runtime/provider/default_router.go` (`NewDefaultRouter`), called from `backend/cmd/worker/main.go`.
 
 ### Sandbox Abstraction
 
-`runtime/sandbox/sandbox.go` defines a `Provider` interface. Implementations include E2B, Docker, and Kubernetes (`runtime/sandbox/…`); the worker wires them from `SANDBOX_PROVIDER`. When `SANDBOX_PROVIDER=unconfigured`, `UnconfiguredProvider` returns errors on Create (runs do not silently queue). Self-host install: `docs/deployment/self-host-kubernetes.md` and `deploy/helm/agentclash/`.
+`runtime/sandbox/sandbox.go` defines a `Provider` interface. Implementations: Docker and Kubernetes (`runtime/sandbox/docker`, `runtime/sandbox/kubernetes`) and E2B (`backend/internal/sandbox/e2b`); the worker wires them from `SANDBOX_PROVIDER`. When `SANDBOX_PROVIDER=unconfigured`, `UnconfiguredProvider` returns errors on Create (runs do not silently queue). Self-host install: `docs/deployment/self-host-kubernetes.md` and `deploy/helm/agentclash/`.
 
 ### SQLC Code Generation
 
@@ -138,7 +145,7 @@ All DB queries live in `backend/db/queries/*.sql`. Run `cd backend && sqlc gener
 
 ### Event Model
 
-Events are immutable, schema-versioned envelopes (`backend/internal/runevents/`). Metadata stored in `run_events` table; large payloads go to S3. Sequence numbers assigned by the DB on INSERT. Events are persisted in real-time (not batched), enabling live tailing via Redis pub/sub → WebSocket.
+Events are immutable, schema-versioned envelopes (`runtime/runevents/`). Metadata stored in `run_events` table; large payloads go to S3. Sequence numbers assigned by the DB on INSERT. Events are persisted in real-time (not batched), enabling live tailing via Redis pub/sub → WebSocket.
 
 ### Frontend API Client
 
@@ -150,11 +157,11 @@ Production uses WorkOS AuthKit. Local dev uses `AUTH_MODE=dev` which reads `X-De
 
 ## Key Conventions
 
-- Go module paths: `github.com/agentclash/agentclash/backend` and `github.com/agentclash/agentclash/cli`. Two separate modules — migrations and refactors must touch both and run builds/tests from each directory.
+- Go module paths: `github.com/agentclash/agentclash/backend`, `github.com/agentclash/agentclash/cli`, and `github.com/agentclash/agentclash/runtime`. Three separate modules (`runtime` is pulled into `backend` and `cli` via `replace` directives) — migrations and refactors must touch all affected modules and run builds/tests from each directory.
 - License: **MIT** (OSI-approved). Use `"MIT"` in npm `package.json` and `MIT` in other metadata; see root `LICENSE`.
 - Migrations: goose format (`-- +goose Up` / `-- +goose Down`) in `backend/db/migrations/`
 - All dependencies are constructor-injected; no global state
-- Optional services default to noop implementations (see `newRouter()` in routes.go)
+- Optional services default to noop implementations (see `newRouter()` in `backend/internal/api/server.go`)
 - Tool visibility per run is determined by the challenge pack's tool policy, not the LLM provider
 - Hosted external agents integrate via Temporal workflow signals (API callback → signal → workflow resumes)
 - Multi-turn packs use `execution_mode: multi_turn` with a per-case `user_simulator` manifest (scripted / LLM / human phases). See `docs/challenge-packs/multi-turn.md` and reference pack `examples/challenge-packs/multi-turn-refund-recovery.yaml`. Human turns use `agentclash run turn submit|status`; calibration reviews score 1–5; arena tasks are created post-run for eligible agent pairs.
@@ -167,7 +174,7 @@ When you add, modify, or remove a backend API route in `backend/internal/api/`:
 
 1. Update the corresponding path in `docs/api-server/openapi.yaml`
 2. If the request or response shape changed, update the matching schema under `components/schemas/`
-3. If a new status enum value was added in `backend/internal/domain/`, update the corresponding enum in the spec
+3. If a new status enum value was added in `runtime/domain/`, update the corresponding enum in the spec
 4. Validate: `npx @redocly/cli lint docs/api-server/openapi.yaml`
 
 ### Route-to-spec mapping

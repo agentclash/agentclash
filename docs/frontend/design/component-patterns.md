@@ -1,6 +1,6 @@
 # Component Patterns
 
-Reusable UI patterns that appear across multiple pages. Not a component library — just the patterns to follow when building components.
+Reusable UI patterns that appear across multiple pages. Not a component library — just the patterns to follow when building components. Tokens refer to the shadcn-style variables in `web/src/app/globals.css` (see `design-system.md`); shared primitives live in `web/src/components/ui/`.
 
 ## Data Table
 
@@ -12,7 +12,7 @@ The primary data display pattern. Used in: scorecards, comparisons, run agent li
 ┌─ Header ──────────────────────────────────────────────────────┐
 │  [●●●]  Title                                  Context label  │
 ├─ Column headers ──────────────────────────────────────────────┤
-│  (uppercase, mono, 10-11px, text-4)                           │
+│  (uppercase, mono, 10-11px, muted-foreground)                           │
 ├─ Rows ────────────────────────────────────────────────────────┤
 │  label          value        value        delta               │
 │  label          value        value        delta               │
@@ -26,10 +26,10 @@ The primary data display pattern. Used in: scorecards, comparisons, run agent li
 - Font: `--font-mono` for the entire table body
 - Numbers: right-aligned, `font-variant-numeric: tabular-nums`
 - Labels: left-aligned, lowercase
-- Header/footer: `var(--surface)` background
+- Header/footer: `var(--muted)` background
 - Row borders: `1px solid var(--border)`
 - Container: `border-radius: 10px`, `overflow: hidden`
-- Window dots in header: three 8px circles in `--text-4`
+- Window dots in header: three 8px circles in `text-muted-foreground`
 
 ---
 
@@ -47,7 +47,7 @@ Resource is still being generated.
 
 - **HTTP status:** 202
 - **Display:** Muted message explaining what's happening
-- **Text color:** `--text-3`
+- **Text color:** `--muted-foreground`
 
 ### Errored
 
@@ -55,7 +55,7 @@ Resource generation failed.
 
 - **HTTP status:** 409
 - **Display:** Error message with explanation
-- **Accent color for the error message**
+- `--destructive` color for the error message
 
 ---
 
@@ -69,8 +69,8 @@ Compact inline indicator. Used for: run status, agent status, verdict, scoring s
 |---|---|---|
 | Pass / Completed | `#22C55E` | `rgba(34,197,94,0.1)` |
 | Fail / Failed | `#EF4444` | `rgba(239,68,68,0.1)` |
-| Warn | `var(--accent)` | `rgba(217,119,87,0.1)` |
-| Pending / Running | `var(--text-3)` | `var(--surface)` |
+| Warn | `var(--builder-warn)` | `var(--builder-warn-soft)` |
+| Pending / Running | `var(--muted-foreground)` | `var(--muted)` |
 
 ### Style
 
@@ -91,12 +91,12 @@ border-radius: 4px;
 Uppercase label that introduces a content section.
 
 ```css
-font-family: var(--font-body);
+font-family: var(--font-sans);
 font-size: 11px;
 font-weight: 600;
 letter-spacing: 0.14em;
 text-transform: uppercase;
-color: var(--text-4);
+color: var(--muted-foreground);
 margin-bottom: 24px;
 ```
 
@@ -104,34 +104,35 @@ margin-bottom: 24px;
 
 ## Page Title
 
-Uses the display serif font.
+Uses the sans font (`--font-sans`, Geist). The display serif is marketing-only.
 
 ```css
-font-family: var(--font-display);
+font-family: var(--font-sans);
+font-weight: 600;
 font-size: clamp(1.6rem, 3.5vw, 2.4rem);
 line-height: 1.1;
-color: var(--text-1);
+color: var(--foreground);
 ```
 
 ---
 
 ## Eyebrow Label
 
-Small accent-colored label above a page title.
+Small muted label above a page title.
 
 ```css
 font-size: 12px;
 font-weight: 500;
 letter-spacing: 0.12em;
 text-transform: uppercase;
-color: var(--accent);
+color: var(--muted-foreground);
 ```
 
 With a decorative line:
 ```
 ── Agent evaluation
 ```
-The line is 28px wide, 1.5px tall, `var(--accent)` color.
+The line is 28px wide, 1.5px tall, `var(--muted-foreground)` color.
 
 ---
 
@@ -187,7 +188,7 @@ A single dimension delta in a comparison view.
 
 ### Layout
 
-Matches the data table pattern from the landing page. Delta column uses accent color when the value indicates a regression.
+Matches the data table pattern. Delta column uses `--destructive` when the value indicates a regression.
 
 ---
 
@@ -196,7 +197,7 @@ Matches the data table pattern from the landing page. Delta column uses accent c
 When a page has no data yet.
 
 - Centered text
-- `--text-3` color
+- `--muted-foreground` color
 - Brief explanation of what will appear here
 - Optional CTA to create the first resource
 
@@ -207,7 +208,7 @@ When a page has no data yet.
 When data is being fetched.
 
 - Same layout as the populated state but with placeholder blocks
-- Use `var(--surface)` background for placeholder blocks
+- Use `var(--muted)` background for placeholder blocks
 - Subtle pulse animation (CSS only)
 
 ---

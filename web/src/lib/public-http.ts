@@ -84,7 +84,6 @@ const MACHINE_PATH_PREFIXES = [
   "/md",
   "/openapi.yaml",
   "/publications/sitemap.xml",
-  "/schemas",
 ] as const;
 
 const AI_USER_AGENTS = [

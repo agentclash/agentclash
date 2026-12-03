@@ -1,25 +1,23 @@
 # Worker Local Development
 
-Purpose: give the repo one short path for starting the first Temporal worker introduced in issue `#21`.
+Purpose: give the repo one short path for starting the Temporal worker locally.
 
-## What exists in this step
+## What the worker does
 
-This worker slice now covers both execution paths already implemented in Step 5:
+The worker (`backend/cmd/worker`) covers:
 
 - config bootstrapping from environment
 - Postgres connection setup for workflow activities
 - Temporal client connection and worker startup
-- registration of `RunWorkflow`, `RunAgentWorkflow`, and the first hosted-external activity path from `backend/internal/workflow`
+- registration of `RunWorkflow`, `RunAgentWorkflow` and the other workflows and activities from `backend/internal/workflow`
 - `hosted_external` black-box execution via the standardized `POST /agentclash/runs` contract
-- native execution through the sandbox abstraction
-- E2B-backed sandbox provisioning when `SANDBOX_PROVIDER=e2b`
-- polling of the `RunWorkflow` task queue used by API-started runs
+- native execution through the sandbox abstraction (`unconfigured`, `e2b`, `docker` or `kubernetes`)
+- replay generation (`BuildRunAgentReplay` activity) and scorecard generation (`BuildRunScorecard` activity, `backend/internal/repository/run_scorecard.go`)
+- polling of the task queues listed under `WORKER_TASK_QUEUES` below
 - graceful shutdown for local development
-- one explicit fail-closed sandbox selector: `unconfigured` or `e2b`
 
-It does not yet provide:
+Not provided:
 
-- replay or scorecard generation
 - durable sandbox-handle persistence
 - challenge workspace bundle storage beyond the JSON execution inputs already stored in the frozen execution context
 
@@ -46,7 +44,7 @@ The worker expects:
 
 - Postgres reachable through `DATABASE_URL`
 - Temporal reachable through `TEMPORAL_HOST_PORT` and `TEMPORAL_NAMESPACE`
-- for native runs with a real sandbox: `SANDBOX_PROVIDER=e2b`, `E2B_API_KEY`, and `E2B_TEMPLATE_ID`
+- for native runs with a real sandbox: `SANDBOX_PROVIDER=e2b` with `E2B_API_KEY` and `E2B_TEMPLATE_ID`, or `SANDBOX_PROVIDER=docker` with a reachable local Docker daemon, or `SANDBOX_PROVIDER=kubernetes`
 
 For local development, the intended setup is:
 
@@ -57,14 +55,14 @@ For local development, the intended setup is:
 5. run `make worker`
 6. separately run `make api-server`
 
-Native sandbox staging in this issue is intentionally narrow. The worker uploads only the execution inputs that already exist in the frozen context today:
+Native sandbox staging is intentionally narrow. The worker uploads only the execution inputs that already exist in the frozen context today:
 
 - `/workspace/agentclash/run-context.json`
 - `/workspace/agentclash/challenge-pack-manifest.json`
 - `/workspace/agentclash/challenges.json`
 - `/workspace/agentclash/challenge-input-set.json` when present
 
-This issue does not introduce a full challenge workspace bundle system.
+There is no full challenge workspace bundle system.
 
 ## Worker env vars
 
@@ -77,11 +75,14 @@ This issue does not introduce a full challenge workspace bundle system.
 - `WORKER_STOP_TIMEOUT`: Temporal SDK stop grace. Default `30s`
 - `WORKER_SHUTDOWN_TIMEOUT`: worker/reaper and activity-cleanup deadline. Default `90s`; must exceed twice `WORKER_STOP_TIMEOUT`
 - `WORKER_CLEANUP_TIMEOUT`: additional idle sandbox pool cleanup deadline. Default `30s`
-- `SANDBOX_PROVIDER`: sandbox provider selector. Supported values: `unconfigured`, `e2b`. Default `unconfigured`
+- `WORKER_TASK_QUEUES`: comma-separated Temporal task queues to poll. Valid classes are `execution`, `scoring` and `background`; the legacy name `RunWorkflow` expands to all three. Falls back to the single-queue `WORKER_TASK_QUEUE`, then to all three classes. Run separate workers per class to scale them independently (see [worker scaling](../deployment/worker-scaling.md))
+- `SANDBOX_PROVIDER`: sandbox provider selector. Supported values: `unconfigured`, `e2b`, `docker`, `kubernetes`. Default `unconfigured`
 - `E2B_API_KEY`: E2B API key. Required when `SANDBOX_PROVIDER=e2b`
 - `E2B_TEMPLATE_ID`: E2B template ID or alias for the AgentClash worker sandbox. Required when `SANDBOX_PROVIDER=e2b`
 - `E2B_API_BASE_URL`: optional E2B API base URL override
 - `E2B_REQUEST_TIMEOUT`: HTTP timeout for E2B API calls. Default `30s`
+- `SANDBOX_DOCKER_HOST`, `SANDBOX_DOCKER_IMAGE` (default `python:3.12-slim`), `SANDBOX_DOCKER_PULL_MISSING` (default `true`), `SANDBOX_DOCKER_STOP_TIMEOUT`, `SANDBOX_DOCKER_MAX_EXEC_OUTPUT_BYTES`, `SANDBOX_DOCKER_MEMORY_BYTES`, `SANDBOX_DOCKER_NANO_CPUS`: Docker provider settings
+- `SANDBOX_K8S_KUBECONFIG`, `SANDBOX_K8S_NAMESPACE` (default `agentclash-sandboxes`), `SANDBOX_K8S_DEFAULT_IMAGE`, `SANDBOX_K8S_IMAGE_MAP`, `SANDBOX_K8S_CPU_*`/`SANDBOX_K8S_MEMORY_*`, `SANDBOX_K8S_RUN_AS_NON_ROOT`, `SANDBOX_K8S_SERVICE_ACCOUNT`: Kubernetes provider settings (see [k8s sandbox](../deployment/k8s-sandbox.md))
 
 ## Template Setup
 

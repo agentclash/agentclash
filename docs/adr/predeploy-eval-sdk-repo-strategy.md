@@ -284,6 +284,6 @@ All adapters map framework traces into a common shape (full schema in #1106):
 ## References
 
 - Epic: [#1104](https://github.com/agentclash/agentclash/issues/1104)
-- Existing prompt-eval schema: `docs/schemas/prompt-eval-result.schema.json`
+- Prompt-eval schema (at the time of this ADR): `docs/schemas/prompt-eval-result.schema.json`, since removed along with the prompt-eval vertical
 - Challenge pack v0 contract: `docs/evaluation/challenge-pack-v0.md`
 - CLI exit code registry: `cli/cmd/exit_codes.go`

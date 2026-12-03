@@ -32,7 +32,15 @@ describe("comparison data", () => {
       expect(names).toContain(column.name);
     }
     // Plus the standalone competitors that are not matrix columns.
-    for (const extra of ["DeepEval", "Galileo", "Patronus AI", "Ragas"]) {
+    for (const extra of [
+      "DeepEval",
+      "Galileo",
+      "Patronus AI",
+      "Ragas",
+      "Inspect AI",
+      "Harbor",
+      "Confident AI",
+    ]) {
       expect(names).toContain(extra);
     }
     expect(COMPETITORS.length).toBeGreaterThan(COMPARISON_COLUMNS.length - 1);

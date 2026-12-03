@@ -1,7 +1,7 @@
 ---
 title: Challenge Packs and Inputs
 description: Learn what a challenge pack really is in AgentClash, how the bundle is structured, and how inputs become runnable cases.
-dateModified: 2026-06-01
+dateModified: 2026-12-02
 ---
 
 A challenge pack is a versioned YAML bundle that defines the workload, scoring contract, execution policy, and input sets for a repeatable evaluation.
@@ -21,7 +21,7 @@ That is why the API does not ask you to start a run with a loose prompt blob. It
 
 ## The current bundle shape
 
-The parser in `backend/internal/challengepack/bundle.go` expects a YAML bundle with these top-level sections:
+The parser in `runtime/challengepack/bundle.go` expects a YAML bundle with these top-level sections:
 
 - `pack`: human metadata like `slug`, `name`, and `family`
 - `version`: the executable version block

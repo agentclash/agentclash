@@ -52,8 +52,9 @@ Prefer the browser? Use the interactive terminal at
   tool calls, sandbox commands, artifacts, replay, scorecard, and failure taxonomy.
 - **Regression gates, not one-off scores.** Promote escaped failures into permanent
   checks and fail CI when an agent regresses.
-- **Real agents in real sandboxes.** Run Claude Code, Codex, and other harnesses as
-  first-class candidates.
+- **Real agents in real sandboxes.** Each candidate runs in its own isolated
+  Firecracker microVM (via E2B) with real files, shell, and network, so you can race
+  Claude Code, Codex, and other harnesses as first-class candidates.
 - **Open source and self-hostable.** MIT-licensed, and it runs locally with zero API keys.
 
 ## Start Here

@@ -329,7 +329,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/VibeSession' }
-        '400': { description: Invalid edit, non-executable plan, or unsupported evaluation coverage }
+        '400': { description: 'Invalid edit, non-executable plan, or unsupported evaluation coverage' }
         '409': { description: Stale revision or pending operation/approval }
   /v1/vibe/sessions/{sessionId}/messages:
     post:
@@ -374,8 +374,8 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/VibeOperation' }
         '400': { description: 'Invalid request or missing task brief, unusable artifact or evaluation' }
-        '409': { description: Revision, identity or execution-state conflict }
-        '429': { description: Trial, rate or capacity limit }
+        '409': { description: 'Revision, identity or execution-state conflict' }
+        '429': { description: 'Trial, rate or capacity limit' }
   /v1/vibe/sessions/{sessionId}/save:
     post:
       operationId: saveVibeDraft
@@ -510,6 +510,429 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PublicPublicationPayload"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /public/shares/{token}:
+    get:
+      operationId: getPublicShare
+      tags: [Publications]
+      summary: Resolve a public share link by its capability token
+      description: >
+        Returns the redacted public resource behind an active, unexpired share
+        link and records a view. Responses are sent with `Cache-Control:
+        no-store` and `X-Robots-Tag: noindex, nofollow`. Returns 404 when the
+        link is unknown, revoked, expired, or its resource is no longer available.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          description: Secret capability token returned when the share link was created.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Share metadata and redacted resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicSharePayload"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/share-links:
+    post:
+      operationId: createShareLink
+      tags: [Publications]
+      summary: Create a public share link
+      description: >
+        Creates a share link for a resource the caller can access in a workspace
+        they belong to. The capability token and URL are returned only in this
+        response. Report snapshot links require an `expires_at` in the future.
+        Returns 409 `agent_tryout_redaction_not_ready` when an agent tryout's
+        evidence is still being redacted.
+      security:
+        - bearerJWT: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShareLinkRequest"
+      responses:
+        "201":
+          description: Share link created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateShareLinkResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/share-links/{shareID}:
+    patch:
+      operationId: updateShareLink
+      tags: [Publications]
+      summary: Update a share link's search indexing
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/ShareID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateShareLinkRequest"
+      responses:
+        "204":
+          description: Share link updated.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    delete:
+      operationId: revokeShareLink
+      tags: [Publications]
+      summary: Revoke a share link
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/ShareID"
+      responses:
+        "204":
+          description: Share link revoked.
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harnesses:
+    get:
+      operationId: listAgentHarnesses
+      tags: [AgentHarnesses]
+      summary: List Agent Harnesses
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Agent Harnesses in the workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      operationId: createAgentHarness
+      tags: [AgentHarnesses]
+      summary: Create an Agent Harness
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentHarnessRequest"
+      responses:
+        "201":
+          description: Agent Harness created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarness"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harnesses/{harnessID}:
+    get:
+      operationId: getAgentHarness
+      tags: [AgentHarnesses]
+      summary: Get an Agent Harness
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessID"
+      responses:
+        "200":
+          description: Agent Harness
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarness"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harnesses/{harnessID}/executions:
+    post:
+      operationId: startAgentHarnessExecution
+      tags: [AgentHarnesses]
+      summary: Start an Agent Harness execution
+      description: The request body is optional. Returns 429 when the workspace execution concurrency limit is exceeded.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessID"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartAgentHarnessExecutionRequest"
+      responses:
+        "201":
+          description: Execution created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarnessExecution"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-suites:
+    get:
+      operationId: listAgentHarnessSuites
+      tags: [AgentHarnesses]
+      summary: List Agent Harness suites
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Agent Harness suites
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessSuitesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+    post:
+      operationId: createAgentHarnessSuite
+      tags: [AgentHarnesses]
+      summary: Create an Agent Harness suite
+      description: Creates a suite with its first version. At least one task is required, and each task needs a title and task_prompt.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentHarnessSuiteRequest"
+      responses:
+        "201":
+          description: Suite created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarnessSuite"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-suites/{suiteID}/tasks:
+    get:
+      operationId: listAgentHarnessSuiteTasks
+      tags: [AgentHarnesses]
+      summary: List tasks in an Agent Harness suite
+      description: Returns public task fields only; task prompts and snapshots are not exposed.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessSuiteID"
+      responses:
+        "200":
+          description: Suite tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessSuiteTasksResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-suites/{suiteID}/runs:
+    post:
+      operationId: startAgentHarnessSuiteRun
+      tags: [AgentHarnesses]
+      summary: Run harnesses against an Agent Harness suite
+      description: Starts one execution per harness and task combination. Returns 429 when the workspace execution concurrency limit is exceeded.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/AgentHarnessSuiteID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartAgentHarnessSuiteRunRequest"
+      responses:
+        "201":
+          description: Executions created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartAgentHarnessSuiteRunResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-executions:
+    get:
+      operationId: listAgentHarnessExecutions
+      tags: [AgentHarnesses]
+      summary: List Agent Harness executions
+      description: Each item includes its event timeline in `events`.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - name: harness_id
+          in: query
+          required: false
+          description: Only return executions of this harness.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Executions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentHarnessExecutionsResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /v1/workspaces/{workspaceID}/agent-harness-executions/{executionID}:
+    get:
+      operationId: getAgentHarnessExecution
+      tags: [AgentHarnesses]
+      summary: Get an Agent Harness execution
+      description: Includes the event timeline in `events`.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/ExecutionID"
+      responses:
+        "200":
+          description: Execution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentHarnessExecution"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
         "404":
           $ref: "#/components/responses/NotFoundError"
         "500":
@@ -1280,6 +1703,160 @@ paths:
           $ref: "#/components/responses/NotFoundError"
         "409":
           $ref: "#/components/responses/ConflictError"
+
+  /v1/github/webhook:
+    post:
+      operationId: receiveGitHubWebhook
+      tags: [GitHubIntegrations]
+      summary: Receive a GitHub App webhook
+      description: >
+        Called by GitHub, not by API clients. The request is authenticated by the
+        HMAC-SHA256 signature in `X-Hub-Signature-256` computed with the configured
+        webhook secret. `installation` and `installation_repositories` events update
+        linked installations and repositories; other events are accepted and ignored.
+        The payload is the unmodified GitHub event body (max 10 MiB).
+      security: []
+      parameters:
+        - name: X-Hub-Signature-256
+          in: header
+          required: true
+          description: "`sha256=` followed by the hex HMAC-SHA256 of the raw request body."
+          schema:
+            type: string
+        - name: X-GitHub-Event
+          in: header
+          required: true
+          description: GitHub event name, for example `installation`.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "202":
+          description: Event accepted.
+        "400":
+          description: Unreadable body (invalid_body) or invalid signature (invalid_github_signature).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub webhook secret is not configured (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/github/installations:
+    get:
+      operationId: listGitHubInstallations
+      tags: [GitHubIntegrations]
+      summary: List GitHub App installations linked to the workspace
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Linked installations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListGitHubInstallationsResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub App configuration is missing (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/github/repositories:
+    get:
+      operationId: listGitHubRepositories
+      tags: [GitHubIntegrations]
+      summary: List repositories available through linked GitHub installations
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - name: query
+          in: query
+          required: false
+          description: Optional repository search text.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Repositories
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListGitHubRepositoriesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub App configuration is missing (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/github/installations/start:
+    post:
+      operationId: startGitHubInstallation
+      tags: [GitHubIntegrations]
+      summary: Start a GitHub App installation link
+      description: >
+        Returns the GitHub install URL and a signed state value to pass to the
+        complete endpoint. The request body is optional.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGitHubInstallationRequest"
+      responses:
+        "200":
+          description: Installation start details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StartGitHubInstallationResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          description: GitHub App configuration is missing (github_app_not_configured).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
 
   /v1/workspaces/{workspaceID}/github/installations/complete:
     post:
@@ -6523,6 +7100,26 @@ paths:
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
 
+  /v1/agent-build-version-templates:
+    get:
+      operationId: listAgentBuildVersionTemplates
+      tags: [AgentBuilds]
+      summary: List agent build version templates
+      description: Built-in starter specs that can be used when creating an agent build version.
+      security:
+        - bearerJWT: []
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListAgentBuildVersionTemplatesResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
   /v1/agent-build-versions/{versionID}:
     get:
       operationId: getAgentBuildVersion
@@ -6777,6 +7374,33 @@ paths:
           $ref: "#/components/responses/UnsupportedMediaType"
 
   /v1/workspaces/{workspaceID}/connectors:
+    get:
+      operationId: listConnectors
+      tags: [AgentDeployments]
+      summary: List connector snapshots in a workspace
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200":
+          description: Connector snapshots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListConnectorsResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "503":
+          description: The connector registry is unavailable (`connectors_unavailable`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
     post:
       operationId: createConnector
       tags: [AgentDeployments]
@@ -6817,6 +7441,77 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/workspaces/{workspaceID}/connectors/{snapshotID}/approve:
+    post:
+      operationId: approveConnector
+      tags: [AgentDeployments]
+      summary: Approve a reviewed connector snapshot
+      description: >
+        Requires infrastructure management permission. The request must echo the
+        reviewed snapshot's target origin, secret ID and secret revision;
+        otherwise the approval is rejected as stale (`stale_approval`).
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/ConnectorSnapshotID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApproveConnectorRequest"
+      responses:
+        "200":
+          description: Connector approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectorBinding"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          description: The approval does not match the reviewed snapshot or the workspace credential changed (`stale_approval`).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+
+  /v1/workspaces/{workspaceID}/connectors/{snapshotID}/revoke:
+    post:
+      operationId: revokeConnector
+      tags: [AgentDeployments]
+      summary: Revoke a connector snapshot
+      description: Requires infrastructure management permission. Takes no request body.
+      security:
+        - bearerJWT: []
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+        - $ref: "#/components/parameters/ConnectorSnapshotID"
+      responses:
+        "200":
+          description: Connector revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokeConnectorResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
 
   /v1/agent-tryout-templates:
     get:
@@ -7497,6 +8192,20 @@ components:
       schema:
         type: string
         format: uuid
+    ConnectorSnapshotID:
+      name: snapshotID
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ShareID:
+      name: shareID
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     RunID:
       name: runID
       in: path
@@ -7513,6 +8222,13 @@ components:
         format: uuid
     ExecutionID:
       name: executionID
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AgentHarnessID:
+      name: harnessID
       in: path
       required: true
       schema:
@@ -7894,7 +8610,7 @@ components:
       type: object
       properties:
         mode: { type: string, enum: [exploring, idea, existing] }
-        stack: { type: string, description: User-reported context, not verified deployment evidence }
+        stack: { type: string, description: 'User-reported context, not verified deployment evidence' }
         evidence: { type: string }
         preview_consent: { type: boolean, description: Set only by an explicit user edit }
     VibeRequirement:
@@ -7967,7 +8683,7 @@ components:
         models: { $ref: '#/components/schemas/VibeModels' }
         baseline_id: { type: string, format: uuid }
         max_cost_nano_usd: { type: integer, format: int64 }
-        actual_cost_nano_usd: { type: integer, format: int64, nullable: true }
+        actual_cost_nano_usd: { type: [integer, "null"], format: int64 }
         model_calls: { type: integer }
         results: { type: array, items: { type: object } }
         error:
@@ -8067,6 +8783,93 @@ components:
         next_cursor:
           type: string
           format: uuid
+
+    PublicShareLink:
+      type: object
+      required: [id, resource_type, resource_id, search_indexing, view_count, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        resource_type:
+          $ref: "#/components/schemas/ShareResourceType"
+        resource_id:
+          type: string
+          format: uuid
+        search_indexing:
+          type: boolean
+        view_count:
+          type: integer
+          format: int64
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+
+    ShareResourceType:
+      type: string
+      enum:
+        - report_snapshot
+        - challenge_pack_version
+        - run_scorecard
+        - run_agent_scorecard
+        - run_agent_replay
+        - agent_tryout
+
+    PublicSharePayload:
+      type: object
+      required: [share, resource]
+      properties:
+        share:
+          $ref: "#/components/schemas/PublicShareLink"
+        resource:
+          type: object
+          description: Type-specific, explicitly allowlisted redacted public resource.
+          additionalProperties: true
+
+    CreateShareLinkRequest:
+      type: object
+      required: [resource_type, resource_id]
+      properties:
+        resource_type:
+          $ref: "#/components/schemas/ShareResourceType"
+        resource_id:
+          type: string
+          format: uuid
+        search_indexing:
+          type: boolean
+          default: false
+        expires_at:
+          type: [string, "null"]
+          format: date-time
+
+    CreateShareLinkResponse:
+      type: object
+      required: [share, token, url]
+      properties:
+        share:
+          $ref: "#/components/schemas/PublicShareLink"
+        token:
+          type: string
+          description: Secret capability token; only returned at creation.
+        url:
+          type: string
+        publication_url:
+          type: string
+
+    UpdateShareLinkRequest:
+      type: object
+      required: [search_indexing]
+      properties:
+        search_indexing:
+          type: boolean
 
     # --- Shared ---
 
@@ -9180,6 +9983,217 @@ components:
         updated_at:
           type: string
           format: date-time
+        events:
+          type: array
+          description: Event timeline; present on get and list responses.
+          items:
+            $ref: "#/components/schemas/AgentHarnessExecutionEvent"
+
+    AgentHarnessExecutionEvent:
+      type: object
+      required: [id, agent_harness_execution_id, sequence_number, event_type, actor_type, occurred_at, payload]
+      properties:
+        id: { type: integer, format: int64 }
+        agent_harness_execution_id: { type: string, format: uuid }
+        sequence_number: { type: integer, format: int64 }
+        event_type: { type: string }
+        actor_type: { type: string }
+        occurred_at: { type: string, format: date-time }
+        artifact_id: { type: string, format: uuid }
+        payload: { type: object, additionalProperties: true }
+
+    AgentHarness:
+      type: object
+      required: [id, organization_id, workspace_id, name, slug, description, status, harness_kind, task_prompt, codex_template, auth_mode, execution_config, evaluation_config, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        organization_id: { type: string, format: uuid }
+        workspace_id: { type: string, format: uuid }
+        created_by_user_id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        status: { type: string }
+        harness_kind: { type: string }
+        task_prompt: { type: string }
+        codex_template: { type: string }
+        codex_model: { type: string }
+        auth_mode: { type: string }
+        openai_api_key_secret_name: { type: string }
+        repository_url: { type: string }
+        repository_provider: { type: string }
+        github_repository_id: { type: integer, format: int64 }
+        github_installation_id: { type: integer, format: int64 }
+        repository_full_name: { type: string }
+        repository_clone_url: { type: string }
+        base_branch: { type: string }
+        execution_config: { type: object, additionalProperties: true }
+        evaluation_config: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ListAgentHarnessesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarness"
+
+    CreateAgentHarnessRequest:
+      type: object
+      required: [name, task_prompt, auth_mode, openai_api_key_secret_name]
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+        harness_kind:
+          type: string
+          enum: [codex_e2b, claude_e2b, hermes_e2b, openclaw_e2b]
+          default: codex_e2b
+        task_prompt: { type: string, minLength: 1 }
+        codex_template: { type: string }
+        codex_model: { type: string }
+        auth_mode:
+          type: string
+          enum: [api_key_secret]
+          description: Hosted harness execution only supports `api_key_secret`.
+        openai_api_key_secret_name: { type: string, minLength: 1 }
+        repository_url: { type: string }
+        repository_provider: { type: string, description: "When `github`, github_repository_id and github_installation_id must reference a repository installed for the workspace (github_repo_not_installed otherwise)." }
+        github_repository_id: { type: integer, format: int64 }
+        github_installation_id: { type: integer, format: int64 }
+        base_branch: { type: string }
+        execution_config: { type: object, additionalProperties: true }
+        evaluation_config: { type: object, additionalProperties: true }
+
+    StartAgentHarnessExecutionRequest:
+      type: object
+      properties:
+        message: { type: string }
+
+    AgentHarnessSuite:
+      type: object
+      required: [id, organization_id, workspace_id, name, slug, description, status, current_version_number, current_version_id, task_count, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        organization_id: { type: string, format: uuid }
+        workspace_id: { type: string, format: uuid }
+        created_by_user_id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        status: { type: string }
+        current_version_number: { type: integer, format: int32 }
+        current_version_id: { type: string, format: uuid }
+        task_count: { type: integer }
+        metadata: { type: object, additionalProperties: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ListAgentHarnessSuitesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessSuite"
+
+    CreateAgentHarnessSuiteRequest:
+      type: object
+      required: [name, tasks]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        metadata: { type: object, additionalProperties: true }
+        tasks:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/CreateAgentHarnessSuiteTaskRequest"
+
+    CreateAgentHarnessSuiteTaskRequest:
+      type: object
+      required: [title, task_prompt]
+      properties:
+        title: { type: string }
+        public_prompt: { type: string }
+        task_prompt: { type: string }
+        source_type: { type: string, description: Defaults to `manual`. }
+        source_snapshot: { type: object, additionalProperties: true }
+        repository_url: { type: string }
+        base_branch: { type: string }
+        execution_config: { type: object, additionalProperties: true }
+        evaluation_config: { type: object, additionalProperties: true }
+        metadata: { type: object, additionalProperties: true }
+
+    ListAgentHarnessSuiteTasksResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessSuiteTask"
+
+    StartAgentHarnessSuiteRunRequest:
+      type: object
+      required: [harness_ids]
+      properties:
+        harness_ids:
+          type: array
+          minItems: 1
+          items: { type: string, format: uuid }
+        task_ids:
+          type: array
+          items: { type: string, format: uuid }
+
+    StartAgentHarnessSuiteRunResponse:
+      type: object
+      required: [executions]
+      properties:
+        executions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessExecution"
+
+    ListAgentHarnessExecutionsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentHarnessExecution"
+
+    AgentBuildVersionTemplate:
+      type: object
+      required: [key, name, description, agent_kind, interface_spec, policy_spec, reasoning_spec, memory_spec, workflow_spec, guardrail_spec, model_spec, output_schema, trace_contract, publication_spec]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        description: { type: string }
+        agent_kind: { type: string }
+        interface_spec: { type: object, additionalProperties: true }
+        policy_spec: { type: object, additionalProperties: true }
+        reasoning_spec: { type: object, additionalProperties: true }
+        memory_spec: { type: object, additionalProperties: true }
+        workflow_spec: { type: object, additionalProperties: true }
+        guardrail_spec: { type: object, additionalProperties: true }
+        model_spec: { type: object, additionalProperties: true }
+        output_schema: { type: object, additionalProperties: true }
+        trace_contract: { type: object, additionalProperties: true }
+        publication_spec: { type: object, additionalProperties: true }
+
+    ListAgentBuildVersionTemplatesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentBuildVersionTemplate"
 
     EmptyObject:
       type: object
@@ -9192,6 +10206,39 @@ components:
         installation_id: { type: integer, format: int64, minimum: 1 }
         state: { type: string, minLength: 1, description: Signed state from the installation start request. }
         code: { type: string, minLength: 1, writeOnly: true, description: One-time GitHub user authorization code from the callback. }
+
+    StartGitHubInstallationRequest:
+      type: object
+      properties:
+        return_path:
+          type: string
+          description: Same-origin path to return to after installation. Values that are not a single-slash absolute path fall back to `/`.
+
+    StartGitHubInstallationResponse:
+      type: object
+      required: [install_url, state, expires_at]
+      properties:
+        install_url: { type: string }
+        state: { type: string, description: Signed state to send to the complete endpoint. }
+        expires_at: { type: string, description: Expiry of the state value. }
+
+    ListGitHubInstallationsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubInstallation"
+
+    ListGitHubRepositoriesResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitHubInstallationRepository"
 
     CompleteGitHubInstallationResponse:
       type: object
@@ -10978,6 +12025,9 @@ components:
                 const: custom
             required: [provider_key]
           then:
+            properties:
+              base_url:
+                type: string
             required: [base_url]
       properties:
         provider_key:
@@ -12313,6 +13363,14 @@ components:
           $ref: "#/components/schemas/RunStatus"
         execution_mode:
           type: string
+        mode:
+          type: string
+          description: Run mode from the execution plan, when set.
+        modality:
+          type: string
+          description: Run modality from the execution plan, when set.
+        voice:
+          $ref: "#/components/schemas/RunVoiceMetadata"
         created_at:
           type: string
           format: date-time
@@ -12370,6 +13428,17 @@ components:
         run:
           $ref: "#/components/schemas/RunDetail"
 
+    RunVoiceMetadata:
+      type: object
+      required: [mode, modality]
+      properties:
+        mode:
+          type: string
+        modality:
+          type: string
+        transport:
+          type: string
+
     RunDetail:
       type: object
       required: [id, workspace_id, challenge_pack_version_id, official_pack_mode, name, status, execution_mode, race_context, created_at, updated_at, links]
@@ -12395,6 +13464,14 @@ components:
           $ref: "#/components/schemas/RunStatus"
         execution_mode:
           type: string
+        mode:
+          type: string
+          description: Run mode from the execution plan, when set.
+        modality:
+          type: string
+          description: Run modality from the execution plan, when set.
+        voice:
+          $ref: "#/components/schemas/RunVoiceMetadata"
         temporal_workflow_id:
           type: string
         temporal_run_id:
@@ -15408,8 +16485,11 @@ components:
 
     AgentDeployment:
       type: object
-      required: [id, organization_id, workspace_id, current_build_version_id, name, status, created_at, updated_at]
+      required: [adapter, id, organization_id, workspace_id, current_build_version_id, name, status, created_at, updated_at]
       properties:
+        adapter:
+          type: string
+          description: Deployment adapter; `native` when none is recorded, otherwise for example `http_json` or `hosted` for connector deployments.
         id:
           type: string
           format: uuid
@@ -15533,6 +16613,36 @@ components:
           type: integer
           format: int64
         approved:
+          type: boolean
+
+    ListConnectorsResponse:
+      type: object
+      required: [connectors]
+      properties:
+        connectors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConnectorBinding"
+
+    ApproveConnectorRequest:
+      type: object
+      additionalProperties: false
+      required: [target_origin, secret_id, secret_revision]
+      properties:
+        target_origin:
+          type: string
+        secret_id:
+          type: string
+          format: uuid
+        secret_revision:
+          type: integer
+          format: int64
+
+    RevokeConnectorResponse:
+      type: object
+      required: [revoked]
+      properties:
+        revoked:
           type: boolean
 
     QuickCreateAgentRequest:
