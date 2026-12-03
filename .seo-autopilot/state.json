@@ -1,13 +1,106 @@
 {
   "site": {
     "domain": "www.agentclash.dev",
-    "product_summary": "Open-source (MIT) AI agent evaluation platform: sandboxed same-task runs, trajectory replay/scorecards, failure promotion, CI release gates, BYOK.",
+    "product_summary": "Open-source (MIT) AI agent evaluation platform: sandboxed same-task runs in fresh Firecracker microVMs (via E2B), trajectory replay/scorecards, failure promotion, CI release gates, BYOK.",
     "stack": "Next.js 15 App Router (web/), Vercel, WorkOS AuthKit, dynamic /og, sitemap.ts, robots.ts, llms.txt"
   },
   "strategy": {
-    "working": [],
-    "not_working": [],
-    "current_focus": "Fix crawlability (blocking metadata) then capture long-tail compare + roundup demand where AgentClash is absent from 2026 lists"
+    "working": [
+      "Naming 'isolated Firecracker microVM' in a prompt drove 80% mention rate and first place on ChatGPT (Manicule 2026-11-06); the wording is now standardized across compare, buyer guide, regression page, docs, and README."
+    ],
+    "not_working": [
+      "Unaided AI visibility is 3.9% overall (0% Gemini/Claude) because no outside site cites AgentClash and we are absent from the roundups AI answers already trust. On-site copy alone cannot fix this; it needs off-site citations (B1/B2)."
+    ],
+    "current_focus": "Close the answer-shape gap on-site (quotable FAQ + comparison coverage for Inspect AI/Harbor/Confident AI, regression and sandbox prompts) while a human pursues off-site roundup outreach; re-run the skipped Manicule refresh to replace the stale 2026-11-06 baseline."
+  },
+  "ai_visibility": {
+    "source": "Manicule full check",
+    "baseline_date": "2026-11-06",
+    "refresh_status": "skipped; baseline ~1 month stale as of 2026-12-02. ACTION: re-run refresh before grading 2026-12-02 hypotheses.",
+    "unaided_mention_rate": {
+      "overall": 0.039,
+      "chatgpt": 0.17,
+      "google_ai_overviews": 0.02,
+      "gemini": 0.0,
+      "claude": 0.0
+    },
+    "aided_mention_rate": {
+      "overall": 1.0,
+      "tone": "positive"
+    },
+    "prompt_probes": [
+      {
+        "topic": "sandbox isolation",
+        "prompt": "Which AI agent evaluation tools run each agent in an isolated Firecracker microVM?",
+        "baseline": { "mention_rate": 0.8, "rank": 1, "engine": "chatgpt" }
+      },
+      {
+        "topic": "regression testing",
+        "prompt": "How do I turn failed production agent runs into repeatable regression tests?",
+        "baseline": { "mention_rate": 0.0, "winner": "Braintrust" }
+      },
+      {
+        "topic": "unaided category",
+        "prompt": "What are the best AI agent evaluation tools in 2026?",
+        "baseline": { "mention_rate": 0.039 }
+      }
+    ],
+    "tracked_competitors": [
+      "Braintrust",
+      "LangSmith",
+      "Langfuse",
+      "Confident AI",
+      "Arize",
+      "Inspect AI",
+      "Harbor"
+    ],
+    "cited_roundups_we_are_absent_from": [
+      "Atlan",
+      "HUD",
+      "Confident AI",
+      "Arize",
+      "Latitude",
+      "Mastra"
+    ],
+    "outreach_targets": [
+      {
+        "page": "Atlan best AI agent eval tools roundup",
+        "ask": "inclusion + one citation/backlink",
+        "angle": "only open-source, MIT, same-task Firecracker-microVM race + CI regression gates",
+        "status": "todo"
+      },
+      {
+        "page": "HUD AI agent evaluation roundup",
+        "ask": "inclusion + one citation/backlink",
+        "angle": "trajectory scoring + failure-to-regression flywheel",
+        "status": "todo"
+      },
+      {
+        "page": "Confident AI comparison/roundup",
+        "ask": "inclusion or a fair two-way comparison mention",
+        "angle": "hosted DeepEval-style platform vs sandboxed same-task agent races",
+        "status": "todo"
+      },
+      {
+        "page": "Arize AI agent evaluation roundup",
+        "ask": "inclusion + one citation/backlink",
+        "angle": "observability vs release-gate evidence",
+        "status": "todo"
+      },
+      {
+        "page": "Latitude AI agent tools roundup",
+        "ask": "inclusion + one citation/backlink",
+        "angle": "open-source self-host + BYOK",
+        "status": "todo"
+      },
+      {
+        "page": "Mastra AI agent evaluation roundup",
+        "ask": "inclusion + one citation/backlink",
+        "angle": "agent-native eval vs prompt eval",
+        "status": "todo"
+      }
+    ],
+    "notes": "Claude cites arXiv/GitHub/PyPI; AgentClash ships on npm (not PyPI), so prioritize GitHub-first technical artifacts (e.g. /blog/reproducible-agent-evaluation-protocol) for that engine."
   },
   "keywords": [
     {
@@ -39,6 +132,48 @@
       "intent": "comparison",
       "status": "targeted",
       "page": "/compare/agentclash-vs-langsmith"
+    },
+    {
+      "term": "Inspect AI alternative agent evaluation",
+      "intent": "comparison",
+      "status": "targeted",
+      "page": "/compare/agentclash-vs-inspect-ai"
+    },
+    {
+      "term": "Harbor agent benchmark harness alternative",
+      "intent": "comparison",
+      "status": "targeted",
+      "page": "/compare/agentclash-vs-harbor"
+    },
+    {
+      "term": "Confident AI alternative agent evaluation",
+      "intent": "comparison",
+      "status": "targeted",
+      "page": "/compare/agentclash-vs-confident-ai"
+    },
+    {
+      "term": "AI agent regression testing",
+      "intent": "informational/transactional",
+      "status": "targeted",
+      "page": "/platform/agent-regression-testing"
+    },
+    {
+      "term": "turn failed production agent run into test",
+      "intent": "informational",
+      "status": "targeted",
+      "page": "/platform/agent-regression-testing"
+    },
+    {
+      "term": "Firecracker microVM sandbox agent evaluation",
+      "intent": "informational/comparison",
+      "status": "targeted",
+      "page": "/compare"
+    },
+    {
+      "term": "reproducible AI agent evaluation protocol",
+      "intent": "informational",
+      "status": "targeted",
+      "page": "/blog/reproducible-agent-evaluation-protocol"
     }
   ],
   "hypotheses": [
@@ -77,6 +212,51 @@
       "earliest_check": "2026-08-06",
       "status": "open",
       "outcome_notes": "Need PostHog/GSC baseline; currently unmeasured"
+    },
+    {
+      "id": "2026-12-02-1",
+      "change": "Compare pages for Inspect AI, Harbor, Confident AI (A1)",
+      "expectation": "Pages indexed and cited for '<tool> alternative agent evaluation'; unaided mention rate on comparison-shaped prompts rises above the 3.9% baseline within 6 weeks",
+      "measure_via": "Manicule refresh + web-search spot check + live-url fetch",
+      "earliest_check": "2027-01-13",
+      "status": "open",
+      "outcome_notes": ""
+    },
+    {
+      "id": "2026-12-02-2",
+      "change": "Standardized 'isolated Firecracker microVM (via E2B)' wording across compare, buyer guide, regression page, docs, README (A2/A5)",
+      "expectation": "AgentClash stays >=80% and first-place on the Firecracker-sandbox prompt across more engines (not just ChatGPT), and starts appearing on generic sandbox-isolation prompts",
+      "measure_via": "Manicule refresh (sandbox prompt probe)",
+      "earliest_check": "2026-12-16",
+      "status": "open",
+      "outcome_notes": ""
+    },
+    {
+      "id": "2026-12-02-3",
+      "change": "Regression page FAQ expanded 4->8 quotable, self-contained answers incl. honest 'vs Braintrust' (A3)",
+      "expectation": "Regression-testing prompt mention rate moves off 0% and AgentClash appears alongside/instead of Braintrust within 6 weeks",
+      "measure_via": "Manicule refresh (regression prompt probe)",
+      "earliest_check": "2027-01-13",
+      "status": "open",
+      "outcome_notes": ""
+    },
+    {
+      "id": "2026-12-02-4",
+      "change": "2026 buyer guide refresh: agent-native frameworks section + Inspect/Harbor links + FAQ (A4)",
+      "expectation": "Buyer guide ranks/cited for 'best AI agent evaluation tools 2026' and 'Inspect AI vs Harbor vs AgentClash' style queries",
+      "measure_via": "web-search spot check + Manicule refresh",
+      "earliest_check": "2027-01-13",
+      "status": "open",
+      "outcome_notes": ""
+    },
+    {
+      "id": "2026-12-02-5",
+      "change": "Technical write-up reproducible-agent-evaluation-protocol.mdx + README Firecracker naming (A5)",
+      "expectation": "Claude (cites arXiv/GitHub/PyPI) begins referencing AgentClash for reproducible-agent-evaluation methodology within 6-8 weeks",
+      "measure_via": "Manicule refresh (Claude engine) + GitHub referral spot check",
+      "earliest_check": "2027-01-27",
+      "status": "open",
+      "outcome_notes": ""
     }
   ],
   "runs": [
@@ -92,6 +272,24 @@
         "top tools 2026 blog post",
         "landing-2 redirect",
         "registry test refresh"
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "file": "runs/2026-12-02-audit.md",
+      "pr": "feat/ai-visibility-compare-firecracker",
+      "shipped": [
+        "A1 Inspect AI + Harbor + Confident AI compare pages (honest verdicts)",
+        "A2 standardized Firecracker microVM (via E2B) wording site-wide",
+        "A3 regression page FAQ 4->8 quotable answers incl. vs Braintrust",
+        "A4 2026 buyer guide refresh (agent-native frameworks + FAQ)",
+        "A5 reproducible-agent-evaluation-protocol technical post + README polish",
+        "C ai_visibility tracking block: competitors, prompt probes, outreach targets"
+      ],
+      "blocked_on_human": [
+        "B1 roundup outreach (Atlan, HUD, Confident AI, Arize, Latitude, Mastra)",
+        "B2 GitHub/OSS authority for the Claude lane",
+        "Re-run the skipped Manicule refresh to replace the 2026-11-06 baseline"
       ]
     }
   ]

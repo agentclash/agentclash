@@ -158,6 +158,12 @@ const BLOG_RELATED_RESOURCES: Record<string, BlogRelatedResourceLink[]> = {
     LINKS.agentEvals,
     LINKS.compare,
   ],
+  "reproducible-agent-evaluation-protocol": [
+    LINKS.benchmarks,
+    LINKS.agentEvals,
+    LINKS.compare,
+    LINKS.openSourceEvaluation,
+  ],
   "pass-at-k-vs-pass-power-k": [
     LINKS.agentReliabilityBenchmark,
     LINKS.releaseGate,

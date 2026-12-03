@@ -51,7 +51,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     label: "Sandboxed tool execution",
-    sub: "A fresh microVM per agent — real files, real shell, real network, real side effects.",
+    sub: "A fresh Firecracker microVM per agent (via E2B): real files, real shell, real network, real side effects.",
     cells: ["yes", "no", "no", "no", "no", "no", "no"],
   },
   {
@@ -152,8 +152,11 @@ const matrixCompetitors: Competitor[] = COMPARISON_COLUMNS.map(
 // shown as columns in the landing/hub capability matrix (that table stays at the
 // six prompt-eval tools so it remains readable). Each verdict tuple is aligned to
 // COMPARISON_ROWS order and reflects the tool's real, current capabilities —
-// honest and complimentary, never overclaiming. Sandboxed tool execution and the
-// Same-task concurrent evals are AgentClash-specific, so they read "no" here.
+// honest and complimentary, never overclaiming. Prompt-eval platforms read "no"
+// for sandboxed execution and same-task races. The agent-native frameworks below
+// (Inspect AI, Harbor) genuinely ship sandboxes and parallel agent runs, so their
+// verdicts say so; AgentClash differentiates on the managed product around them
+// (Firecracker microVM races, replay/scorecards, CI gates), not on a false "no".
 type ExtendedCompetitor = {
   name: string;
   tag: string;
@@ -207,6 +210,36 @@ const EXTENDED_COMPETITORS: ExtendedCompetitor[] = [
     tag: "MLOps & agent eval",
     whereItFits:
       "MLflow is an excellent open-source MLOps platform with agent evaluation, tracing, and pluggable scorers (DeepEval, Ragas, Phoenix). Reach for it when experiment tracking and metric plugins inside an existing MLflow stack are the priority.",
+    verdicts: ["partial", "no", "no", "partial", "partial", "partial", "partial"],
+  },
+  {
+    name: "Inspect AI",
+    tag: "open-source eval framework",
+    whereItFits:
+      "Inspect AI is the UK AI Security Institute's open-source framework for frontier model and agent evaluations: composable datasets, solvers, tools, and scorers, 200+ ready-made evals, and a sandboxing system that runs untrusted model code in Docker, Kubernetes, Modal, Proxmox, or EC2. Reach for it when you want a rigorous, code-first Python framework to author and run evaluations yourself.",
+    // A real agent-eval framework: multi-turn react/multi-agent loops, genuine
+    // sandboxes (Docker/K8s/Modal/Proxmox/EC2), 40+ normalised model providers.
+    // AgentClash differs on the managed product: same-task Firecracker races,
+    // replay/scorecards, and CI regression gates out of the box.
+    verdicts: ["yes", "yes", "partial", "partial", "yes", "partial", "partial"],
+  },
+  {
+    name: "Harbor",
+    tag: "agent benchmark harness",
+    whereItFits:
+      "Harbor is the open-source harness from the creators of Terminal-Bench for running any agent, on any model, against any task, in any sandbox, in parallel. It evaluates arbitrary agents (Claude Code, OpenHands, Codex CLI) across cloud sandboxes such as Daytona and Modal, records ATIF trajectories, and generates rollouts for RL. Pick it when you want a benchmark-style harness and shared task registry for large-scale agent evaluation and post-training.",
+    // Benchmark harness with real sandboxes and parallel trials across agents and
+    // models. Not a hosted product: no managed same-budget head-to-head race,
+    // replay UI, or default failure-to-regression promotion.
+    verdicts: ["yes", "yes", "partial", "partial", "partial", "partial", "partial"],
+  },
+  {
+    name: "Confident AI",
+    tag: "hosted LLM eval platform",
+    whereItFits:
+      "Confident AI is the hosted evaluation platform from the team behind DeepEval: research-backed metrics, tracing and observability, datasets, red-teaming, and regression testing in CI, all in a managed cloud UI. Choose it when you want DeepEval's metrics plus a hosted dashboard, annotation, and monitoring without running the infrastructure yourself.",
+    // Hosted DeepEval-style platform: metric and trace evaluation, no microVM
+    // sandbox and no same-task concurrent races.
     verdicts: ["partial", "no", "no", "partial", "partial", "partial", "partial"],
   },
 ];

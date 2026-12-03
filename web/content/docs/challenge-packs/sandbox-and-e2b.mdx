@@ -4,7 +4,7 @@ description: Pack sandbox fields, worker sandbox provider selection, and how nat
 dateModified: 2026-12-02
 ---
 
-Native runs execute agent tool calls inside an isolated **sandbox provider** implementing `sandbox.Provider` (`runtime/sandbox/sandbox.go`). **E2B** (`backend/internal/sandbox/e2b/provider.go`) is the hosted default; `docker` and `kubernetes` providers (`runtime/sandbox/docker`, `runtime/sandbox/kubernetes`) are also supported. The worker picks one via `SANDBOX_PROVIDER`; the default `unconfigured` provider fails sandbox creation, so native runs error out rather than queue.
+Native runs execute agent tool calls inside an isolated **sandbox provider** implementing `sandbox.Provider` (`runtime/sandbox/sandbox.go`). **E2B** (`backend/internal/sandbox/e2b/provider.go`) is the hosted default and runs each agent in its own Firecracker microVM; `docker` and `kubernetes` providers (`runtime/sandbox/docker`, `runtime/sandbox/kubernetes`) are also supported. The worker picks one via `SANDBOX_PROVIDER`; the default `unconfigured` provider fails sandbox creation, so native runs error out rather than queue.
 
 ## Pack-level `version.sandbox`
 
