@@ -211,20 +211,18 @@ No filenames, contact fields, document text, outputs or summaries are included.
 
 ## ACQ-10: observed host use and mature signup cohorts (source contract)
 
-These additions are **unreleased source changes**. Production coverage, actual
-cutoffs, first supporting CLI release, PostHog query compatibility and the first
-observed baseline are **pending verification**. The historical canonical cutoff
-above does not establish coverage of the new paths. Use an effective `cutoff`
-no earlier than the verified API claim/import/host recording, web acquisition
-recording and relevant worker deployments. Record the released CLI version with
-host-marker support and its availability time separately; old/untagged clients
-stay `unknown`. Do not substitute the dates in the synthetic example.
+Production coverage, actual cutoffs, PostHog query compatibility, and the first
+observed baseline need verification. Use an effective `cutoff` no earlier than
+the verified API claim/import/host recording, web acquisition recording and
+relevant worker deployments. Record CLI host-marker support separately from
+referral rollout. The marker was first released in v2.5.0. Older and untagged
+clients stay `unknown`. Use actual deployment times for production queries.
 
 ### Acquisition and observed use are different fields
 
 | Field | Values and authority |
 | --- | --- |
-| `acquisition_channel` (person `$set_once`) | `claude`, `codex`, `unknown`; derived strictly from original `utm_source=claude|codex`, retained with the first touch across auth/onboarding and later visits within its 30-day lifetime. Referrers/crawlers do not establish host use. |
+| `acquisition_channel` (person `$set_once`) | `chatgpt`, `claude_web`, `claude_code`, `codex`, `cursor`, legacy `claude`, or `unknown`. The allowlisted `utm_source` on the original landing stays with the first touch across auth, onboarding, and later visits within 30 days. |
 | `observed_host` (canonical events and request diagnostics) | `claude`, `codex`, `unknown`; explicit self-reported CLI User-Agent marker only. Missing/invalid/legacy markers are unknown, including worker events without request context. |
 | `workflow_kind` (canonical events) | `hosted_run` for canonical run events; `platform_demo` for tryout claim; `imported_local_evidence` for SDK import; otherwise `unknown`. Assigned by event type, never arbitrary client strings. |
 
@@ -234,6 +232,13 @@ shape. It does not let a later landing overwrite the existing first touch.
 `$set_once` preserves already recorded person properties; do not backfill old
 accounts' channels from a later login. Primary cohorts begin after verified new
 recording coverage, so preexisting account backfills cannot become new signups.
+
+Use fixed source tags on the report continuation, for example
+`/vibe-evals?start=improve&source=local-report&utm_source=chatgpt`. The referral
+describes the link the visitor followed. Legacy `claude` leaves the surface
+unspecified. The report carries `unknown` when the original link has no supported
+tag. A browser referrer, crawler, or anonymous MCP request offers no account or
+installation identity.
 
 An operator/agent can explicitly opt in for a single existing CLI invocation:
 
@@ -256,7 +261,7 @@ self-reported host**, never connections or installs.
 | Event | Successful boundary | Identity/dedup | Meaning |
 | --- | --- | --- | --- |
 | `product.tryout.claimed` | Claim repository returns a committed claim after authorization/proof validation | Internal caller UUID; `tryout_id`, `org_id`, `workspace_id`; deterministic event UUID from event + tryout UUID | Saved platform demo. A failed/cancelled demo may be saved; this is not successful execution. |
-| `product.sdk_report.imported` | SDK report-v1 receipt transaction commits, including its existing project event | Internal authenticated actor UUID; internal `sdk_report_id`, `workspace_id`; deterministic event UUID | Imported supplied local evidence, not a newly executed hosted run. Zero-case/diagnostic receipts do not establish application execution. |
+| `product.sdk_report.imported` | Supported SDK report receipt transaction commits, including its existing project event | Internal authenticated actor UUID; internal `sdk_report_id`, `workspace_id`; deterministic event UUID | Imported supplied local evidence, including supported refund report v2. Zero-case and diagnostic receipts do not establish application execution. |
 
 Ordinary claim/import retries do not emit another milestone. Concurrent first
 claims retain the same deterministic UUID. Queries additionally deduplicate by

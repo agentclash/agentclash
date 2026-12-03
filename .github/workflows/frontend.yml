@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "scripts/posthog/**"
       - ".github/workflows/frontend.yml"
       # External inputs that generated docs and public content read at build time.
       - "SECURITY.md"
@@ -20,6 +21,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "scripts/posthog/**"
       - ".github/workflows/frontend.yml"
       # External inputs that generated docs and public content read at build time.
       - "SECURITY.md"
@@ -105,6 +107,16 @@ jobs:
         run: |
           npm run check:docs-links
           npm run check:content-dates
+
+      - name: PostHog referral and identity tests
+        run: >-
+          npx vitest run --maxWorkers=2
+          src/lib/analytics/attribution.test.ts
+          src/components/posthog-identity-bridge.test.ts
+
+      - name: PostHog cohort query tests
+        working-directory: .
+        run: node --test scripts/posthog/cohorts.test.mjs
 
       - name: Focused SEO tests
         run: >-

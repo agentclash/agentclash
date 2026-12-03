@@ -3984,6 +3984,25 @@ it("the local report link opens the Local report source once and a guest gets a 
   expect(container.querySelector('[aria-label="Local report file"]')).toBeNull(); expect(container.querySelectorAll('[role="radio"]')).toHaveLength(3);
   expect(requests.filter(r => r.method !== "GET")).toHaveLength(0);
 });
+it.each([
+  [undefined, "This server does not accept refund report v2 yet."],
+  [[{ envelope_version: 1, source_kind: "eval_report", source_schema_version: 1 }], "This server does not accept refund report v2 yet."],
+  [[{ envelope_version: 1, source_kind: "agent_result", source_schema_version: 2 }], "This server does not accept refund report v2 yet."],
+  [null, "Report import availability could not be checked."],
+])("checks refund report support before asking a guest to sign in (%j)", async (formats, notice) => {
+  harness.params = new URLSearchParams("start=improve&source=local-report&utm_source=chatgpt");
+  respond = async path => {
+    if (path !== "/config") return json([]);
+    if (formats === null) return json({ error: { message: "offline" } }, 503);
+    return json({ ...(await twoDoorConfig().json()), sdk_report_import_formats: formats });
+  };
+  await render(); await frame();
+  const panel = container.querySelector('[aria-label="Local report file"]')!;
+  expect(panel.textContent).toContain(notice);
+  expect(panel.querySelector("a")).toBeNull();
+  expect(panel.querySelector('input[type="file"]')).toBeNull();
+  expect(requests.filter(r => r.method !== "GET")).toHaveLength(0);
+});
 it("the local report link opens the upload panel for a signed-in user and does not store the choice in the start draft", async () => {
   signedInWorkspace(); harness.params = new URLSearchParams("start=improve&source=local-report");
   respond = async path => path === "/config" ? json({ ...(await twoDoorConfig().json()), ...refundV2 }) : json([]);
