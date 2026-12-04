@@ -21,7 +21,7 @@ AgentClash is built for teams shipping agents, not leaderboard demos. It runs ag
 
 **Two words you'll see everywhere:**
 
-- **Challenge pack.** A YAML file that describes a task and how to score it — prompt, tools, sandbox, input cases, and validators.
+- **Challenge pack.** A YAML file that describes a task and how to score it — prompt, tools, sandbox, input cases, and validators. Browse the [example challenge pack catalog](examples/challenge-packs/README.md) for what each bundled pack does, which schema it uses, and which ones are good first packs to try.
 - **Replay.** The step-by-step recording of what an agent did during a run — every model call, tool call, sandbox command, and artifact.
 
 ## Try in 60 seconds
