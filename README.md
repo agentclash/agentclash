@@ -216,6 +216,12 @@ for the full list.
 
 ## Project
 
+AgentClash is a monorepo with four independently buildable parts: `backend/`
+(Go API server and worker), `cli/` (Go CLI), `runtime/` (shared Go module), and
+`web/` (Next.js app). `backend/` and `cli/` consume `runtime/` through `replace`
+directives, so a change in `runtime/` can break either module — build and test
+both when you touch it. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
 - [Contributing](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Security policy](SECURITY.md)
