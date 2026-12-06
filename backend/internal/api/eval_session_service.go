@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/agentclash/agentclash/backend/internal/productanalytics"
 	"github.com/agentclash/agentclash/backend/internal/repository"
 	"github.com/agentclash/agentclash/runtime/domain"
 	"github.com/google/uuid"
@@ -542,6 +543,25 @@ func (m *RunCreationManager) CreateEvalSession(ctx context.Context, caller Calle
 	})
 	if err != nil {
 		return CreateEvalSessionResult{}, fmt.Errorf("create eval session with queued runs: %w", err)
+	}
+	for _, run := range createResult.Runs {
+		var plan struct {
+			Participants []json.RawMessage `json:"participants"`
+		}
+		properties := map[string]any{
+			"challenge_pack_version_id": run.ChallengePackVersionID.String(),
+			"execution_mode":            run.ExecutionMode,
+		}
+		if json.Unmarshal(run.ExecutionPlan, &plan) == nil && plan.Participants != nil {
+			properties["agent_count"] = len(plan.Participants)
+		}
+		if run.CreatedByUserID != nil {
+			productanalytics.Record(m.analytics, ctx, productanalytics.Event{
+				Name: productanalytics.RunCreated, DistinctID: *run.CreatedByUserID,
+				EntityID: run.ID, OrganizationID: run.OrganizationID, WorkspaceID: run.WorkspaceID,
+				Properties: properties,
+			})
+		}
 	}
 	return m.finishEvalSessionAdmission(ctx, createResult, input.SkipWorkflowStart, input.EvalSession)
 }

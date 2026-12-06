@@ -781,12 +781,13 @@ func TestRunCreationManagerCreateEvalSessionCreatesQueuedRuns(t *testing.T) {
 				SchemaVersion: 1,
 			},
 			Runs: []domain.Run{
-				{ID: firstRunID, EvalSessionID: &sessionID},
-				{ID: secondRunID, EvalSessionID: &sessionID},
+				{ID: firstRunID, EvalSessionID: &sessionID, WorkspaceID: workspaceID, ChallengePackVersionID: challengePackVersionID, ExecutionMode: "single_agent", CreatedByUserID: &caller.UserID, ExecutionPlan: json.RawMessage(`{"participants":[{}]}`)},
+				{ID: secondRunID, EvalSessionID: &sessionID, WorkspaceID: workspaceID, ChallengePackVersionID: challengePackVersionID, ExecutionMode: "single_agent", CreatedByUserID: &caller.UserID, ExecutionPlan: json.RawMessage(`{"participants":[{}]}`)},
 			},
 		},
 	}
-	manager := NewRunCreationManager(NewCallerWorkspaceAuthorizer(), repo, &fakeRunWorkflowStarter{}, nil)
+	analytics := &capturingProductAnalytics{}
+	manager := NewRunCreationManager(NewCallerWorkspaceAuthorizer(), repo, &fakeRunWorkflowStarter{}, nil).WithProductAnalytics(analytics)
 	manager.now = func() time.Time {
 		return time.Date(2026, 4, 20, 12, 0, 0, 0, time.UTC)
 	}
@@ -822,6 +823,14 @@ func TestRunCreationManagerCreateEvalSessionCreatesQueuedRuns(t *testing.T) {
 	}
 	if len(result.RunIDs) != 2 || result.RunIDs[0] != firstRunID || result.RunIDs[1] != secondRunID {
 		t.Fatalf("run ids = %v, want [%s %s]", result.RunIDs, firstRunID, secondRunID)
+	}
+	if len(analytics.events) != 2 {
+		t.Fatalf("run creation events = %d, want 2", len(analytics.events))
+	}
+	for i, event := range analytics.events {
+		if event.Name != productanalytics.RunCreated || event.EntityID != result.RunIDs[i] || event.DistinctID != caller.UserID || event.Properties["agent_count"] != 1 || event.Properties["challenge_pack_version_id"] != challengePackVersionID.String() || event.Properties["execution_mode"] != "single_agent" {
+			t.Fatalf("run creation event %d = %+v", i, event)
+		}
 	}
 	if repo.createEvalSessionWithRunsParams == nil {
 		t.Fatal("expected CreateEvalSessionWithQueuedRuns to be called")
