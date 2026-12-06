@@ -14,7 +14,7 @@ Alpine, Go and Bun bases receive pinned, signature-verified APK updates. Caddy
 its database/admin behavior while its gosu 1.19 helper is rebuilt with patched Go
 and its affected OS packages are updated. Temporal server/admin 1.32.0 and
 Valkey retained their exact reviewed public digests at this checkpoint. Current
-maintenance rebuilds Temporal and pins Valkey 8.1.11-alpine; see
+maintenance rebuilds Temporal and patches the Valkey 8.1.12-alpine source; see
 [maintained platform images](PLATFORM-IMAGES.md). Production PostgreSQL remains
 RDS; no additional always-running service was introduced.
 

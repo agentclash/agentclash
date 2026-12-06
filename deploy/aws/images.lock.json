@@ -14,10 +14,10 @@
       "usage": "remediation-source-only"
     },
     "valkey": {
-      "tag": "valkey/valkey:8.1.11-alpine",
-      "image": "valkey/valkey@sha256:ac81eb0a7b37e054000af8fdd5e6c3eb17249caa71eba79c003a145e518415e5",
+      "tag": "valkey/valkey:8.1.12-alpine",
+      "image": "valkey/valkey@sha256:86178213d8ad9cb6218d948f965315ab5c7e7e7b1286505d413b1968b05d1995",
       "platform": "linux/amd64",
-      "usage": "immutable-runtime"
+      "usage": "remediation-source-only"
     },
     "postgres": {
       "tag": "postgres:18.6-alpine3.24",

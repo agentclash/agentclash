@@ -262,7 +262,6 @@ class ImageGateTests(unittest.TestCase):
             "images": {n: ref for n in APPLICATIONS},
             "platform_images": {n: ref for n in PLATFORM},
         }
-        value["platform_images"]["valkey"] = lock["images"]["valkey"]["image"]
         validate_images(value, "registry.example.com/app", lock)
         for name in ("temporal", "temporal-admin"):
             changed = copy.deepcopy(value)
@@ -571,7 +570,7 @@ class ImageGateTests(unittest.TestCase):
             ("go", "foreign.example.com/app@sha256:" + "a" * 64),
             ("caddy", lock["images"]["caddy"]["image"]),
             ("postgres", repository + ":mutable"),
-            ("valkey", ref),
+            ("valkey", lock["images"]["valkey"]["image"]),
         ):
             candidate = copy.deepcopy(value)
             candidate["platform_images"][role] = bad

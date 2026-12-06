@@ -24,7 +24,7 @@ versions, repeated recovery rehearsal and remaining image blockers.
   Linux/Bun terminal image. Lua, transactions, provider throttling and pub/sub work. AOF rewrite,
   restart and offline restore preserve spend values and absolute trial expiry.
   A deliberately truncated AOF is rejected rather than silently repaired.
-  Current maintenance pins Valkey 8.1.11-alpine; see
+  Current maintenance patches the Valkey 8.1.12-alpine source; see
   [maintained platform images](../../delivery/PLATFORM-IMAGES.md).
 - Pinned Caddy 2.11.4 runs without root and passes all-method maintenance fencing,
   reload and request-metadata removal from error logs.

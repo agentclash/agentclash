@@ -82,7 +82,7 @@ class PublicationContractTests(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0, canonical([detail]), b"")
         return subprocess.CompletedProcess(command, 0, b"", b"")
 
-    def test_nine_scanned_artifacts_and_all_platform_refs_bind_to_private_manifest(
+    def test_scanned_artifacts_and_all_platform_refs_bind_to_private_manifest(
         self,
     ):
         with patch("build.subprocess.run", side_effect=self.docker):
