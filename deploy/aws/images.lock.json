@@ -15,7 +15,7 @@
     },
     "valkey": {
       "tag": "valkey/valkey:8.1.12-alpine",
-      "image": "valkey/valkey@sha256:c705f927f6c5a1ddc5b39d62b151332ef3fa9f17756213878883f16175c9a6b5",
+      "image": "valkey/valkey@sha256:86178213d8ad9cb6218d948f965315ab5c7e7e7b1286505d413b1968b05d1995",
       "platform": "linux/amd64",
       "usage": "remediation-source-only"
     },
