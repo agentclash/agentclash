@@ -65,10 +65,10 @@ class MaintainedBuildTests(unittest.TestCase):
 
         def gate(name, upstream, output):
             self.assertEqual(upstream, public[name]["image"])
-            stage = name + "-packages" if name in ("alpine", "go", "bun") else name
+            stage = name + "-packages" if name in ("alpine", "go", "bun", "valkey") else name
             self.assertEqual(
                 output,
-                public[name]["image"] if name == "valkey" else image_id(stage),
+                image_id(stage),
             )
             if check_gate is not None:
                 check_gate(name, stages)
@@ -103,6 +103,7 @@ class MaintainedBuildTests(unittest.TestCase):
                 "bun-packages",
                 "caddy-packages",
                 "caddy",
+                "valkey-packages",
                 "postgres-packages",
                 "postgres",
                 "temporal",
@@ -132,6 +133,8 @@ class MaintainedBuildTests(unittest.TestCase):
                         stage["packages"].get(apk),
                         f"https://dl-cdn.alpinelinux.org/alpine/{branch}/main/x86_64/{apk}",
                     )
+        self.assertEqual(stages["valkey-packages"]["arguments"]["UPSTREAM"], public["valkey"]["image"])
+        self.assertEqual(stages["valkey-packages"]["dockerfile"], "Dockerfile.packages")
         for name, target in (("temporal", "server"), ("temporal-admin", "admin")):
             self.assertEqual(
                 stages[name]["arguments"]["UPSTREAM"], public[name]["image"]
@@ -139,6 +142,9 @@ class MaintainedBuildTests(unittest.TestCase):
             self.assertEqual(stages[name]["dockerfile"], "Dockerfile.temporal")
             self.assertEqual(stages[name]["target"], target)
             apks = (
+                "busybox-1.37.0-r32.apk",
+                "busybox-binsh-1.37.0-r32.apk",
+                "ssl_client-1.37.0-r32.apk",
                 "libcrypto3-3.5.10-r0.apk",
                 "libssl3-3.5.10-r0.apk",
                 "zlib-1.4-r0.apk",
@@ -160,8 +166,8 @@ class MaintainedBuildTests(unittest.TestCase):
         self.assertEqual(
             gates,
             [
-                "alpine", "go", "bun", "caddy", "postgres",
-                "temporal", "temporal-admin", "valkey",
+                "alpine", "go", "bun", "caddy", "valkey", "postgres",
+                "temporal", "temporal-admin",
             ],
         )
 
@@ -219,10 +225,11 @@ class MaintainedBuildTests(unittest.TestCase):
             ("temporal", "v3.24", "libcrypto3 libssl3 zlib musl musl-utils"),
             ("temporal-admin", "v3.24", "libcrypto3 libssl3 zlib musl musl-utils"),
         )
+        unchanged += (("valkey-packages", "v3.24", "libcrypto3 libssl3 openssl"),)
         for stage_name, branch, names in unchanged:
             with self.subTest(stage=stage_name):
                 expected = {}
-                for package in names.split():
+                for package in ("busybox busybox-binsh ssl_client " + names).split():
                     entry = lock["packages"][branch + "/" + package]
                     expected[package + "-" + entry["version"] + ".apk"] = entry["url"]
                 self.assertEqual(stages[stage_name]["packages"], expected)

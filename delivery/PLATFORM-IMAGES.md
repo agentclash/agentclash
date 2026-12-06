@@ -1,21 +1,21 @@
 # Maintained AWS platform images
 
-The AWS build produces seven maintained images: Alpine, Go and Bun build/runtime
-bases, Caddy, PostgreSQL administrative tools, and Temporal server/admin. The
-database service remains managed RDS. Valkey retains its exact reviewed public
-digest. No extra always-running service is introduced.
+The AWS build produces eight maintained images: Alpine, Go and Bun build/runtime
+bases, Caddy, PostgreSQL administrative tools, Temporal server/admin, and Valkey.
+The database service remains managed RDS. No extra always-running service is
+introduced.
 
 ## Inputs and gates
 
-`deploy/aws/images.lock.json` distinguishes immutable runtime images from seven
-**remediation-source-only** images. Those source images must not be used directly
+`deploy/aws/images.lock.json` records eight **remediation-source-only** images.
+Those source images must not be used directly
 for application builds or Compose services. Their original findings remain in
 private reports; they are not treated as clean artifacts.
 
 `deploy/aws/platform/inputs.lock.json` pins every downloaded APK and the gosu 1.19
 source archive by SHA256. APK installation runs without network access and retains
-Alpine signature verification. The package set supplies patched OpenSSL, curl,
-c-ares and libuuid. Caddy 2.11.4 uses its standard modules with reviewed dependency
+Alpine signature verification. The package set supplies patched BusyBox, OpenSSL,
+curl, c-ares and libuuid. Caddy 2.11.4 uses its standard modules with reviewed dependency
 updates locked in `platform/caddy/go.mod` and `go.sum`. Go's checksum database and
 `go mod verify` remain enabled. Both Caddy and gosu use the patched Go compiler.
 Upstream layers and notices are retained; rebuilt binaries include module and Go
@@ -30,7 +30,8 @@ PostgreSQL uses libxml2 2.13.9-r5 (CVE-2026-86144). The worker PDF runtime uses
 py3-pip and py3-pip-pyc 26.1.2-r1 (CVE-2026-133949). The Alpine locks for v3.22,
 v3.23 and v3.24 use OpenSSL 3.5.10-r0. The platform builder uses Go 1.26.11.
 The host bootstrap uses Compose v5.5.1 with containerd v2.3.7 (CVE-2026-95839).
-Valkey is pinned to 8.1.11-alpine for CVE-2026-85091.
+Valkey uses the pinned 8.1.12-alpine source with the v3.24 BusyBox and OpenSSL
+packages patched before use.
 
 The driver verifies input hashes before constructing private, minimal build
 contexts and normalizes public file modes across private and Git checkouts.
@@ -55,9 +56,8 @@ skip scans. [Trivy image/archive scanning](https://trivy.dev/docs/latest/target/
 ## Release and host binding
 
 Format 2 manifests contain four application references and a separate eight-entry
-`platform_images` map. The seven maintained artifacts are published into the same
-approved private ECR repository after every build/scan gate passes. The
-public Valkey runtime reference must exactly match the source lock. Build
+`platform_images` map. The eight maintained artifacts are published into the same
+approved private ECR repository after every build/scan gate passes. Build
 evidence binds both maps and the platform recipe hash to the reviewed source.
 IAM permissions retain the existing repository and artifact-bucket boundaries.
 

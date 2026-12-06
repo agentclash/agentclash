@@ -291,6 +291,7 @@ def build(root, directory, run, gate):
             archive.unlink()
         return inspect(run, tag, build_hash)
 
+    busybox = ("busybox", "busybox-binsh", "ssl_client")
     packages = {
         "alpine": (
             "v3.24",
@@ -324,6 +325,7 @@ def build(root, directory, run, gate):
                 "musl-utils",
             ),
         ),
+        "valkey": ("v3.24", ("libcrypto3", "libssl3", "openssl")),
         "postgres": (
             "v3.24",
             (
@@ -345,7 +347,7 @@ def build(root, directory, run, gate):
         context = directory / ("platform-context-" + name)
         (context / "packages").mkdir(mode=0o700, parents=True)
         branch, names = packages[name]
-        for package in names:
+        for package in (*busybox, *names):
             entry = lock["packages"][branch + "/" + package]
             destination = (
                 context / "packages" / (package + "-" + entry["version"] + ".apk")
@@ -432,7 +434,7 @@ def build(root, directory, run, gate):
     # original source versions; only the locked security dependencies change.
     context = directory / "platform-context-temporal"
     (context / "packages").mkdir(mode=0o700, parents=True)
-    for package in ("libcrypto3", "libssl3", "zlib", "musl", "musl-utils"):
+    for package in (*busybox, "libcrypto3", "libssl3", "zlib", "musl", "musl-utils"):
         entry = lock["packages"]["v3.24/" + package]
         destination = context / "packages" / (package + "-" + entry["version"] + ".apk")
         shutil.copyfile(cache / ("v3.24-" + package), destination)

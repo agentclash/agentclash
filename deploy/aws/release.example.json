@@ -16,9 +16,9 @@
     "bun": "<private-ecr-repository-uri>@sha256:<image-digest>",
     "caddy": "<private-ecr-repository-uri>@sha256:<image-digest>",
     "postgres": "<private-ecr-repository-uri>@sha256:<image-digest>",
-    "temporal": "<exact-public-digest-from-images-lock>",
-    "temporal-admin": "<exact-public-digest-from-images-lock>",
-    "valkey": "<exact-public-digest-from-images-lock>"
+    "temporal": "<private-ecr-repository-uri>@sha256:<image-digest>",
+    "temporal-admin": "<private-ecr-repository-uri>@sha256:<image-digest>",
+    "valkey": "<private-ecr-repository-uri>@sha256:<image-digest>"
   },
   "images": {
     "api": "<private-ecr-repository-uri>@sha256:<image-digest>",

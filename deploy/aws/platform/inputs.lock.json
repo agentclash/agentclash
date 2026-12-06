@@ -172,6 +172,66 @@
       "version": "2.13.9-r5",
       "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libxml2-2.13.9-r5.apk",
       "sha256": "b7d56295eab909875e724992b53ccc242fa792b40d682f303595f958a97b0224"
+    },
+    "v3.22/busybox": {
+      "name": "busybox",
+      "version": "1.37.0-r21",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/busybox-1.37.0-r21.apk",
+      "sha256": "24beea10e625112dce3cec6cfedffa016416e5ad6a24abb81ab90563fc814f05"
+    },
+    "v3.22/busybox-binsh": {
+      "name": "busybox-binsh",
+      "version": "1.37.0-r21",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/busybox-binsh-1.37.0-r21.apk",
+      "sha256": "f6fba07eb9d3bcab3c7e07db5edf84241e2aca04064b4f28d113038bb230770d"
+    },
+    "v3.22/ssl_client": {
+      "name": "ssl_client",
+      "version": "1.37.0-r21",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/ssl_client-1.37.0-r21.apk",
+      "sha256": "ed2258c6b66e253d6af00ebd863901f61bc7f69577fd4c1c7aaaeeab747f36ab"
+    },
+    "v3.23/busybox": {
+      "name": "busybox",
+      "version": "1.37.0-r31",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/x86_64/busybox-1.37.0-r31.apk",
+      "sha256": "7e668f45921f4924b1501ecd4a80bdac49e82b091bb88f012c3066dcc9325429"
+    },
+    "v3.23/busybox-binsh": {
+      "name": "busybox-binsh",
+      "version": "1.37.0-r31",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/x86_64/busybox-binsh-1.37.0-r31.apk",
+      "sha256": "33c47576eb08bf356bf933648585b06adcb03007d276e8b6afdd163fd860d966"
+    },
+    "v3.23/ssl_client": {
+      "name": "ssl_client",
+      "version": "1.37.0-r31",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/x86_64/ssl_client-1.37.0-r31.apk",
+      "sha256": "513ea9666801e180dbdd0027c35c8815256e15209032088ad0c85643a2ad5f85"
+    },
+    "v3.24/busybox": {
+      "name": "busybox",
+      "version": "1.37.0-r32",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/busybox-1.37.0-r32.apk",
+      "sha256": "5aa726009dd00e4b0f07cc78b8ed7310c02dd628e2cc093cd8d2af577538b88b"
+    },
+    "v3.24/busybox-binsh": {
+      "name": "busybox-binsh",
+      "version": "1.37.0-r32",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/busybox-binsh-1.37.0-r32.apk",
+      "sha256": "d07c503fd58968b3246c37a03084f053e58aaa81e7317a89983e603e93c30b8b"
+    },
+    "v3.24/ssl_client": {
+      "name": "ssl_client",
+      "version": "1.37.0-r32",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ssl_client-1.37.0-r32.apk",
+      "sha256": "4e3079af6bfb7ff406283fca446100744543defdbae4baa61b1787028e4d7739"
+    },
+    "v3.24/openssl": {
+      "name": "openssl",
+      "version": "3.5.10-r0",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/openssl-3.5.10-r0.apk",
+      "sha256": "c6e17c4f37efd8d7393ee1b674a05dc529acedc1c10c20e3ee81eff682d491a6"
     }
   }
 }

@@ -25,7 +25,7 @@ immutable upstream bases; the upstream bases are independently scanned.
 
 Temporal server/admin move together to 1.32.0, Valkey stays on the 8.1 series,
 and the local PostgreSQL admin/test image advances to 18.6. Current maintenance
-pins Valkey 8.1.11-alpine; see [maintained platform images](PLATFORM-IMAGES.md).
+patches the Valkey 8.1.12-alpine source; see [maintained platform images](PLATFORM-IMAGES.md).
 The RDS minor still needs a live availability/compatibility check. Caddy remains
 at 2.11.4.
 

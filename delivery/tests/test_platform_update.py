@@ -214,7 +214,6 @@ class PlatformUpdateTests(unittest.TestCase):
                     name: "registry.example/app@sha256:" + image * 64
                     for name in DERIVED
                 },
-                "valkey": "public/valkey@sha256:" + "f" * 64,
             },
         }
 
