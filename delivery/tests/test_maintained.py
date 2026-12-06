@@ -127,7 +127,7 @@ class MaintainedBuildTests(unittest.TestCase):
                     + "/main/x86_64/zlib-1.4-r0.apk",
                 )
                 for package in ("libcrypto3", "libssl3"):
-                    apk = package + "-3.5.9-r1.apk"
+                    apk = package + "-3.5.10-r0.apk"
                     self.assertEqual(
                         stage["packages"].get(apk),
                         f"https://dl-cdn.alpinelinux.org/alpine/{branch}/main/x86_64/{apk}",
@@ -139,8 +139,8 @@ class MaintainedBuildTests(unittest.TestCase):
             self.assertEqual(stages[name]["dockerfile"], "Dockerfile.temporal")
             self.assertEqual(stages[name]["target"], target)
             apks = (
-                "libcrypto3-3.5.9-r1.apk",
-                "libssl3-3.5.9-r1.apk",
+                "libcrypto3-3.5.10-r0.apk",
+                "libssl3-3.5.10-r0.apk",
                 "zlib-1.4-r0.apk",
                 "musl-1.2.6-r3.apk",
                 "musl-utils-1.2.6-r3.apk",
@@ -172,9 +172,9 @@ class MaintainedBuildTests(unittest.TestCase):
                 "krb5-libs", "1.22.3-r0",
                 "fad5b46a953e6a37a1bb61a84538fa08ecb6a07816f439eb06f2735aebfcbfbf",
             ),
-            "libxml2-2.13.9-r3.apk": (
-                "libxml2", "2.13.9-r3",
-                "8b37229c4761cf0eef5089045283526ef43bf335073050515010d34a313186ed",
+            "libxml2-2.13.9-r5.apk": (
+                "libxml2", "2.13.9-r5",
+                "b7d56295eab909875e724992b53ccc242fa792b40d682f303595f958a97b0224",
             ),
             "libxslt-1.1.43-r4.apk": (
                 "libxslt", "1.1.43-r4",
