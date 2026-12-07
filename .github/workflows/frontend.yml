@@ -126,6 +126,7 @@ jobs:
           src/app/publications/sitemap.xml/route.test.ts
           src/lib/publication-data.test.ts
           src/lib/public-content.test.ts
+          src/lib/open-ground-guides.test.ts
           src/lib/public-http.test.ts
           src/app/seo-landing-pages.test.tsx
           src/lib/seo-pages/registry.test.ts

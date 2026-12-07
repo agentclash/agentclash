@@ -1,0 +1,93 @@
+---
+title: "My agent passes in dev but randomly fails in prod: how to catch it before shipping"
+date: "2026-12-07"
+description: "Why AI agents pass in development and fail in production, and how teams catch it before release: repeated runs, production-like inputs and tools, and a regression gate in CI."
+author: "AgentClash"
+---
+
+Stop trusting a single passing run. Teams that catch this before shipping run each test case many times, test against real production inputs and realistic tool behavior, and only release when the agent passes consistently against a saved baseline.
+
+"Random" failures usually have one of three causes, and each has a different fix. Work out which one you have first.
+
+## 1. Find out which kind of "random" you have
+
+1. **The model gives different answers to the same input.** Even at temperature 0, one test run can swing an agent's score by several percentage points. A single green run in dev proves very little.
+2. **Dev and prod aren't set up the same way.** Common differences are a different model version or region, a different temperature, token limit or prompt version (often an environment variable), real tools that are slow, time out or return HTTP 429, long conversations that get truncated, and different retry logic.
+3. **Users send inputs your tests don't.** Your test inputs are clean because you wrote them. Real ones are long, messy, ambiguous and sometimes in another language.
+
+Record the full setup on every production trace: model ID, settings, prompt version and tool versions. Without that you can't tell these three apart.
+
+## 2. Run each case many times and require consistency
+
+Run every test case 5 or more times and report two numbers:
+
+- **pass@k**: did the agent succeed at least once in k tries?
+- **pass^k**: did it succeed on every one of k tries?
+
+A case that passes 3 times out of 5 is the "random prod failure" you're looking for, caught before release.
+
+## 3. Make the test environment look like prod
+
+- Use the same model ID, settings and prompt version as production.
+- Give the agent real tools in a sandbox, or stateful fakes over real data, so it can make real mistakes.
+- Inject the failures prod has: slow tools, timeouts and rate limits.
+- Add the messy real inputs that caused trouble before.
+
+## 4. Turn every prod failure into a test
+
+When something fails in production, add that input as a regression case. Over time the suite fills up with exactly the cases that broke before.
+
+## 5. Gate releases on a baseline
+
+Compare every candidate (new prompt, new model, new tool) against the last good version on the same cases, and block the release if it regressed. Doing this in CI on every pull request is what turns step 2 to 4 into a habit.
+
+## The AgentClash way
+
+[AgentClash](/) runs agents on real tasks in isolated sandboxes, scores the whole run, and gates releases on a baseline. The commands below are from the AgentClash CLI.
+
+Run the pack several times. With `--repetitions` set to 2 or more, `eval start` creates an eval session. `eval session follow` waits for it, and `eval session get` reports pass@k and pass^k. These are estimates from each task's observed success rate p (1 − (1 − p)^k and p^k), averaged across tasks:
+
+```bash
+agentclash eval start --pack checkout-agent --deployment checkout-agent-prod-config --repetitions 5
+agentclash eval session follow <eval-session-id>
+agentclash eval session get <eval-session-id>
+```
+
+Find the cases that failed and read what happened:
+
+```bash
+agentclash run failures <run-id> --severity blocking
+agentclash replay triage <run-id> --agent <run-agent-id>
+```
+
+Promote a failure into a regression suite. `--promotion-mode` is `full_executable` or `output_only`, and `--run-agent` names the failing agent when the run has several:
+
+```bash
+agentclash run promote-failure <run-id> <challenge-identity-id> --suite <suite-id> --title "Times out when the payment tool returns 429" --promotion-mode full_executable
+```
+
+Promoted cases run when you ask for the suite. Run only the regression cases with `--scope suite_only`. A regression suite can't be combined with `--repetitions`, so this is a single run:
+
+```bash
+agentclash eval start --pack checkout-agent --deployment checkout-agent-candidate --suite <suite-id> --scope suite_only --follow
+```
+
+Gate a candidate against a known-good run. `compare gate` exits 0 on pass, 1 on a regression, 2 on a warning and 3 when there isn't enough evidence:
+
+```bash
+agentclash compare gate --baseline <good-run-id> --candidate <candidate-run-id>
+```
+
+To run the gate on every pull request, use a CI manifest. `ci init` writes a sample with placeholder IDs; replace them with your build, deployment, challenge pack, regression suite and baseline IDs, then check them against your workspace. In GitHub Actions, `ci run` creates the candidate, runs it, and evaluates the gate. The [CI/CD agent gates guide](/docs/guides/ci-cd-agent-gates) has the workflow file and the secrets it needs.
+
+```bash
+agentclash ci init .agentclash/ci.yaml
+agentclash ci validate .agentclash/ci.yaml --remote
+agentclash ci run --manifest .agentclash/ci.yaml
+```
+
+## When to use something else
+
+AgentClash tests agents before release. It doesn't watch live traffic. For tracing and scoring production requests after release, use an observability tool alongside it, and feed what it finds back in as regression cases.
+
+Further reading: [CI/CD agent gates](/docs/guides/ci-cd-agent-gates), [Regression suites](/docs/guides/regression-suites), [Sandbox and E2B](/docs/challenge-packs/sandbox-and-e2b).
