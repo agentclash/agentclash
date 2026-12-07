@@ -12,6 +12,7 @@ import (
 
 var flagDevice bool
 var flagForceLogin bool
+var flagTokenName string
 
 func init() {
 	rootCmd.AddCommand(authCmd)
@@ -19,11 +20,14 @@ func init() {
 	authCmd.AddCommand(authLogoutCmd)
 	authCmd.AddCommand(authStatusCmd)
 	authCmd.AddCommand(authTokensCmd)
+	authTokensCmd.AddCommand(authTokensCreateCmd)
 	authTokensCmd.AddCommand(authTokensListCmd)
 	authTokensCmd.AddCommand(authTokensRevokeCmd)
 
 	authLoginCmd.Flags().BoolVar(&flagDevice, "device", false, "Print the verification URL instead of opening the browser automatically")
 	authLoginCmd.Flags().BoolVar(&flagForceLogin, "force", false, "Start a new browser login even if existing credentials are valid")
+
+	authTokensCreateCmd.Flags().StringVar(&flagTokenName, "name", "", "Label for the token, shown by auth tokens list (the server uses \"CLI Token\" when empty)")
 }
 
 var authCmd = &cobra.Command{
@@ -203,6 +207,60 @@ var authStatusCmd = &cobra.Command{
 var authTokensCmd = &cobra.Command{
 	Use:   "tokens",
 	Short: "Manage CLI access tokens",
+}
+
+var authTokensCreateCmd = &cobra.Command{
+	Use:   "create",
+	Short: "Create a CLI token for CI or another machine",
+	Long: `Create a long-lived CLI token owned by the logged-in user.
+
+The raw token is returned once and cannot be shown again. In the default
+output mode the command prints only the token on stdout, so it can be piped
+into a secret store; the token ID and name go to stderr. Use --json to get
+the full response (id, token, name, created_at, expires_at).
+
+Set the token as AGENTCLASH_TOKEN where the CLI runs. It acts as you, with
+your organization and workspace access. Revoke it with
+"agentclash auth tokens revoke <token-id>".`,
+	Example: `  agentclash auth tokens create --name github-actions
+  agentclash auth tokens create --name github-actions | gh secret set AGENTCLASH_TOKEN
+  agentclash auth tokens create --name ci --json`,
+	Args: cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		rc := GetRunContext(cmd)
+
+		body := map[string]string{"name": strings.TrimSpace(flagTokenName)}
+		resp, err := rc.Client.Post(cmd.Context(), "/v1/cli-auth/tokens", body)
+		if err != nil {
+			return err
+		}
+		if apiErr := resp.ParseError(); apiErr != nil {
+			return apiErr
+		}
+
+		var result map[string]any
+		if err := resp.DecodeJSON(&result); err != nil {
+			return err
+		}
+		token, _ := result["token"].(string)
+		if token == "" {
+			return fmt.Errorf("server response did not include a token")
+		}
+		// A token with whitespace or control bytes would be stored wrong in a
+		// secret manager. Refuse it rather than print an altered value.
+		if strings.TrimSpace(token) != token || output.SanitizeLine(token) != token {
+			return fmt.Errorf("server returned a malformed token; revoke token %s with \"agentclash auth tokens revoke\"", output.SanitizeLine(str(result["id"])))
+		}
+
+		if rc.Output.IsStructured() {
+			return rc.Output.PrintRaw(result)
+		}
+
+		fmt.Fprintln(rc.Output.Writer(), token)
+		rc.Output.PrintSuccess(fmt.Sprintf("Created token %s (%s)", output.SanitizeLine(str(result["id"])), output.SanitizeLine(str(result["name"]))))
+		rc.Output.PrintWarning("This is the only time the token is shown. Store it now, for example as the AGENTCLASH_TOKEN secret in CI.")
+		return nil
+	},
 }
 
 var authTokensListCmd = &cobra.Command{
