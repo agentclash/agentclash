@@ -45,6 +45,7 @@ const COLUMNS: Array<{
       { href: "/blog", label: "Blog" },
       { href: "/changelog", label: "Changelog" },
       { href: "/team", label: "Team" },
+      { href: "/press", label: "Press" },
       { href: "https://github.com/agentclash/agentclash", label: "GitHub", external: true },
     ],
   },

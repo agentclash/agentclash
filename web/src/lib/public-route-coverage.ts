@@ -36,6 +36,7 @@ export const PUBLIC_PAGE_ROUTE_COVERAGE: PublicRouteCoverage[] = [
   { route: "/platform/agent-evaluation", adapter: "registry" },
   { route: "/platform/agent-regression-testing", adapter: "registry" },
   { route: "/platform/datasmith", adapter: "registry" },
+  { route: "/press", adapter: "registry" },
   { route: "/pricing", adapter: "registry" },
   { route: "/publications", adapter: "registry" },
   { route: "/publications/[id]", adapter: "dynamic-publication" },
