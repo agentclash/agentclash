@@ -50,7 +50,7 @@ Scaffold a pack:
 agentclash challenge-pack init slugify.yaml --template native
 ```
 
-Here is a small, complete pack for a tool-using coding task. The agent has file tools and a shell, no network, and is graded by running tests against the file it wrote:
+Here is a small, complete pack for a tool-using coding task. The agent has file tools and a shell, no network, and is graded by running tests against the file it wrote. The test inputs are not in the task instructions, so hard-coding answers doesn't pass:
 
 ```yaml
 pack:
@@ -87,7 +87,7 @@ version:
         type: code_execution
         target: file:solution
         config:
-          test_command: "python3 -c \"import sys; sys.path.insert(0,'/workspace'); from slugify import slugify; assert slugify('Hello, World!')=='hello-world'; assert slugify('  a  b ')=='a-b'; print('OK')\""
+          test_command: "python3 -c \"import sys; sys.path.insert(0,'/workspace'); from slugify import slugify; assert slugify('Hello, World!')=='hello-world'; assert slugify('  a  b ')=='a-b'; assert slugify('--Already--Slugged--')=='already-slugged'; assert slugify('Rock & Roll 2026')=='rock-roll-2026'; assert slugify('Q3: revenue/costs (draft)')=='q3-revenue-costs-draft'; assert slugify('!!!')==''; print('OK')\""
           scoring: all_or_nothing
     metrics:
       - key: total_tokens
@@ -125,18 +125,21 @@ input_sets:
         challenge_key: write-slugify
 ```
 
-Validate and publish it, then run two agents on it five times each:
+Validate and publish it, then run two agents on it once and compare them:
 
 ```bash
 agentclash challenge-pack validate slugify.yaml
 agentclash challenge-pack publish slugify.yaml
-agentclash eval start --pack slugify-tool-agent --deployment agent-a --deployment agent-b --repetitions 5 --follow
+agentclash eval start --pack slugify-tool-agent --deployment agent-a --deployment agent-b --follow
+agentclash run ranking <run-id>
+agentclash eval scorecard <run-id> --agent <run-agent-id>
 ```
 
-Read the scores and the reliability numbers:
+Then measure reliability. `--repetitions 5` runs the pack five times as one eval session; `eval session get` reports pass@k and pass^k, estimated from each task's observed success rate:
 
 ```bash
-agentclash eval scorecard <run-id>
+agentclash eval start --pack slugify-tool-agent --deployment agent-a --deployment agent-b --repetitions 5
+agentclash eval session follow <eval-session-id>
 agentclash eval session get <eval-session-id>
 ```
 

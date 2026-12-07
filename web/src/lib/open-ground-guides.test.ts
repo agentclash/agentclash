@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { GET as getMarkdown } from "@/app/md/[[...path]]/route";
+import sitemap from "@/app/sitemap";
 import { getPostBySlug } from "@/lib/blog";
 import {
   buildPublicLlmsIndex,
@@ -74,13 +76,24 @@ describe("open-ground buyer guides", () => {
     }
   });
 
-  it.each(GUIDES)("$slug is in the sitemap, llms.txt and the markdown export", ({ slug, title }) => {
+  it.each(GUIDES)("$slug is in the sitemap, llms.txt and the markdown export", async ({ slug, title }) => {
     const item = resolvePublicContent(`/blog/${slug}`);
     expect(item).not.toBeNull();
     expect(item?.indexable).toBe(true);
     expect(item?.includeIn).toMatchObject({ sitemap: true, llms: true, llmsFull: true });
-    expect(item?.renderMarkdown()).toContain(title);
     expect(item?.markdownPath).toBe(`/md/blog/${slug}`);
     expect(buildPublicLlmsIndex()).toContain(`${PUBLIC_ORIGIN}/md/blog/${slug})`);
+
+    expect(sitemap().map((entry) => entry.url)).toContain(`${PUBLIC_ORIGIN}/blog/${slug}`);
+
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const md = await getMarkdown(new Request(`${PUBLIC_ORIGIN}/md/blog/${slug}`), {
+      params: Promise.resolve({ path: ["blog", slug] }),
+    });
+    expect(md.status).toBe(200);
+    expect(md.headers.get("content-type")).toContain("text/markdown");
+    const body = await md.text();
+    expect(body).toContain(title);
+    expect(body).toContain("## The AgentClash way");
   });
 });

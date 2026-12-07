@@ -42,36 +42,40 @@ If the failure matters, save the task as a regression test so the fix stays fixe
 
 ## The AgentClash way
 
-[AgentClash](/) records every run as an ordered list of events and keeps it for replay. Every model call, tool call, tool result, file capture and score is stored, and the scorecard links each validator result back to the step it came from. The commands below are from the AgentClash CLI.
+[AgentClash](/) records every run as an ordered list of events and keeps it for replay: model calls, tool calls, tool results, captured files and scores. When a check on the scorecard comes from a specific step, the scorecard links straight to that step in the replay. The commands below are from the AgentClash CLI.
 
-Get a quick summary of what went wrong: ranking, failures, scorecard, the first replay steps and artifacts, in one command:
-
-```bash
-agentclash replay triage <run-id>
-agentclash replay triage <run-id> --agent <run-agent-id> --limit 20
-```
-
-Walk the replay step by step. List the agents in the run to get the run agent ID, then page through the steps:
+List the agents in the run to get each run agent ID:
 
 ```bash
 agentclash run agents <run-id>
-agentclash replay get <run-agent-id> --limit 50
-agentclash replay get <run-agent-id> --cursor 50 --limit 50
 ```
 
-Export the whole run as Markdown, to read it top to bottom or attach it to a bug report:
+Get a quick summary of what went wrong for one agent: its ranking, failures, scorecard, first replay steps and artifacts. On a run with several agents, pass `--agent`; without it, triage lists the agents but leaves out the per-agent scorecard and steps.
+
+```bash
+agentclash replay triage <run-id> --agent <run-agent-id> --limit 20
+```
+
+Walk the replay step by step. `--json` returns every field of each step, and the response's `pagination.next_cursor` is the `--cursor` for the next page:
+
+```bash
+agentclash replay get <run-agent-id> --limit 50 --json
+agentclash replay get <run-agent-id> --cursor 50 --limit 50 --json
+```
+
+Export a readable Markdown transcript of the run, to read top to bottom or attach to a bug report:
 
 ```bash
 agentclash run transcript <run-id>
 ```
 
-The same replay is in the web app, with each step expanded and a "View in replay" link from every failed check on the scorecard.
+The same replay is in the web app, with each step expanded.
 
-When you've found the cause, keep the case as a regression test and rerun:
+When you've found the cause, save the case to a regression suite, then rerun that suite against your fix:
 
 ```bash
-agentclash run promote-failure <run-id> <challenge-identity-id> --suite <suite-id>
-agentclash eval start --pack my-pack --deployment my-agent --repetitions 3 --follow
+agentclash run promote-failure <run-id> <challenge-identity-id> --suite <suite-id> --title "Ignored the empty search result" --promotion-mode full_executable
+agentclash eval start --pack my-pack --deployment my-agent-fixed --suite <suite-id> --scope suite_only --follow
 ```
 
 ## When to use something else

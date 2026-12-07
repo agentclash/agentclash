@@ -24,7 +24,7 @@ Run every test case 5 or more times and report two numbers:
 - **pass@k**: did the agent succeed at least once in k tries?
 - **pass^k**: did it succeed on every one of k tries?
 
-A case at 60% pass^k is the "random prod failure" you're looking for, caught before release.
+A case that passes 3 times out of 5 is the "random prod failure" you're looking for, caught before release.
 
 ## 3. Make the test environment look like prod
 
@@ -45,10 +45,11 @@ Compare every candidate (new prompt, new model, new tool) against the last good 
 
 [AgentClash](/) runs agents on real tasks in isolated sandboxes, scores the whole run, and gates releases on a baseline. The commands below are from the AgentClash CLI.
 
-Run the pack several times in one eval session. With `--repetitions` set to 2 or more, `eval session get` reports pass@k and pass^k:
+Run the pack several times. With `--repetitions` set to 2 or more, `eval start` creates an eval session. `eval session follow` waits for it, and `eval session get` reports pass@k and pass^k. These are estimates from each task's observed success rate p (1 − (1 − p)^k and p^k), averaged across tasks:
 
 ```bash
-agentclash eval start --pack checkout-agent --deployment checkout-agent-prod-config --repetitions 5 --follow
+agentclash eval start --pack checkout-agent --deployment checkout-agent-prod-config --repetitions 5
+agentclash eval session follow <eval-session-id>
 agentclash eval session get <eval-session-id>
 ```
 
@@ -59,25 +60,30 @@ agentclash run failures <run-id> --severity blocking
 agentclash replay triage <run-id> --agent <run-agent-id>
 ```
 
-Promote a failure into a regression case so it's tested on every later release:
+Promote a failure into a regression suite. `--promotion-mode` is `full_executable` or `output_only`, and `--run-agent` names the failing agent when the run has several:
 
 ```bash
-agentclash run promote-failure <run-id> <challenge-identity-id> --suite <suite-id> --title "Times out when the payment tool returns 429"
+agentclash run promote-failure <run-id> <challenge-identity-id> --suite <suite-id> --title "Times out when the payment tool returns 429" --promotion-mode full_executable
 ```
 
-Save a known-good run as the baseline, then gate each candidate against it. The command exits nonzero on a regression:
+Promoted cases run when you ask for the suite. Run only the regression cases with `--scope suite_only`. A regression suite can't be combined with `--repetitions`, so this is a single run:
 
 ```bash
-agentclash baseline set <run-id>
-agentclash compare latest --gate
+agentclash eval start --pack checkout-agent --deployment checkout-agent-candidate --suite <suite-id> --scope suite_only --follow
 ```
 
-To run the gate on every pull request, write a CI manifest and let AgentClash open the setup pull request in your repository. `ci run` then does the whole check inside GitHub Actions:
+Gate a candidate against a known-good run. `compare gate` exits 0 on pass, 1 on a regression, 2 on a warning and 3 when there isn't enough evidence:
+
+```bash
+agentclash compare gate --baseline <good-run-id> --candidate <candidate-run-id>
+```
+
+To run the gate on every pull request, use a CI manifest. `ci init` writes a sample with placeholder IDs; replace them with your build, deployment, challenge pack, regression suite and baseline IDs, then check them against your workspace. In GitHub Actions, `ci run` creates the candidate, runs it, and evaluates the gate. The [CI/CD agent gates guide](/docs/guides/ci-cd-agent-gates) has the workflow file and the secrets it needs.
 
 ```bash
 agentclash ci init .agentclash/ci.yaml
-agentclash ci validate .agentclash/ci.yaml
-agentclash ci setup --repo acme/checkout-agent
+agentclash ci validate .agentclash/ci.yaml --remote
+agentclash ci run --manifest .agentclash/ci.yaml
 ```
 
 ## When to use something else

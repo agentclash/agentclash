@@ -5,6 +5,7 @@ package doccheck
 import (
 	"errors"
 	"fmt"
+	"io"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -45,11 +46,77 @@ func ExtractCommands(content string) []string {
 			continue
 		}
 		line = strings.TrimPrefix(line, "$ ")
-		if line == "agentclash" || strings.HasPrefix(line, "agentclash ") {
-			commands = append(commands, line)
+		for _, segment := range splitShellSegments(line) {
+			fields := strings.Fields(segment)
+			// Skip leading VAR=value environment assignments.
+			for len(fields) > 0 && isEnvAssignment(fields[0]) {
+				segment = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(segment), fields[0]))
+				fields = fields[1:]
+			}
+			if len(fields) > 0 && fields[0] == "agentclash" {
+				commands = append(commands, segment)
+			}
 		}
 	}
 	return commands
+}
+
+// splitShellSegments splits line on unquoted &&, ||, ; and | so each
+// command in a chain or pipeline is checked on its own. A # outside quotes
+// starts a comment that runs to the end of the line.
+func splitShellSegments(line string) []string {
+	var (
+		segments []string
+		current  strings.Builder
+		quote    byte
+	)
+	flush := func() {
+		if s := strings.TrimSpace(current.String()); s != "" {
+			segments = append(segments, s)
+		}
+		current.Reset()
+	}
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		switch {
+		case quote != 0:
+			if c == quote {
+				quote = 0
+			} else if c == '\\' && quote == '"' && i+1 < len(line) {
+				current.WriteByte(c)
+				i++
+				c = line[i]
+			}
+			current.WriteByte(c)
+		case c == '\'' || c == '"':
+			quote = c
+			current.WriteByte(c)
+		case c == '#' && (i == 0 || line[i-1] == ' ' || line[i-1] == '\t'):
+			flush()
+			return segments
+		case c == ';' || c == '|' || c == '&':
+			// && and || flush twice; the empty second segment is dropped.
+			flush()
+		default:
+			current.WriteByte(c)
+		}
+	}
+	flush()
+	return segments
+}
+
+func isEnvAssignment(word string) bool {
+	name, _, ok := strings.Cut(word, "=")
+	if !ok || name == "" {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if c != '_' && (c < 'A' || c > 'Z') && (c < 'a' || c > 'z') && (i == 0 || c < '0' || c > '9') {
+			return false
+		}
+	}
+	return true
 }
 
 // Tokenize splits a command line into words, honoring single and double
@@ -106,9 +173,15 @@ func Tokenize(line string) ([]string, error) {
 }
 
 // Check reports an error when line does not name a runnable command in the
-// tree under root, uses a flag that command does not define, or passes a
-// number of positional arguments the command rejects. Placeholders such as
-// <run-id> count as positional arguments.
+// tree under root, or when its flags and arguments would not parse: unknown
+// flags, values of the wrong type, missing values, required flags left out,
+// or a positional-argument count the command rejects. Flags may come before,
+// between or after subcommand names, as Cobra allows. Placeholders such as
+// <run-id> count as positional arguments. Check parses a copy of each flag
+// set, so it never changes the real command's flag values.
+//
+// Check does not run the command, so rules a command enforces inside its
+// RunE (for example, two flags that cannot be combined) are not checked.
 func Check(root *cobra.Command, line string) error {
 	tokens, err := Tokenize(line)
 	if err != nil {
@@ -119,13 +192,32 @@ func Check(root *cobra.Command, line string) error {
 	}
 
 	cmd := root
-	i := 1
-	for ; i < len(tokens); i++ {
-		next := findChild(cmd, tokens[i])
-		if next == nil {
+	walking := true
+	var rest []string
+	for i := 1; i < len(tokens); i++ {
+		tok := tokens[i]
+		if tok == "--" {
+			rest = append(rest, tokens[i:]...)
 			break
 		}
-		cmd = next
+		if !isFlag(tok) {
+			if walking {
+				if child := findChild(cmd, tok); child != nil {
+					cmd = child
+					continue
+				}
+				walking = false
+			}
+			rest = append(rest, tok)
+			continue
+		}
+		rest = append(rest, tok)
+		// While still walking subcommand names, a flag's separate value must
+		// not be mistaken for a subcommand name.
+		if walking && takesSeparateValue(copyFlags(cmd), tok) && i+1 < len(tokens) {
+			i++
+			rest = append(rest, tokens[i])
+		}
 	}
 	if cmd == root {
 		return errors.New("names no subcommand")
@@ -134,35 +226,29 @@ func Check(root *cobra.Command, line string) error {
 		return fmt.Errorf("%q is a command group, not a runnable command", cmd.CommandPath())
 	}
 
-	var positional []string
-	for ; i < len(tokens); i++ {
-		tok := tokens[i]
-		if tok == "--" {
-			positional = append(positional, tokens[i+1:]...)
-			break
-		}
-		if !strings.HasPrefix(tok, "-") || tok == "-" {
-			positional = append(positional, tok)
-			continue
-		}
-		consumesNext, err := checkFlag(cmd, tok)
-		if err != nil {
-			return err
-		}
-		if consumesNext {
-			if i+1 >= len(tokens) {
-				return fmt.Errorf("flag %s needs a value", tok)
-			}
-			i++
-		}
+	flags := copyFlags(cmd)
+	if err := flags.Parse(rest); err != nil {
+		return fmt.Errorf("%q: %w", cmd.CommandPath(), err)
 	}
-
+	var missing []string
+	flags.VisitAll(func(f *pflag.Flag) {
+		if req := f.Annotations[cobra.BashCompOneRequiredFlag]; len(req) > 0 && req[0] == "true" && !f.Changed {
+			missing = append(missing, "--"+f.Name)
+		}
+	})
+	if len(missing) > 0 {
+		return fmt.Errorf("%q: required flag(s) not set: %s", cmd.CommandPath(), strings.Join(missing, ", "))
+	}
 	if cmd.Args != nil {
-		if err := cmd.Args(cmd, positional); err != nil {
+		if err := cmd.Args(cmd, flags.Args()); err != nil {
 			return fmt.Errorf("%q: %w", cmd.CommandPath(), err)
 		}
 	}
 	return nil
+}
+
+func isFlag(tok string) bool {
+	return strings.HasPrefix(tok, "-") && tok != "-"
 }
 
 func findChild(cmd *cobra.Command, name string) *cobra.Command {
@@ -174,29 +260,70 @@ func findChild(cmd *cobra.Command, name string) *cobra.Command {
 	return nil
 }
 
-// checkFlag validates one flag token and reports whether the following
-// token is the flag's value.
-func checkFlag(cmd *cobra.Command, tok string) (bool, error) {
-	flags := pflag.NewFlagSet(cmd.Name(), pflag.ContinueOnError)
-	flags.AddFlagSet(cmd.Flags())
-	flags.AddFlagSet(cmd.InheritedFlags())
-
+// takesSeparateValue reports whether tok is a known flag whose value is the
+// next token (--name value or -o value, but not --name=value or -ovalue).
+func takesSeparateValue(flags *pflag.FlagSet, tok string) bool {
+	var flag *pflag.Flag
 	if strings.HasPrefix(tok, "--") {
-		name, _, hasValue := strings.Cut(strings.TrimPrefix(tok, "--"), "=")
-		flag := flags.Lookup(name)
-		if flag == nil {
-			return false, fmt.Errorf("%q has no flag --%s", cmd.CommandPath(), name)
+		name := strings.TrimPrefix(tok, "--")
+		if strings.Contains(name, "=") {
+			return false
 		}
-		return !hasValue && flag.NoOptDefVal == "", nil
+		flag = flags.Lookup(name)
+	} else {
+		if len(tok) != 2 {
+			return false
+		}
+		flag = flags.ShorthandLookup(tok[1:])
 	}
+	return flag != nil && flag.NoOptDefVal == ""
+}
 
-	short := strings.TrimPrefix(tok, "-")
-	if len(short) != 1 {
-		return false, fmt.Errorf("unsupported short flag form %q", tok)
+// copyFlags returns a new flag set with the same names, shorthands, types,
+// no-value defaults and annotations as every flag cmd accepts (its own and
+// inherited ones), but with fresh values, so parsing it leaves cmd alone.
+func copyFlags(cmd *cobra.Command) *pflag.FlagSet {
+	flags := pflag.NewFlagSet(cmd.CommandPath(), pflag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.SetNormalizeFunc(cmd.GlobalNormalizationFunc())
+	add := func(f *pflag.Flag) {
+		if flags.Lookup(f.Name) != nil {
+			return
+		}
+		copied := flags.VarPF(freshValue(f.Value.Type()), f.Name, f.Shorthand, f.Usage)
+		copied.NoOptDefVal = f.NoOptDefVal
+		copied.Annotations = f.Annotations
 	}
-	flag := flags.ShorthandLookup(short)
-	if flag == nil {
-		return false, fmt.Errorf("%q has no flag -%s", cmd.CommandPath(), short)
+	cmd.Flags().VisitAll(add)
+	cmd.InheritedFlags().VisitAll(add)
+	return flags
+}
+
+// freshValue returns a zero value of the named pflag type. Types it does not
+// know are treated as strings, which accept any value.
+func freshValue(typ string) pflag.Value {
+	tmp := pflag.NewFlagSet("tmp", pflag.ContinueOnError)
+	switch typ {
+	case "bool":
+		tmp.Bool("v", false, "")
+	case "int":
+		tmp.Int("v", 0, "")
+	case "int64":
+		tmp.Int64("v", 0, "")
+	case "uint":
+		tmp.Uint("v", 0, "")
+	case "float64":
+		tmp.Float64("v", 0, "")
+	case "duration":
+		tmp.Duration("v", 0, "")
+	case "count":
+		tmp.Count("v", "")
+	case "stringSlice":
+		tmp.StringSlice("v", nil, "")
+	case "stringArray":
+		tmp.StringArray("v", nil, "")
+	default:
+		tmp.String("v", "", "")
 	}
-	return flag.NoOptDefVal == "", nil
+	return tmp.Lookup("v").Value
 }

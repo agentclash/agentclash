@@ -46,17 +46,19 @@ Fix the prompt or tool description, rerun the same tasks, and check that the lis
 
 [AgentClash](/) runs this comparison for you. Both models get the same tasks in isolated sandboxes, every run is scored on the full trajectory, and each step is kept for replay. The commands below are from the AgentClash CLI. They assume you've built a challenge pack from your real tasks and created one deployment per model in the web app.
 
-Put both models in one run. They race the same tasks side by side and are ranked on one scorecard:
+Put both models in one run. They race the same tasks side by side. `run ranking` shows them next to each other, and `eval scorecard` shows one model's full scorecard:
 
 ```bash
 agentclash eval start --pack support-tasks --deployment support-agent-gpt --deployment support-agent-claude --follow
-agentclash eval scorecard <run-id>
+agentclash run ranking <run-id>
+agentclash eval scorecard <run-id> --agent <run-agent-id>
 ```
 
-Check consistency. With `--repetitions` set to 2 or more, the run becomes an eval session, and `eval session get` reports pass@k and pass^k for each model:
+Check consistency. With `--repetitions` set to 2 or more, `eval start` creates an eval session instead of a single run. `eval session follow` waits for it to finish, and `eval session get` reports pass@k and pass^k for each model. These are estimates: for each task, AgentClash takes the observed success rate p and computes 1 − (1 − p)^k and p^k, then averages across tasks.
 
 ```bash
-agentclash eval start --pack support-tasks --deployment support-agent-gpt --deployment support-agent-claude --repetitions 5 --follow
+agentclash eval start --pack support-tasks --deployment support-agent-gpt --deployment support-agent-claude --repetitions 5
+agentclash eval session follow <eval-session-id>
 agentclash eval session get <eval-session-id>
 ```
 
@@ -67,14 +69,15 @@ agentclash run failures <run-id>
 agentclash replay triage <run-id> --agent <run-agent-id>
 ```
 
-Keep checking after the switch. Save a good run as the baseline, and compare each later run against it. With `--gate`, the command exits nonzero on a regression, so the same line works in CI:
+For a release gate, run each model on its own, then compare the two runs. `compare gate` exits 0 on pass, 1 on a regression, 2 on a warning and 3 when there isn't enough evidence to decide, so the same line works in CI:
 
 ```bash
-agentclash baseline set <run-id>
-agentclash compare latest --gate
+agentclash eval start --pack support-tasks --deployment support-agent-gpt --follow
+agentclash eval start --pack support-tasks --deployment support-agent-claude --follow
+agentclash compare gate --baseline <gpt-run-id> --candidate <claude-run-id>
 ```
 
-When you find a case that matters, `run promote-failure` turns it into a regression case, so later model or prompt changes are checked against it.
+When you find a case that matters, `run promote-failure` saves it to a regression suite. Run that suite with `--suite` to check later model or prompt changes against it.
 
 ## When to use something else
 
