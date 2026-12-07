@@ -33,6 +33,7 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/platform/agent-evaluation",
   "/platform/agent-regression-testing",
   "/platform/datasmith",
+  "/press",
   "/pricing",
   "/publications",
   "/resources/eval-checklist",

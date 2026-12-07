@@ -69,6 +69,7 @@ describe("public representation negotiation", () => {
   it.each([
     "/",
     "/pricing",
+    "/press",
     "/security",
     "/benchmarks/methodology",
     "/docs/getting-started/quickstart",
