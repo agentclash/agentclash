@@ -45,7 +45,7 @@ describe("open-ground buyer guides", () => {
     expect(post).not.toBeNull();
     expect(post?.title).toBe(title);
     expect(post?.author).toBe("AgentClash");
-    expect(post?.date).toBe("2026-12-08");
+    expect(post?.date).toBe("2026-12-07");
     expect(post?.description.length).toBeGreaterThan(50);
   });
 
