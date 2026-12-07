@@ -7,12 +7,15 @@ on:
       - "cli/**"
       - ".github/actions/agentclash-ci/**"
       - ".github/workflows/cli.yml"
+      # Blog posts show CLI commands; cmd/blog_commands_contract_test.go checks them.
+      - "web/content/blog/**"
   pull_request:
     branches: [main]
     paths:
       - "cli/**"
       - ".github/actions/agentclash-ci/**"
       - ".github/workflows/cli.yml"
+      - "web/content/blog/**"
 
 defaults:
   run:
