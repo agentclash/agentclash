@@ -1,0 +1,81 @@
+---
+title: "How to replay an agent run step by step to see where it went wrong"
+date: "2026-12-08"
+description: "How to replay an AI agent run step by step: record every model turn, tool call and result, then walk the record in order to find the first step that went wrong."
+author: "AgentClash"
+---
+
+To replay an agent run, you need a record of every step the agent took (each model turn, tool call, tool result and file change) and a way to walk that record in order. Find the first step where the agent's view of the world stopped matching reality; that is usually where it went wrong, even if the visible failure came much later.
+
+Most agent frameworks write some kind of log. The work is making sure it is complete and reading it in the right order.
+
+## 1. Record everything, in order
+
+A replayable run needs, for every step:
+
+- The model input and output, including the system prompt and any truncation.
+- Each tool call with its exact arguments.
+- Each tool result, including errors, timeouts and empty responses.
+- Files the agent created or changed, and the final output.
+- Timing, token counts and cost.
+
+Store events with a sequence number, not just a timestamp. Parallel tool calls can finish in any order.
+
+## 2. Walk the run forward, not backward
+
+Start at step 1 and read forward. At each step ask: given what the agent saw so far, was this a reasonable action? The first "no" is your bug. Typical findings:
+
+- A tool returned an error or an empty list, and the agent carried on as if it had succeeded.
+- The agent picked the wrong tool because two tool descriptions overlap.
+- An argument was wrong in a small way, such as a stale ID or a wrong date format.
+- The context got truncated and the agent lost an instruction.
+
+Starting from the final error usually leads you to the symptom, not the cause.
+
+## 3. Rerun from the same starting point
+
+Once you have a theory, change one thing (the prompt, a tool description or the tool itself) and rerun the same task from the same starting state. Run it a few times; one passing rerun can be luck.
+
+## 4. Keep the case
+
+If the failure matters, save the task as a regression test so the fix stays fixed.
+
+## The AgentClash way
+
+[AgentClash](/) records every run as an ordered list of events and keeps it for replay. Every model call, tool call, tool result, file capture and score is stored, and the scorecard links each validator result back to the step it came from. The commands below are from the AgentClash CLI.
+
+Get a quick summary of what went wrong: ranking, failures, scorecard, the first replay steps and artifacts, in one command:
+
+```bash
+agentclash replay triage <run-id>
+agentclash replay triage <run-id> --agent <run-agent-id> --limit 20
+```
+
+Walk the replay step by step. List the agents in the run to get the run agent ID, then page through the steps:
+
+```bash
+agentclash run agents <run-id>
+agentclash replay get <run-agent-id> --limit 50
+agentclash replay get <run-agent-id> --cursor 50 --limit 50
+```
+
+Export the whole run as Markdown, to read it top to bottom or attach it to a bug report:
+
+```bash
+agentclash run transcript <run-id>
+```
+
+The same replay is in the web app, with each step expanded and a "View in replay" link from every failed check on the scorecard.
+
+When you've found the cause, keep the case as a regression test and rerun:
+
+```bash
+agentclash run promote-failure <run-id> <challenge-identity-id> --suite <suite-id>
+agentclash eval start --pack my-pack --deployment my-agent --repetitions 3 --follow
+```
+
+## When to use something else
+
+If the run happened inside a coding assistant session on your laptop, that tool's own session history is the fastest place to look. If it happened in production, look at your tracing tool. AgentClash replays runs it executed, so it fits best when you reproduce the task in a challenge pack and want the same record every time.
+
+Further reading: [Replay and scorecards](/docs/concepts/replay-and-scorecards), [Evaluation spec reference](/docs/challenge-packs/evaluation-spec-reference).

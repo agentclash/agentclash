@@ -1,0 +1,83 @@
+---
+title: "My agent got worse after switching from GPT to Claude: how to tell"
+date: "2026-12-08"
+description: "How to check whether your AI agent really got worse after a model switch: run the same real tasks through both models several times, grade them the same way, and compare task by task."
+author: "AgentClash"
+---
+
+Run the same set of real tasks through the old model and the new one, several times each, and grade both runs with the same checks. Then look at which tasks went from passing to failing, because a handful of chats can't tell you whether the agent got worse.
+
+The old model's API is usually still available, so you can build the baseline even after you've switched. The rest of this guide covers how to do that by hand, and then how to do it with AgentClash.
+
+## 1. Build a task set from real usage
+
+Pull 50 to 200 tasks from your logs. Take common requests, hard ones, and anything that failed or led to a complaint.
+
+For each task, write down what success looks like as an outcome: the ticket exists, the file is correct, the answer matches. Don't require an exact sequence of steps. Claude may take a different route that is still valid, and penalizing that gives you a false regression.
+
+## 2. Measure each part of "worse" separately
+
+"Worse" usually means one of these, and they move independently:
+
+- **Task success rate.** This is the main number.
+- **Tool use.** Did it pick the right tool and pass the right arguments?
+- **Policy and guardrails.** Did it stay inside the rules you gave it?
+- **Output format.** Does the JSON parse and match your schema?
+- **Efficiency.** Steps per task, tokens, cost per successful task, and latency.
+
+Keep these as separate numbers. A model can win on success and lose on cost, and one blended score hides that.
+
+## 3. Run each task several times per model
+
+Agents give different results on different runs, even at temperature 0. Run each task 3 to 5 times per model and report two numbers:
+
+- **pass@k**: the share of tasks the agent solved at least once in k tries.
+- **pass^k**: the share of tasks it solved on every one of k tries.
+
+pass^k is the one users feel. An agent that solves a task two times out of three is a flaky agent.
+
+## 4. Compare task by task, then read the failures
+
+Line the two models up per task. The useful output is a list: tasks that newly fail, tasks that newly pass, and tasks where cost or step count jumped. Open the full run for each newly failing task and read what the agent did. Common causes after a GPT-to-Claude switch are prompts tuned to one model's habits, tool descriptions that one model reads more literally, and output-format instructions the new model follows differently.
+
+Fix the prompt or tool description, rerun the same tasks, and check that the list shrinks.
+
+## The AgentClash way
+
+[AgentClash](/) runs this comparison for you. Both models get the same tasks in isolated sandboxes, every run is scored on the full trajectory, and each step is kept for replay. The commands below are from the AgentClash CLI. They assume you've built a challenge pack from your real tasks and created one deployment per model in the web app.
+
+Put both models in one run. They race the same tasks side by side and are ranked on one scorecard:
+
+```bash
+agentclash eval start --pack support-tasks --deployment support-agent-gpt --deployment support-agent-claude --follow
+agentclash eval scorecard <run-id>
+```
+
+Check consistency. With `--repetitions` set to 2 or more, the run becomes an eval session, and `eval session get` reports pass@k and pass^k for each model:
+
+```bash
+agentclash eval start --pack support-tasks --deployment support-agent-gpt --deployment support-agent-claude --repetitions 5 --follow
+agentclash eval session get <eval-session-id>
+```
+
+Look at what broke. `run failures` lists the failing cases, and `replay triage` sums up the scorecard, failures and first replay steps for one agent:
+
+```bash
+agentclash run failures <run-id>
+agentclash replay triage <run-id> --agent <run-agent-id>
+```
+
+Keep checking after the switch. Save a good run as the baseline, and compare each later run against it. With `--gate`, the command exits nonzero on a regression, so the same line works in CI:
+
+```bash
+agentclash baseline set <run-id>
+agentclash compare latest --gate
+```
+
+When you find a case that matters, `run promote-failure` turns it into a regression case, so later model or prompt changes are checked against it.
+
+## When to use something else
+
+If you only need to compare a few prompts and the agent doesn't use tools, a prompt-level eval library is enough. If the question is how the agent behaves on live production traffic, use a tracing tool. AgentClash is for testing agents on real tasks before release.
+
+Further reading: [Quickstart](/docs/getting-started/quickstart), [Replay and scorecards](/docs/concepts/replay-and-scorecards), [Regression suites](/docs/guides/regression-suites).
