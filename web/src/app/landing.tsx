@@ -1648,9 +1648,11 @@ export default function HomePage({
               A fresh microVM for every agent.
             </h2>
             <p className="mt-10 max-w-[48ch] text-lg leading-[1.6] text-white/60">
-              Each agent boots into its own Firecracker microVM — isolated
-              filesystem, isolated network, no shared kernel. When the run
-              ends, the sandbox is torn down. The next one spins up clean.
+              On hosted AgentClash, each agent boots into its own Firecracker
+              microVM — isolated filesystem, isolated network, no shared
+              kernel. Self-hosted workers give each agent its own Docker
+              container or Kubernetes Pod instead. When the run ends, the
+              sandbox is torn down. The next one spins up clean.
             </p>
             <p className="mt-6 max-w-[48ch] text-lg leading-[1.6] text-white/60">
               That isolation isn&apos;t just safety. It&apos;s what makes

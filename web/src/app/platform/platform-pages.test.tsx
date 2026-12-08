@@ -118,7 +118,7 @@ describe("platform pages structured data", () => {
         "OTel-compatible trace import",
         "Pinned datasets and golden examples",
         "Baseline versus candidate scorecards",
-        "Fresh Firecracker microVM per candidate run (via E2B)",
+        "Fresh sandbox per candidate run (E2B microVM hosted; Docker or Kubernetes self-hosted)",
         "Replay timelines for every failed gate",
         "Artifact checks for files, logs, and evidence",
         "Cost and latency thresholds for production budgets",

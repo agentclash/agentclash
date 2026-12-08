@@ -1,5 +1,5 @@
 import React from "react";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -22,10 +22,21 @@ const STATEMENT = "Self-hosted: Docker or Kubernetes sandboxes, no E2B account n
 // site before or is a likely way to reintroduce the wrong claim.
 const WRONG_CLAIMS = [
   /self-host\w*[^.]{0,80}?(?<!\bnot )(?<!n't )\b(?:requires?|needs?|must (?:have|bring))\s+(?:an?\s+|your own\s+)?E2B\b/i,
-  /\bE2B\b[^.]{0,40}\b(?:required|needed)\b[^.]{0,40}\bself-host/i,
+  /\bE2B\b[^.]{0,40}(?<!\bnot )\b(?:required|needed)\b[^.]{0,40}\bself-host/i,
+  /self-host\w*[^.]{0,60}\bonly\b[^.]{0,40}\bE2B\b/i,
+  /(?<!hosted\b[^.]{0,80})\(via E2B\)/i,
   /`e2b` vs `unconfigured`/,
+  /\bunconfigured or e2b\b/i,
   /^- E2B or Kubernetes sandboxes for native execution$/m,
 ];
+
+function listFiles(dir: string, match: RegExp): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return listFiles(full, match);
+    return match.test(entry.name) ? [full] : [];
+  });
+}
 
 function visibleText(html: string) {
   const document = new DOMParser().parseFromString(html, "text/html");
@@ -50,6 +61,8 @@ describe("self-hosting does not need E2B", () => {
     expect(note?.closest("section")?.textContent).toContain("E2B");
     const text = visibleText(html);
     expect(text).toContain("self-hosting needs no E2B account");
+    expect(text).toContain("On hosted AgentClash, each agent boots into its own Firecracker microVM");
+    expect(text).toContain("Self-hosted workers give each agent its own Docker container or Kubernetes Pod instead.");
     for (const pattern of WRONG_CLAIMS) expect(text, String(pattern)).not.toMatch(pattern);
   });
 
@@ -57,6 +70,7 @@ describe("self-hosting does not need E2B", () => {
     const html = renderToStaticMarkup(<PricingPage />);
     const text = visibleText(html);
     expect(text).toContain("Self-hosting needs no E2B account: it runs Docker or Kubernetes sandboxes.");
+    expect(text).toContain("On Free, runs that execute tools in a sandbox also need your own E2B token; paid tiers include hosted sandbox credit.");
     expect(text).toContain(STATEMENT);
     const selfHostAnswers = faqJsonLd(html)
       .flatMap((faq) => faq.mainEntity ?? [])
@@ -71,7 +85,14 @@ describe("self-hosting does not need E2B", () => {
     expect(doc).not.toBeNull();
     const section = doc!.content.split("## Do I need an E2B account?")[1]?.split("\n## ")[0] ?? "";
     expect(section).toContain(STATEMENT);
-    expect(section).toMatch(/\| Self-hosted \|[^\n]*docker[^\n]*kubernetes[^\n]*\| Not needed \|/);
+    const rows = section.split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| ---"));
+    expect(rows).toEqual([
+      "| Where you run AgentClash | Sandbox | E2B account |",
+      "| Self-hosted | `SANDBOX_PROVIDER=docker` or `kubernetes` | Not needed |",
+      "| Self-hosted, choosing E2B | `SANDBOX_PROVIDER=e2b` | Your own `E2B_API_KEY` and `E2B_TEMPLATE_ID` |",
+      "| Hosted Free | E2B | Bring your own E2B token |",
+      "| Hosted Pro and above | E2B | Included sandbox credit |",
+    ]);
     expect(doc!.content.indexOf("## Do I need an E2B account?")).toBeLessThan(doc!.content.indexOf("## Pack-level"));
     expect(doc!.content).toContain("`e2b`, `docker`, `kubernetes`, or `unconfigured`");
   });
@@ -84,10 +105,21 @@ describe("self-hosting does not need E2B", () => {
     }
   });
 
-  it("matches the sandbox providers the worker accepts", () => {
-    const config = readFileSync(path.join(process.cwd(), "..", "backend", "internal", "worker", "config.go"), "utf8");
-    const accepted = config.match(/case "unconfigured", "e2b", "docker", "kubernetes":/);
-    expect(accepted, "worker SANDBOX_PROVIDER values changed; update the self-host E2B wording").not.toBeNull();
+  // backend/internal/worker/config_test.go
+  // (TestLoadConfigFromEnvSelfHostProvidersNeedNoE2BCredentials) checks the
+  // worker side of this claim: docker and kubernetes load without E2B keys.
+  it("leaves no wrong self-host E2B claim anywhere in public copy", () => {
+    const web = process.cwd();
+    const files = [
+      ...listFiles(path.join(web, "src"), /\.(ts|tsx)$/).filter((file) => !/\.test\.|\.property\./.test(file)),
+      ...listFiles(path.join(web, "content"), /\.mdx?$/),
+    ];
+    expect(files.length).toBeGreaterThan(100);
+    const hits = files.flatMap((file) => {
+      const source = readFileSync(file, "utf8");
+      return WRONG_CLAIMS.filter((pattern) => pattern.test(source)).map((pattern) => `${path.relative(web, file)} ${pattern}`);
+    });
+    expect(hits).toEqual([]);
   });
 });
 
@@ -97,6 +129,8 @@ describe("wrong-claim patterns", () => {
     "To self-host you need E2B.",
     "E2B is required to self-host.",
     "| `SANDBOX_PROVIDER` | `e2b` vs `unconfigured` (noop) |",
+    "Self-hosting is only available with E2B.",
+    "Each agent boots into its own microVM (via E2B).",
   ])("catches %s", (claim) => {
     expect(WRONG_CLAIMS.some((pattern) => pattern.test(claim))).toBe(true);
   });
@@ -105,6 +139,9 @@ describe("wrong-claim patterns", () => {
     STATEMENT,
     "Self-hosting needs no E2B account: it runs Docker or Kubernetes sandboxes.",
     "plus an E2B sandbox token on hosted Free; self-hosting needs no E2B account",
+    "E2B is not required for self-hosting.",
+    "a Firecracker microVM via E2B on hosted runs; Docker or Kubernetes when self-hosted",
+    "On its hosted service AgentClash runs each agent in its own Firecracker microVM (via E2B), so every trial boots clean.",
   ])("allows %s", (claim) => {
     expect(WRONG_CLAIMS.some((pattern) => pattern.test(claim))).toBe(false);
   });
