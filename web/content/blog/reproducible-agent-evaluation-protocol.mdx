@@ -1,7 +1,8 @@
 ---
 title: "A Reproducible Evaluation Protocol for Tool-Using AI Agents"
 date: "2026-12-02"
-description: "A concrete, open-source method for reproducible AI agent evaluation: frozen task specs, a fresh Firecracker microVM per trial, same-task concurrent races, pass^k over multiple trials, and deterministic-first trajectory scoring. Includes a fair comparison to Inspect AI and Harbor."
+dateModified: "2026-12-07"
+description: "A concrete, open-source method for reproducible AI agent evaluation: frozen task specs, a fresh sandbox per trial, same-task concurrent races, pass^k over multiple trials, and deterministic-first trajectory scoring. Includes a fair comparison to Inspect AI and Harbor."
 author: "Atharva"
 ---
 Most agent evaluation is not reproducible. Two runs of the "same" benchmark differ because the environment carried state from the last trial, the model provider quietly changed, the budget was not fixed, or the result was a single flaky trial reported as a number. When the conditions move, the score is not a measurement. It is an anecdote.
@@ -22,7 +23,7 @@ A task is not a prompt string. It is a version-controlled bundle: the instructio
 
 ### 2. Give every trial a fresh, isolated environment
 
-Shared state is the most common source of irreproducibility: a file left by the previous trial, a warm package cache, a mutated database, a lingering process. The fix is a fresh, isolated environment per trial. AgentClash runs each agent in its own Firecracker microVM (via E2B), so every trial boots from the same clean image with real files, a real shell, and a real network, and nothing survives the trial. Isolation is also a safety property: untrusted model-generated code never shares a kernel with the host or with another candidate.
+Shared state is the most common source of irreproducibility: a file left by the previous trial, a warm package cache, a mutated database, a lingering process. The fix is a fresh, isolated environment per trial. On its hosted service AgentClash runs each agent in its own Firecracker microVM (via E2B), so every trial boots from the same clean image with real files, a real shell, and network access when the pack allows it, and nothing survives the trial. Self-hosted installs can use Docker or Kubernetes sandboxes instead. Isolation is also a safety property: with a microVM, untrusted model-generated code never shares a kernel with the host or with another candidate.
 
 ### 3. Race candidates on the same task, at the same time, on the same budget
 
@@ -48,10 +49,10 @@ Reproducibility has to hold over time, not just within one run. When a candidate
 
 This protocol is not proprietary, and you can build all of it in code today with open-source frameworks. Being fair about that matters:
 
-- [Inspect AI](/compare/agentclash-vs-inspect-ai) (UK AI Security Institute) is a composable evaluation framework with real sandboxes (Docker, Kubernetes, Modal, Proxmox, EC2), 200+ ready-made evals, scorers, and multi-agent primitives. It covers steps 2, 4, and 5 well, and you can assemble the rest yourself in Python.
+- [Inspect AI](/compare/agentclash-vs-inspect-ai) (UK AI Security Institute and Meridian Labs) is a composable evaluation framework with per-sample sandboxes (Docker built in; Kubernetes, Daytona, Modal, Proxmox and others as extensions), over 200 ready-made evals in [inspect_evals](https://github.com/UKGovernmentBEIS/inspect_evals), scorers, and multi-agent primitives. It covers steps 2, 4, and 5 well, and you can assemble the rest yourself in Python.
 - [Harbor](/compare/agentclash-vs-harbor) (from the creators of Terminal-Bench) runs any agent on any model across parallel cloud sandboxes, records ATIF trajectories, and generates RL rollouts. It is excellent for steps 2, 3, and 6 at benchmark scale.
 
-The difference is altitude, not capability. Inspect AI and Harbor give you parts to build a harness; AgentClash productizes the whole protocol (frozen packs, same-task Firecracker races, replay and scorecards, pass^k, CI gates, and failure-to-regression promotion) behind a CLI and an MIT-licensed codebase, so a team can run reproducible release gates without writing and maintaining bespoke harness code. If you already have a harness you love, keep it and steal the protocol. If you want the protocol running this week, that is the gap AgentClash fills.
+Inspect AI and Harbor give you parts to build a harness. AgentClash packages the whole protocol (frozen packs, same-task sandboxed runs, replay and scorecards, pass^k, CI gates, and failure-to-regression promotion) behind a CLI and an MIT-licensed codebase, so a team can run reproducible release gates without writing and maintaining bespoke harness code. If you already have a harness you like, keep it and adopt the protocol. If you would rather not build the harness, that is the gap AgentClash fills.
 
 ## Honest limitations
 

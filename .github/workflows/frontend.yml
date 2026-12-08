@@ -127,6 +127,11 @@ jobs:
           src/lib/publication-data.test.ts
           src/lib/public-content.test.ts
           src/lib/open-ground-guides.test.ts
+          src/lib/comparison-details.test.ts
+          src/lib/comparison-details.property.test.ts
+          src/lib/comparison-data.test.ts
+          src/app/compare/compare-metadata.test.ts
+          src/lib/home-faq.test.ts
           src/lib/public-http.test.ts
           src/app/seo-landing-pages.test.tsx
           src/lib/seo-pages/registry.test.ts

@@ -5,14 +5,14 @@ describe("ogImageUrl", () => {
   it("builds a root-relative /og URL with encoded params", () => {
     const url = ogImageUrl({
       title: "AgentClash vs LangSmith",
-      subtitle: "agent eval vs prompt eval",
+      subtitle: "evals + tracing",
       kind: "Compare",
     });
 
     expect(url.startsWith("/og?")).toBe(true);
     const params = new URLSearchParams(url.slice("/og?".length));
     expect(params.get("title")).toBe("AgentClash vs LangSmith");
-    expect(params.get("subtitle")).toBe("agent eval vs prompt eval");
+    expect(params.get("subtitle")).toBe("evals + tracing");
     expect(params.get("kind")).toBe("Compare");
   });
 

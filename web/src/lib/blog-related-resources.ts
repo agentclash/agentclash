@@ -18,7 +18,7 @@ const LINKS = {
   compare: {
     href: "/compare",
     label: "Compare tools",
-    description: "See how AgentClash differs from prompt-eval platforms.",
+    description: "Sourced comparisons with Harbor, Inspect AI, Braintrust, LangSmith, Langfuse, and others.",
   },
   ciCdAgentEvaluation: {
     href: "/ci-cd-agent-evaluation",
