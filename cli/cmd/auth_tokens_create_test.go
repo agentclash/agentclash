@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"unicode"
+	"unicode/utf8"
 )
 
 const testCreatedToken = "clitok_AbCdEf0123456789-_xyz"
@@ -122,6 +124,9 @@ func TestAuthTokensCreateRejectsMissingOrMalformedToken(t *testing.T) {
 		"escape sequence":  "clitok_\x1b[31mred",
 		"tab":              "clitok_a\tb",
 		"delete byte":      "clitok_a\x7fb",
+		"inner space":      "clitok_a b",
+		"C1 control":       "clitok_\u0089",
+		"non-ASCII":        "clitok_é",
 	} {
 		t.Run(name, func(t *testing.T) {
 			isolateCLIEnv(t)
@@ -150,6 +155,38 @@ func TestAuthTokensCreateRejectsMissingOrMalformedToken(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAuthTokensCreateMissingTokenSaysSo(t *testing.T) {
+	isolateCLIEnv(t)
+	fixture := tokenCreateFixture("")
+	delete(fixture, "token")
+	srv, _ := countingFakeAPI(t, map[string]http.HandlerFunc{
+		"POST /v1/cli-auth/tokens": jsonHandler(http.StatusCreated, fixture),
+	})
+	err := executeCommand(t, []string{"auth", "tokens", "create"}, srv.URL)
+	if err == nil || !strings.Contains(err.Error(), "did not include a token") {
+		t.Fatalf("error = %v, want it to say the response had no token", err)
+	}
+}
+
+func TestIsPrintableASCIIToken(t *testing.T) {
+	for token, want := range map[string]bool{
+		testCreatedToken: true,
+		"!":              true,
+		"~":              true,
+		"!~":             true,
+		"":               false,
+		" ":              false,
+		"a\x20":          false,
+		"\x7f":           false,
+		"a\x80":          false,
+		"\x00":           false,
+	} {
+		if got := isPrintableASCIIToken(token); got != want {
+			t.Errorf("isPrintableASCIIToken(%q) = %v, want %v", token, got, want)
+		}
 	}
 }
 
@@ -182,6 +219,39 @@ func TestAuthTokensCreateAPIErrorPrintsNothing(t *testing.T) {
 	if out != "" {
 		t.Errorf("stdout = %q, want nothing", out)
 	}
+}
+
+// FuzzAuthTokensCreatePrintsExactTokenOrNothing feeds arbitrary token
+// values from the server. The command must either print the token exactly,
+// alone on stdout, or fail and print nothing: never an altered token.
+func FuzzAuthTokensCreatePrintsExactTokenOrNothing(f *testing.F) {
+	for _, seed := range []string{testCreatedToken, "", " x", "x\n", "a\x1bb", "clitok_é", "a\tb", "\x7f"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, token string) {
+		if !utf8.ValidString(token) {
+			t.Skip("JSON encoding replaces invalid UTF-8")
+		}
+		isolateCLIEnv(t)
+		srv, _ := countingFakeAPI(t, map[string]http.HandlerFunc{
+			"POST /v1/cli-auth/tokens": jsonHandler(http.StatusCreated, tokenCreateFixture(token)),
+		})
+		stdout := captureStdout(t)
+		err := executeCommand(t, []string{"auth", "tokens", "create"}, srv.URL)
+		out := stdout.finish()
+		if err != nil {
+			if out != "" {
+				t.Fatalf("token %q: failed but printed %q", token, out)
+			}
+			return
+		}
+		if out != token+"\n" {
+			t.Fatalf("token %q: stdout = %q, want the exact token", token, out)
+		}
+		if token == "" || strings.ContainsFunc(token, func(r rune) bool { return r > unicode.MaxASCII || unicode.IsSpace(r) || unicode.IsControl(r) }) {
+			t.Fatalf("token %q was accepted but is empty or has whitespace, control or non-ASCII characters", token)
+		}
+	})
 }
 
 func TestAuthTokensCreateRejectsPositionalArgs(t *testing.T) {

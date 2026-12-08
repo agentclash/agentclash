@@ -247,9 +247,10 @@ your organization and workspace access. Revoke it with
 		if token == "" {
 			return fmt.Errorf("server response did not include a token")
 		}
-		// A token with whitespace or control bytes would be stored wrong in a
-		// secret manager. Refuse it rather than print an altered value.
-		if strings.TrimSpace(token) != token || output.SanitizeLine(token) != token {
+		// A token with whitespace, control or non-ASCII characters would be
+		// stored wrong in a secret manager or garble a terminal. Refuse it
+		// rather than print an altered value.
+		if !isPrintableASCIIToken(token) {
 			return fmt.Errorf("server returned a malformed token; revoke token %s with \"agentclash auth tokens revoke\"", output.SanitizeLine(str(result["id"])))
 		}
 
@@ -262,6 +263,21 @@ your organization and workspace access. Revoke it with
 		rc.Output.PrintWarning("This is the only time the token is shown. Store it now, for example as the AGENTCLASH_TOKEN secret in CI.")
 		return nil
 	},
+}
+
+// isPrintableASCIIToken reports whether token is non-empty and made only of
+// visible ASCII characters (0x21-0x7e). CLI tokens are "clitok_" followed by
+// base64url text, so anything else means the response is not a real token.
+func isPrintableASCIIToken(token string) bool {
+	if token == "" {
+		return false
+	}
+	for i := 0; i < len(token); i++ {
+		if token[i] < 0x21 || token[i] > 0x7e {
+			return false
+		}
+	}
+	return true
 }
 
 var authTokensListCmd = &cobra.Command{
