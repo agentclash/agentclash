@@ -5,7 +5,6 @@ import (
 	"math/rand"
 	"net/http"
 	"sort"
-	"strings"
 	"testing"
 	"time"
 
@@ -56,8 +55,9 @@ func FuzzRunCreatedNewer(f *testing.F) {
 	f.Add(int64(1765188000), uint32(0), uint8(1), int64(1765168200), uint32(0), uint8(0))
 	f.Add(int64(1765188000), uint32(123456000), uint8(2), int64(1765188000), uint32(5), uint8(3))
 	f.Fuzz(func(t *testing.T, aSec int64, aNano uint32, aZone uint8, bSec int64, bNano uint32, bZone uint8) {
-		// Keep years in 1970..9999 so RFC 3339 can represent them.
-		const maxSec = 253402300799
+		// Keep years in 1970..9999 in every test zone so RFC 3339 can
+		// represent them: stop a day before 9999-12-31T23:59:59Z.
+		const maxSec = 253402300799 - 86400
 		aSec, bSec = abs64(aSec)%maxSec, abs64(bSec)%maxSec
 		aTime := time.Unix(aSec, int64(aNano%1e9)).In(sortTestZones[int(aZone)%len(sortTestZones)])
 		bTime := time.Unix(bSec, int64(bNano%1e9)).In(sortTestZones[int(bZone)%len(sortTestZones)])
@@ -116,14 +116,14 @@ func TestRunCreatedNewerSortsShuffledRunsNewestFirst(t *testing.T) {
 	}
 }
 
-// The API trims trailing zeros from fractional seconds, so the newest run can
-// be the one that sorts first as text. Both "latest run" commands must still
-// pick it.
+// The API trims trailing zeros from fractional seconds, so the newest run
+// sorts first as text. The fixture lists the older run first, so a command
+// that skips the sort or sorts by text picks the wrong run.
 func latestRunsFixture() map[string]any {
 	return map[string]any{
 		"items": []map[string]any{
-			{"id": "run-new", "workspace_id": "ws-1", "name": "New", "status": "completed", "created_at": "2026-12-08T10:00:00.5Z"},
 			{"id": "run-old", "workspace_id": "ws-1", "name": "Old", "status": "completed", "created_at": "2026-12-08T10:00:00Z"},
+			{"id": "run-new", "workspace_id": "ws-1", "name": "New", "status": "completed", "created_at": "2026-12-08T10:00:00.5Z"},
 		},
 	}
 }
@@ -167,7 +167,6 @@ func TestCompareLatestPicksNewestCandidateWhenFractionsDiffer(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("Save() error: %v", err)
 	}
-	var compareQuery string
 	srv := fakeAPI(t, map[string]http.HandlerFunc{
 		"GET /v1/workspaces/ws-1/runs": jsonHandler(200, latestRunsFixture()),
 		"GET /v1/runs/run-new/agents": jsonHandler(200, map[string]any{
@@ -176,10 +175,7 @@ func TestCompareLatestPicksNewestCandidateWhenFractionsDiffer(t *testing.T) {
 		"GET /v1/runs/run-old/agents": jsonHandler(200, map[string]any{
 			"items": []map[string]any{{"id": "agent-old", "run_id": "run-old", "label": "candidate-agent", "status": "completed"}},
 		}),
-		"GET /v1/compare": func(w http.ResponseWriter, r *http.Request) {
-			compareQuery = r.URL.RawQuery
-			jsonHandler(200, map[string]any{"state": "ready", "status": "no_change"})(w, r)
-		},
+		"GET /v1/compare": jsonHandler(200, map[string]any{"state": "ready", "status": "no_change"}),
 	})
 	defer srv.Close()
 
@@ -187,8 +183,39 @@ func TestCompareLatestPicksNewestCandidateWhenFractionsDiffer(t *testing.T) {
 	if err := executeCommand(t, []string{"compare", "latest", "-w", "ws-1", "--json"}, srv.URL); err != nil {
 		t.Fatalf("compare latest: %v", err)
 	}
-	stdout.finish()
-	if !strings.Contains(compareQuery, "candidate_run_id=run-new") {
-		t.Fatalf("compare query = %q, want candidate run-new (10:00:00.5 is after 10:00:00)", compareQuery)
+	var payload map[string]any
+	if err := json.Unmarshal([]byte(stdout.finish()), &payload); err != nil {
+		t.Fatalf("compare latest JSON: %v", err)
+	}
+	if got := mapString(mapObject(payload, "candidate"), "run_id"); got != "run-new" {
+		t.Fatalf("candidate.run_id = %q, want run-new (10:00:00.5 is after 10:00:00)", got)
+	}
+}
+
+func TestSortTranscriptEventsBreaksSequenceTiesByTime(t *testing.T) {
+	events := []transcriptEvent{
+		{EventID: "e-later", RunAgentID: "agent-a", SequenceNumber: 1, OccurredAt: "2026-12-08T10:00:00.5Z"},
+		{EventID: "e-earlier", RunAgentID: "agent-b", SequenceNumber: 1, OccurredAt: "2026-12-08T10:00:00Z"},
+		{EventID: "e-offset", RunAgentID: "agent-c", SequenceNumber: 1, OccurredAt: "2026-12-08T15:30:00.25+05:30"},
+	}
+	sortTranscriptEvents(events)
+	got := []string{events[0].EventID, events[1].EventID, events[2].EventID}
+	want := []string{"e-earlier", "e-offset", "e-later"}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("order = %v, want %v", got, want)
+		}
+	}
+}
+
+func TestCIBaselineRunNewerBreaksFinishTiesByCreatedTime(t *testing.T) {
+	older := runWorkflowSummary{ID: "run-b", FinishedAt: "2026-12-08T11:00:00Z", CreatedAt: "2026-12-08T10:00:00Z"}
+	newer := runWorkflowSummary{ID: "run-a", FinishedAt: "2026-12-08T11:00:00Z", CreatedAt: "2026-12-08T10:00:00.5Z"}
+	if !ciBaselineRunNewer(newer, older) || ciBaselineRunNewer(older, newer) {
+		t.Fatalf("ciBaselineRunNewer should prefer the run created at 10:00:00.5 over 10:00:00")
+	}
+	sameInstant := runWorkflowSummary{ID: "run-c", FinishedAt: "2026-12-08T11:00:00Z", CreatedAt: "2026-12-08T15:30:00.5+05:30"}
+	if !ciBaselineRunNewer(sameInstant, newer) {
+		t.Fatalf("runs created at the same instant should fall back to the higher ID")
 	}
 }

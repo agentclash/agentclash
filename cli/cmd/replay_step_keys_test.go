@@ -1,12 +1,15 @@
 package cmd
 
 import (
+	"bytes"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/agentclash/agentclash/cli/internal/output"
 )
 
 func renderReplaySteps(t *testing.T, args []string, steps []map[string]any) string {
@@ -85,5 +88,24 @@ func TestReplayStepKeysMatchBackendStepDocument(t *testing.T) {
 		if !regexp.MustCompile(field).Match(body[1]) {
 			t.Fatalf("backend step document has no field matching %s; update executeReplayGet to the new key", field)
 		}
+	}
+}
+
+func TestReplayTriagePrefersCurrentStepKeys(t *testing.T) {
+	var out, errBuf bytes.Buffer
+	f := output.NewFormatter(output.FormatTable, false, false)
+	f.SetWriters(&out, &errBuf)
+	renderReplayTriageSteps(&RunContext{Output: f}, map[string]any{"steps": []any{
+		map[string]any{"type": "tool_call", "step_type": "legacy_type", "headline": "Current headline", "summary": "Legacy summary"},
+		map[string]any{"step_type": "model_call", "summary": "Old server step"},
+	}})
+	text := out.String()
+	for _, want := range []string{"tool_call", "Current headline", "model_call", "Old server step"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("triage output missing %q\n---\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "legacy_type") || strings.Contains(text, "Legacy summary") {
+		t.Fatalf("triage used legacy keys over current ones\n---\n%s", text)
 	}
 }

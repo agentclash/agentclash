@@ -72,7 +72,7 @@ func TestReplayGetLegacySurfaceUsesSharedReplayPath(t *testing.T) {
 	}
 
 	out := stdout.finish()
-	if !strings.Contains(out, "Legacy replay still works") {
+	if !strings.Contains(out, "Legacy replay still works") || !strings.Contains(out, "model_call") {
 		t.Fatalf("legacy replay output missing shared renderer content\n---\n%s", out)
 	}
 }

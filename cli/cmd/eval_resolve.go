@@ -85,22 +85,30 @@ type runWorkflowSummary struct {
 	FinishedAt             string `json:"finished_at"`
 }
 
-// runCreatedNewer reports whether run a was created after run b. It compares
-// parsed times because RFC 3339 text does not sort by time: the API trims
-// trailing zeros from fractional seconds, so "10:00:00.5Z" sorts before
-// "10:00:00Z" as text. A run whose created_at parses sorts before one whose
-// does not; two unparsable values keep text order.
-func runCreatedNewer(a, b runWorkflowSummary) bool {
-	aTime, aErr := time.Parse(time.RFC3339Nano, a.CreatedAt)
-	bTime, bErr := time.Parse(time.RFC3339Nano, b.CreatedAt)
+// compareTimestamps orders two RFC 3339 timestamps by time and returns -1, 0
+// or 1. Text order is wrong for these: the API trims trailing zeros from
+// fractional seconds, so "10:00:00.5Z" sorts before "10:00:00Z" as text, and
+// offsets other than Z break it too. A value that parses is later than one
+// that does not; two values that do not parse keep text order.
+func compareTimestamps(a, b string) int {
+	aTime, aErr := time.Parse(time.RFC3339Nano, a)
+	bTime, bErr := time.Parse(time.RFC3339Nano, b)
 	switch {
 	case aErr == nil && bErr == nil:
-		return aTime.After(bTime)
-	case aErr == nil || bErr == nil:
-		return aErr == nil
+		return aTime.Compare(bTime)
+	case aErr == nil:
+		return 1
+	case bErr == nil:
+		return -1
 	default:
-		return a.CreatedAt > b.CreatedAt
+		return strings.Compare(a, b)
 	}
+}
+
+// runCreatedNewer reports whether run a was created after run b. Runs whose
+// created_at does not parse sort after those whose does.
+func runCreatedNewer(a, b runWorkflowSummary) bool {
+	return compareTimestamps(a.CreatedAt, b.CreatedAt) > 0
 }
 
 type runAgentWorkflowSummary struct {
