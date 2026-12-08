@@ -22,6 +22,12 @@ import {
 import { buildPublicLlmsFull, buildPublicLlmsIndex, resolvePublicContent } from "@/lib/public-content";
 
 const REPO_ROOT = path.join(process.cwd(), "..");
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function releaseDatesWithinOneDay(a: string, b: string): boolean {
+  const gap = Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`);
+  return Number.isFinite(gap) && Math.abs(gap) <= DAY_MS;
+}
 
 describe("parseLatestCliRelease", () => {
   it("reads a Release Please heading with a compare link", () => {
@@ -199,9 +205,25 @@ describe("repository release data", () => {
   it("matches the README release line", () => {
     const readme = readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
     const release = getLatestCliRelease();
+    expect(release).not.toBeNull();
     const line = readme.split("\n").find((l) => l.includes("x-release-please-version-date"));
     expect(line).toContain(`v${release?.version}`);
-    expect(line).toContain(release?.date);
+    // Same tolerance as sameRelease in cli/release_status_test.go: Release
+    // Please dates the changelog and the README from two clock reads, so a
+    // run across midnight can leave them one day apart.
+    const readmeDate = line?.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+    expect(readmeDate).toBeDefined();
+    expect(releaseDatesWithinOneDay(readmeDate!, release!.date)).toBe(true);
+  });
+
+  it("allows a one-day gap between the README and changelog dates, and no more", () => {
+    expect(releaseDatesWithinOneDay("2026-11-24", "2026-11-24")).toBe(true);
+    expect(releaseDatesWithinOneDay("2026-11-25", "2026-11-24")).toBe(true);
+    expect(releaseDatesWithinOneDay("2026-11-23", "2026-11-24")).toBe(true);
+    expect(releaseDatesWithinOneDay("2026-12-01", "2026-11-30")).toBe(true);
+    expect(releaseDatesWithinOneDay("2026-11-26", "2026-11-24")).toBe(false);
+    expect(releaseDatesWithinOneDay("2026-11-22", "2026-11-24")).toBe(false);
+    expect(releaseDatesWithinOneDay("not-a-date", "2026-11-24")).toBe(false);
   });
 
   it("returns null for a missing file", () => {

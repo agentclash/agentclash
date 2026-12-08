@@ -224,8 +224,9 @@ class CITests(unittest.TestCase):
         def required(paths, **kwargs):
             return {g for g, value in select(paths, **kwargs).items() if value}
 
+        # .github/release-please-config.json also selects the CLI checks; see
+        # test_release_please_config_selects_cli_checks.
         for path in (
-            ".github/release-please-config.json",
             ".github/workflows/release-please.yml",
             ".github/workflows/frontend.yml",
             ".github/actions/agentclash-ci/run_test.py",
