@@ -1,13 +1,14 @@
 ---
-title: "Agent Evaluation vs Prompt Evaluation: When Braintrust Isn't Enough"
+title: "Where Braintrust Fits and When to Add Agent Release Gates"
 date: "2026-06-11"
-description: "Prompt evaluation tools like Braintrust excel at scoring model outputs. Production agents need trajectory evals on real tasks: here's how to know when to add sandboxed agent testing."
+dateModified: "2026-12-07"
+description: "Braintrust is an observability and evaluation platform for AI apps and agents. Here is where it fits, and when to add sandboxed, same-task agent runs and CI release gates."
 author: "Atharva"
 ---
 
-Braintrust is a strong fit when the unit you evaluate is a prompt, a dataset row, or a logged model response. That workflow breaks when the product you ship is an agent: multi-turn, tool-using, stateful, and sensitive to sandbox conditions.
+[Braintrust](https://docs.braintrust.dev/) describes itself as an observability platform for AI agents: production tracing, online scoring of live traffic, versioned datasets, code-first evals, and a playground. It also has [sandbox and remote evals](https://docs.braintrust.dev/evaluate/remote-evals) (sandboxes are in public preview) and a [Harbor plugin](https://www.braintrust.dev/blog/harbor-agent-evals) for Docker-sandboxed agent evals.
 
-This post is not a product dunk. It is a workflow map. Many teams should keep Braintrust for prompt iteration and add a separate layer for agent release gates.
+This post is a workflow map. It separates prompt evaluation, which Braintrust and others do well, from pre-release agent runs on your own tasks, and shows where AgentClash fits next to a platform like Braintrust.
 
 ## What prompt evaluation answers well
 
@@ -20,7 +21,7 @@ That is the right question for:
 - prompt regression during model upgrades
 - scoring functions over traces you already log
 
-See [LLM agent evaluation](/llm-agent-evaluation) for how that layer differs once tools enter the picture.
+Braintrust covers this layer and more, including production tracing and online scoring. See [LLM agent evaluation](/llm-agent-evaluation) for how that layer differs once tools enter the picture.
 
 ## What changes when you ship an agent
 
@@ -35,16 +36,16 @@ That requires evidence prompt evals usually do not capture:
 
 Two runs can share a "good" final answer while one violated your refund policy in step three. Prompt graders miss that unless you reconstruct the whole path.
 
-## When Braintrust is enough
+## When you may not need agent release gates
 
-Stay prompt-first when:
+Braintrust's tracing, online scoring, and experiments may be all you need when:
 
 - your surface is mostly single-turn generation
 - tools are thin wrappers around one API call
 - humans review every high-risk output before it ships
 - your regression signal is text quality, not operational behavior
 
-For a deeper side-by-side on workflow fit, read [AgentClash vs Braintrust](/compare/agentclash-vs-braintrust).
+For a sourced side-by-side, including where Braintrust is the better choice, read [AgentClash vs Braintrust](/compare/agentclash-vs-braintrust).
 
 ## When to add agent evaluation
 
@@ -61,9 +62,9 @@ That is the gap [agent evals](/agent-evals) and the [agent evaluation platform](
 
 | Layer | Question | Typical owner |
 | --- | --- | --- |
-| Prompt eval (e.g. Braintrust) | Is this output good on logged inputs? | App / ML team |
-| Agent eval (e.g. AgentClash) | Does the agent complete the task safely and repeatably? | Platform / release committee |
+| Observability and evals (e.g. Braintrust) | What is the app doing in production, and how do outputs score on datasets? | App / ML team |
+| Agent release gates (e.g. AgentClash) | Does the candidate agent complete our tasks safely and repeatably, compared with the baseline? | Platform / release committee |
 
-Run both. Do not ask prompt eval to stand in for release gates on tool-using agents.
+The two layers can run side by side. AgentClash can import Braintrust datasets and traces (`agentclash dataset import <dataset-id> <file> --format braintrust`, `agentclash dataset import-traces <dataset-id> <file> --source braintrust`), so production failures can become release-gate cases.
 
 Book a discovery call from any post footer, or start the [enterprise rollout](/enterprise) if you want self-serve product access first.

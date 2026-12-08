@@ -833,8 +833,8 @@ describe("agent skill docs", () => {
     const index = getPublicSearchIndex();
     const compare = index.find((item) => item.href === "/compare");
 
-    expect(compare?.title).toBe("AgentClash vs prompt-evaluation tools");
-    expect(compare?.searchText).toContain("prompt evaluation");
+    expect(compare?.title).toBe("AgentClash compared with other evaluation tools");
+    expect(compare?.searchText).toContain("observability platforms");
   });
 
   it("lists env vars read through every *EnvOrDefault helper in the config reference", () => {

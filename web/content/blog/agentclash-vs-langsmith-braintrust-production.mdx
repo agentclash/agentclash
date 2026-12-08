@@ -1,7 +1,8 @@
 ---
 title: "AgentClash vs LangSmith vs Braintrust for Production Agent Testing"
 date: "2026-06-07"
-description: "LangSmith traces chains, Braintrust scores prompts, AgentClash races tool-using agents on real tasks with replay and CI gates: an honest workflow comparison for production agent testing."
+dateModified: "2026-12-07"
+description: "LangSmith and Braintrust trace and evaluate production AI apps; AgentClash runs tool-using agents on the same task in sandboxes with replay and CI gates. A workflow comparison for production agent testing."
 author: "Atharva"
 ---
 
@@ -11,31 +12,31 @@ This post is an SEO wrapper around the detailed pages on [/compare](/compare). I
 
 | Tool | Default question | Best when |
 | --- | --- | --- |
-| [LangSmith](/compare/agentclash-vs-langsmith) | What happened in this chain, and how good was the output? | LangChain apps, trace-first debugging, prompt/dataset evals |
-| [Braintrust](/compare/agentclash-vs-braintrust) | How do prompts score on curated datasets? | Prompt iteration, logging, scoring functions over responses |
+| [LangSmith](/compare/agentclash-vs-langsmith) | What happened in this trace, and how good was the output? | LangChain and other apps, production tracing, online and dataset evals |
+| [Braintrust](/compare/agentclash-vs-braintrust) | What is the app doing in production, and how do experiments score? | Production tracing, online scoring, versioned datasets, code-first evals |
 | AgentClash | Which agent should ship on this real task under policy? | Multi-turn agents, sandboxed tools, release gates |
 
-Many production teams use LangSmith or Braintrust **and** add a sandboxed agent benchmark layer. They are complements until your release committee asks for same-tools races and CI blocks.
+LangSmith or Braintrust can run **alongside** a sandboxed agent layer. They overlap less than the category names suggest: both trace production traffic, which AgentClash does not do, and AgentClash runs several agents on the same task in sandboxes and gates CI on a baseline.
 
 ## Where LangSmith fits
 
-LangSmith excels when you need deep observability over chains and prompts you already run. Reach for it when:
+LangSmith is built for observability and evaluation of apps you already run. Reach for it when:
 
 - tracing production failures is the daily job
-- eval units are logged LLM calls or chain steps
-- you live inside the LangChain ecosystem
+- you want online evaluations, annotation queues, and experiment comparison
+- you live inside the LangChain ecosystem (it also works with other frameworks)
 
-Read the full [AgentClash vs LangSmith](/compare/agentclash-vs-langsmith) page for row-by-row notes.
+Read the full [AgentClash vs LangSmith](/compare/agentclash-vs-langsmith) page for a sourced comparison.
 
 ## Where Braintrust fits
 
-Braintrust excels when the eval loop is: dataset row → model call → scorer. Reach for it when:
+Braintrust is built around production tracing, online scoring, and code-first evals on versioned datasets. Reach for it when:
 
-- product quality is mostly output grading
-- you iterate prompts with human or LLM judges
-- you want strong experiment logging without running sandboxes
+- you want traces with cost, token, and latency per step across several SDK languages
+- you score live traffic with LLM judges
+- you iterate prompts and models in a playground or in code
 
-Read [AgentClash vs Braintrust](/compare/agentclash-vs-braintrust) for the workflow contrast.
+Read [AgentClash vs Braintrust](/compare/agentclash-vs-braintrust) for a sourced comparison.
 
 ## Where AgentClash fits
 
@@ -54,7 +55,7 @@ That maps to [agent evals](/agent-evals), [LLM agent evaluation](/llm-agent-eval
 A pattern we see on platform teams:
 
 1. **Trace in production** with LangSmith (or your APM) to find failures.
-2. **Score prompt changes** with Braintrust while iterating copy and judges.
+2. **Score changes** with Braintrust experiments or online scoring.
 3. **Promote failures into challenge packs** and evaluate agents before merge.
 4. **Gate CI** when the candidate regresses against baseline.
 

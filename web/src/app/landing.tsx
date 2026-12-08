@@ -1942,15 +1942,16 @@ export default function HomePage({
         <div className="mx-auto max-w-[1440px]">
           <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-16">
             <h2 className="font-[family-name:var(--font-display)] font-normal tracking-[-0.03em] leading-[1.02] text-[clamp(2.5rem,6vw,5.5rem)] max-w-[20ch]">
-              They test prompts.
+              How AgentClash
               <br />
-              <span className="text-white/40">We debug agents.</span>
+              <span className="text-white/40">compares.</span>
             </h2>
             <p className="max-w-[46ch] text-base leading-[1.6] text-white/50">
-              The tools below are excellent at prompt engineering: scoring text
-              a model produces from a single call. AgentClash is built for the
-              next problem over, evaluating agents that take actions, use tools,
-              and run for minutes at a time in a real sandbox.
+              The tools below trace production apps, run evals and experiments,
+              and test prompts. This table covers only the capabilities
+              AgentClash is built around: running tool-using agents on the same
+              task in a sandbox and scoring the trajectory. Each comparison page
+              also lists where the other tool is the better choice.
             </p>
           </div>
 
@@ -2031,7 +2032,7 @@ export default function HomePage({
                       {col.name}
                     </span>
                     <span
-                      className={`text-2xs font-[family-name:var(--font-mono)] uppercase tracking-[0.2em] ${
+                      className={`text-center text-2xs font-[family-name:var(--font-mono)] uppercase tracking-[0.2em] ${
                         col.highlight ? "text-white/30" : "text-white/25"
                       }`}
                     >

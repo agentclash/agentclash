@@ -5,6 +5,17 @@ import {
   competitorRows,
 } from "@/lib/comparison-data";
 import {
+  AGENTCLASH_CRITERIA,
+  COMPARISON_LAST_CHECKED,
+  CRITERIA,
+  absoluteSourceHref,
+  escapeTableCell,
+  getDetailedComparison,
+  lastCheckedLabel,
+  type DetailedComparison,
+  type SourceLink,
+} from "@/lib/comparison-details";
+import {
   DOCS_ORIGIN,
   getAllDocSlugs,
   getDocBySlug,
@@ -593,9 +604,9 @@ function renderSeoPage(page: SeoPageConfig, origin: string): string {
 
 function renderCompareHub(origin: string): string {
   const lines = [
-    "# AgentClash vs prompt-evaluation tools",
+    "# AgentClash compared with other evaluation tools",
     "",
-    "Compare end-to-end, sandboxed agent evaluation with prompt and model-output evaluation tools.",
+    "Sourced comparisons of AgentClash with agent harnesses, eval frameworks, and observability platforms. Each comparison page says where the other tool is the better choice.",
     "",
     `Source: ${origin}/compare`,
     `Markdown export: ${origin}/md/compare`,
@@ -620,9 +631,72 @@ function renderCompareHub(origin: string): string {
   return lines.join("\n").trim();
 }
 
+function markdownSources(sources: SourceLink[], origin: string): string {
+  return sources
+    .map((source) => `[${source.label}](${absoluteSourceHref(source.href, origin)})`)
+    .join(", ");
+}
+
+function sourcesNote(sources: SourceLink[], origin: string): string {
+  const label = sources.length === 1 ? "Source" : "Sources";
+  return `${label}: ${markdownSources(sources, origin)}`;
+}
+
+function renderDetailedCompetitor(
+  slug: string,
+  detailed: DetailedComparison,
+  origin: string,
+): string {
+  const name = detailed.name;
+  const lines = [
+    `# AgentClash vs ${name}`,
+    "",
+    detailed.metaDescription,
+    "",
+    `${lastCheckedLabel()}.`,
+    `Source: ${origin}/compare/${slug}`,
+    `Markdown export: ${origin}/md/compare/${slug}`,
+    "",
+    "## What each tool is for",
+    "",
+    `**${name}.** ${detailed.summary.competitor.text} ${sourcesNote(detailed.summary.competitor.sources, origin)}`,
+    "",
+    `**AgentClash.** ${detailed.summary.agentclash.text} ${sourcesNote(detailed.summary.agentclash.sources, origin)}`,
+    "",
+    `## Where ${name} is better`,
+    "",
+    ...detailed.competitorBetter.map(
+      (point) => `- ${point.text} ${sourcesNote(point.sources, origin)}`,
+    ),
+    "",
+    "## Where AgentClash is better",
+    "",
+    ...detailed.agentclashBetter.map(
+      (point) => `- ${point.text} ${sourcesNote(point.sources, origin)}`,
+    ),
+    "",
+    "## Criteria",
+    "",
+    `| Criterion | AgentClash | ${name} |`,
+    "| --- | --- | --- |",
+    ...CRITERIA.map((criterion) => {
+      const ours = AGENTCLASH_CRITERIA[criterion.key];
+      const theirs = detailed.criteria[criterion.key];
+      return `| ${criterion.label} | ${escapeTableCell(ours.text)} (${escapeTableCell(markdownSources(ours.sources, origin))}) | ${escapeTableCell(theirs.text)} (${escapeTableCell(markdownSources(theirs.sources, origin))}) |`;
+    }),
+    "",
+    "## Common questions",
+    "",
+    ...detailed.faq.flatMap((item) => [`### ${item.question}`, "", item.answer, ""]),
+  ];
+  return lines.join("\n").trim();
+}
+
 function renderCompetitor(slug: string, origin: string): string {
   const competitor = COMPETITORS.find((item) => item.slug === slug);
   if (!competitor) return "";
+  const detailed = getDetailedComparison(competitor.name);
+  if (detailed) return renderDetailedCompetitor(slug, detailed, origin);
   const lines = [
     `# AgentClash vs ${competitor.name}`,
     "",
@@ -824,9 +898,9 @@ function buildStaticRegistry(): PublicContentDescriptor[] {
   items.push({
     canonicalPath: "/compare",
     markdownPath: "/md/compare",
-    title: "AgentClash vs prompt-evaluation tools",
+    title: "AgentClash compared with other evaluation tools",
     description:
-      "Compare AgentClash with prompt evaluation, observability, and agent evaluation tools.",
+      "Sourced comparisons of AgentClash with agent harnesses, eval frameworks, and observability platforms.",
     kind: "comparison",
     indexable: true,
     includeIn: { ...DEFAULT_INCLUDE },
@@ -837,11 +911,15 @@ function buildStaticRegistry(): PublicContentDescriptor[] {
 
   for (const competitor of COMPETITORS) {
     const canonicalPath = `/compare/${competitor.slug}`;
+    const detailed = getDetailedComparison(competitor.name);
     items.push({
       canonicalPath,
       markdownPath: markdownPathFor(canonicalPath),
       title: `AgentClash vs ${competitor.name}`,
-      description: `Compare AgentClash end-to-end agent evaluation with ${competitor.name}, a ${competitor.tag} tool.`,
+      description:
+        detailed?.metaDescription ??
+        `Compare AgentClash end-to-end agent evaluation with ${competitor.name}, categorized here as ${competitor.tag}.`,
+      ...(detailed ? { lastModified: COMPARISON_LAST_CHECKED } : {}),
       kind: "comparison",
       indexable: true,
       includeIn: { ...DEFAULT_INCLUDE },

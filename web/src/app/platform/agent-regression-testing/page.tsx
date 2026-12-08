@@ -46,7 +46,7 @@ const faqItems = [
   {
     question: "How is AgentClash regression testing different from Braintrust?",
     answer:
-      "Braintrust is excellent for prompt and dataset evaluation: scoring model outputs and logging them in CI. AgentClash regression testing reruns the full agent task end to end. Each candidate gets a fresh Firecracker microVM, real tools, and the same budget, and the gate scores the trajectory (tool choices, artifacts, cost, recovery), not just the final text. Many teams keep Braintrust for prompt scoring and add AgentClash for agent release gates.",
+      "Braintrust is an observability and evaluation platform: production tracing, online scoring, datasets, and experiments, with a GitHub Action that posts eval results on pull requests. AgentClash regression testing reruns the full agent task end to end. Each candidate gets a fresh sandbox, real tools, and the same limits, and the gate scores the trajectory (tool choices, artifacts, cost, recovery) as well as the final output. The two can run side by side: Braintrust for production traces, AgentClash for agent release gates.",
   },
   {
     question: "Does agent regression testing need a sandbox?",

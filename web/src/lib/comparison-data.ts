@@ -1,10 +1,12 @@
+import { getDetailedComparison } from "./comparison-details";
+
 // Single source of truth for the AgentClash competitor comparison.
 //
 // These columns and rows power BOTH the landing-page comparison section and the
 // /compare pages (hub + per-competitor). Keeping them here prevents the two from
-// drifting apart. Verdicts are the positioning AgentClash already publishes on
-// the landing page: prompt-eval tools score single model calls; AgentClash runs
-// tool-using agents on the same task in a sandbox and scores the whole trajectory.
+// drifting apart. Tags describe what each tool is for in neutral terms. Verdicts
+// must match what the competitor's own docs say; the competitors with a full
+// /compare page carry sourced, dated detail in comparison-details.ts.
 
 export type MarkKind = "yes" | "partial" | "no";
 
@@ -16,12 +18,12 @@ export type ComparisonColumn = {
 
 export const COMPARISON_COLUMNS: ComparisonColumn[] = [
   { name: "AgentClash", tag: "agent eval", highlight: true },
-  { name: "Braintrust", tag: "prompt eval" },
-  { name: "LangSmith", tag: "prompt eval" },
-  { name: "Promptfoo", tag: "prompt eval" },
-  { name: "Langfuse", tag: "prompt eval" },
-  { name: "Arize Phoenix", tag: "prompt eval" },
-  { name: "OpenAI Evals", tag: "prompt eval" },
+  { name: "Braintrust", tag: "evals + tracing" },
+  { name: "LangSmith", tag: "evals + tracing" },
+  { name: "Promptfoo", tag: "LLM testing" },
+  { name: "Langfuse", tag: "LLM observability" },
+  { name: "Arize Phoenix", tag: "LLM observability" },
+  { name: "OpenAI Evals", tag: "eval framework" },
 ];
 
 // One cell per COMPARISON_COLUMNS entry. Fixed-length tuple so a row with the
@@ -51,18 +53,23 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     label: "Sandboxed tool execution",
-    sub: "A fresh Firecracker microVM per agent (via E2B): real files, real shell, real network, real side effects.",
-    cells: ["yes", "no", "no", "no", "no", "no", "no"],
+    sub: "A fresh sandbox per agent: E2B microVMs on the hosted service, Docker or Kubernetes when self-hosted. Real files, real shell, real side effects.",
+    // Braintrust: sandbox evals on Lambda/Modal (public preview) and a Harbor
+    // plugin. LangSmith: GA microVM sandboxes, separate from experiments.
+    cells: ["yes", "partial", "partial", "no", "no", "no", "no"],
   },
   {
     label: "Same-task concurrent eval",
-    sub: "Every model runs the same task at the same time, on the same budget. No staggered runs, no warm caches.",
-    cells: ["yes", "no", "no", "no", "no", "no", "no"],
+    sub: "Every model in a run gets the same task, tools, and limits, and the agents run in parallel.",
+    // Braintrust: parallel playground matrix (prompt chaining only). Langfuse:
+    // parallel experiments on one dataset, one version each.
+    cells: ["yes", "partial", "no", "no", "partial", "no", "no"],
   },
   {
     label: "Trajectory scoring",
-    sub: "Judges the path, not just the final answer — tool-choice efficiency, recovery from error, scope discipline.",
-    cells: ["yes", "partial", "partial", "no", "partial", "partial", "no"],
+    sub: "Judges the path as well as the final answer: tool-choice efficiency, recovery from error, scope discipline.",
+    // LangSmith documents trajectory, tool-selection and argument checks.
+    cells: ["yes", "partial", "yes", "no", "partial", "partial", "no"],
   },
   {
     label: "Cross-provider tool-call normalisation",
@@ -76,7 +83,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     label: "Failures auto-promote to regression",
-    sub: "Flunked traces freeze into permanent tests and replay in every future eval, by default.",
+    sub: "Failed runs and production failures can be promoted into regression suites that later runs and CI gates rerun.",
     cells: ["yes", "partial", "partial", "partial", "partial", "partial", "no"],
   },
 ];
@@ -120,13 +127,13 @@ export type Competitor = {
 
 const COMPETITOR_NOTES: Record<string, string> = {
   Braintrust:
-    "Braintrust is a strong choice for prompt and LLM evaluation — datasets, scoring functions, and logging across your app's model calls. Reach for it when the unit you evaluate is a prompt or a single model response.",
+    "Braintrust is an observability and evaluation platform for AI agents: production tracing across six SDKs, online scoring of live traffic, versioned datasets, code-first evals, and a playground. Choose it when production tracing and scoring your live app are the priority.",
   LangSmith:
-    "LangSmith excels at tracing, debugging, and evaluating LLM and LangChain apps — deep observability over your chains and prompts. Pick it when tracing and prompt/dataset evals are the priority.",
+    "LangSmith is LangChain's platform for tracing, monitoring, and evaluating LLM apps and agents, with online evaluations, annotation queues, and experiment comparison. Choose it when production tracing and evaluation of an app you already run are the priority, especially on LangChain or LangGraph.",
   Promptfoo:
     "Promptfoo is an excellent open-source, config-first tool for prompt testing and red-teaming across providers. It's a great fit for fast, declarative assertions over model outputs.",
   Langfuse:
-    "Langfuse is a strong open-source LLM observability and tracing platform with evals layered on top. Choose it when tracing and analytics over production LLM calls matter most.",
+    "Langfuse is an open-source AI engineering platform: tracing and observability, prompt management, LLM-as-a-judge evaluation, and datasets with experiments, in the cloud or self-hosted. Choose it when tracing, prompt management, and analytics over production LLM calls matter most.",
   "Arize Phoenix":
     "Arize Phoenix is great for LLM and ML observability, tracing, and evaluation — especially RAG inspection and production monitoring. Use it when observability and offline evals are the focus.",
   "OpenAI Evals":
@@ -149,14 +156,12 @@ const matrixCompetitors: Competitor[] = COMPARISON_COLUMNS.map(
   }));
 
 // Additional competitors with dedicated /compare pages but intentionally NOT
-// shown as columns in the landing/hub capability matrix (that table stays at the
-// six prompt-eval tools so it remains readable). Each verdict tuple is aligned to
-// COMPARISON_ROWS order and reflects the tool's real, current capabilities —
-// honest and complimentary, never overclaiming. Prompt-eval platforms read "no"
-// for sandboxed execution and same-task races. The agent-native frameworks below
-// (Inspect AI, Harbor) genuinely ship sandboxes and parallel agent runs, so their
-// verdicts say so; AgentClash differentiates on the managed product around them
-// (Firecracker microVM races, replay/scorecards, CI gates), not on a false "no".
+// shown as columns in the landing/hub capability matrix (that table stays at six
+// tools so it remains readable). Each verdict tuple is aligned to
+// COMPARISON_ROWS order and reflects the tool's current, documented
+// capabilities. The agent-native frameworks below (Inspect AI, Harbor) ship
+// sandboxes and parallel multi-model runs, so their verdicts say so; their
+// /compare pages use the sourced criteria in comparison-details.ts.
 type ExtendedCompetitor = {
   name: string;
   tag: string;
@@ -216,22 +221,21 @@ const EXTENDED_COMPETITORS: ExtendedCompetitor[] = [
     name: "Inspect AI",
     tag: "open-source eval framework",
     whereItFits:
-      "Inspect AI is the UK AI Security Institute's open-source framework for frontier model and agent evaluations: composable datasets, solvers, tools, and scorers, 200+ ready-made evals, and a sandboxing system that runs untrusted model code in Docker, Kubernetes, Modal, Proxmox, or EC2. Reach for it when you want a rigorous, code-first Python framework to author and run evaluations yourself.",
-    // A real agent-eval framework: multi-turn react/multi-agent loops, genuine
-    // sandboxes (Docker/K8s/Modal/Proxmox/EC2), 40+ normalised model providers.
-    // AgentClash differs on the managed product: same-task Firecracker races,
-    // replay/scorecards, and CI regression gates out of the box.
-    verdicts: ["yes", "yes", "partial", "partial", "yes", "partial", "partial"],
+      "Inspect AI is an open-source Python framework for frontier AI evaluations from the UK AI Security Institute and Meridian Labs: datasets, solvers, tools, and scorers, over 200 ready-made evals in inspect_evals, and per-sample sandboxes (Docker built in; Kubernetes, Daytona, Modal, Proxmox, and others as extensions). Choose it when you want to author and run evaluations yourself in Python.",
+    // Agent-eval framework: ReAct and multi-agent loops, per-sample sandboxes,
+    // eval_set runs several models in parallel, over 20 model providers. No
+    // documented failure-to-regression promotion.
+    verdicts: ["yes", "yes", "yes", "partial", "yes", "partial", "no"],
   },
   {
     name: "Harbor",
-    tag: "agent benchmark harness",
+    tag: "agent evaluation harness",
     whereItFits:
-      "Harbor is the open-source harness from the creators of Terminal-Bench for running any agent, on any model, against any task, in any sandbox, in parallel. It evaluates arbitrary agents (Claude Code, OpenHands, Codex CLI) across cloud sandboxes such as Daytona and Modal, records ATIF trajectories, and generates rollouts for RL. Pick it when you want a benchmark-style harness and shared task registry for large-scale agent evaluation and post-training.",
-    // Benchmark harness with real sandboxes and parallel trials across agents and
-    // models. Not a hosted product: no managed same-budget head-to-head race,
-    // replay UI, or default failure-to-regression promotion.
-    verdicts: ["yes", "yes", "partial", "partial", "partial", "partial", "partial"],
+      "Harbor is the open-source (Apache-2.0) framework from the creators of Terminal-Bench for running agents, models, and tasks in sandboxes in parallel, and the official harness for Terminal-Bench-2.0. It runs existing agents such as Claude Code, OpenHands, and Codex CLI on Docker or about 30 remote sandbox providers, records ATIF trajectories, and generates rollouts for RL. Choose it for public benchmarks, broad sandbox choice, and RL post-training.",
+    // Harness with real sandboxes; a job lists several agents/models on the same
+    // tasks. Agents use their own harness, so tool-call normalisation and the
+    // composite verdict don't map cleanly. No documented regression promotion.
+    verdicts: ["yes", "yes", "yes", "partial", "partial", "partial", "no"],
   },
   {
     name: "Confident AI",
@@ -277,21 +281,24 @@ export function competitorRows(competitor: Competitor): CompetitorRow[] {
 }
 
 // Answer-shaped Q&A for a competitor page (rendered visibly + as FAQPage JSON-LD).
+// Competitors with a sourced detailed comparison use its hand-written FAQ.
 export function competitorFaq(
   competitor: Competitor,
 ): Array<{ question: string; answer: string }> {
+  const detailed = getDetailedComparison(competitor.name);
+  if (detailed) return detailed.faq;
   return [
     {
       question: `Is AgentClash a ${competitor.name} alternative?`,
-      answer: `AgentClash and ${competitor.name} overlap but solve different problems. ${competitor.name} is a ${competitor.tag} tool, while AgentClash is an agent-evaluation platform that runs agents on real tasks in a sandbox, scores the full trajectory, and gates CI on regressions. If you need to evaluate tool-using agents end-to-end, AgentClash is the closer fit; for single-call prompt and output scoring, ${competitor.name} may be all you need.`,
+      answer: `They overlap in places. ${competitor.whereItFits} AgentClash runs tool-using agents on the same task, each in its own sandbox, scores the full trajectory, and gates CI on regressions. Pick the one that matches the job you need done, or use both.`,
     },
     {
       question: `What is the difference between AgentClash and ${competitor.name}?`,
-      answer: `${competitor.whereItFits} AgentClash focuses on multi-turn agents that take actions: each model gets a fresh microVM, real tools, the same time budget, and a same-task eval run, and the verdict scores the trajectory — not just the final text.`,
+      answer: `${competitor.name} is categorized here as ${competitor.tag}. AgentClash focuses on multi-turn agents that take actions: every agent in a run gets the same task, tools, and limits in its own sandbox, and the scorecard covers the trajectory as well as the final output.`,
     },
     {
       question: `Can I use AgentClash and ${competitor.name} together?`,
-      answer: `Yes. Many teams keep ${competitor.name} for prompt-level evaluation and observability and add AgentClash for end-to-end, sandboxed agent evals and CI regression gates. They are complementary layers of an evaluation stack.`,
+      answer: `Yes. They are separate tools, so you can keep ${competitor.name} for what it does well and add AgentClash for sandboxed agent runs and CI regression gates.`,
     },
   ];
 }

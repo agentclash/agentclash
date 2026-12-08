@@ -51,7 +51,7 @@ const seoHubLinks = [
   },
   {
     title: "Compare tools",
-    text: "See how AgentClash differs from prompt-eval platforms.",
+    text: "Sourced comparisons with Harbor, Inspect AI, Braintrust, LangSmith, Langfuse, and others.",
     href: "/compare",
   },
 ] as const;
@@ -274,7 +274,7 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     workflowSectionTitle: "Framework workflow",
     docsSectionTitle: "Evaluate before you commit",
     docsSectionDescription:
-      "Use AgentClash alongside prompt-eval tools when you need end-to-end agent behavior, not single-call scoring.",
+      "Use AgentClash alongside tracing and output-scoring tools when you need to evaluate end-to-end agent behavior.",
     faqSectionTitle: "Framework comparison FAQ",
     applicationSubCategory: "Agent evaluation framework",
     breadcrumbs: [
@@ -289,9 +289,9 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
       "Framework for real-task agent evaluation with replay, scorecards, and CI gates.",
     faqItems: [
       {
-        question: "How is AgentClash different from prompt-evaluation frameworks?",
+        question: "How is AgentClash different from other evaluation frameworks?",
         answer:
-          "Prompt-evaluation frameworks score isolated model outputs. AgentClash is an agent-evaluation framework for multi-turn tool-using runs in a sandbox.",
+          "Many evaluation frameworks score model outputs against datasets, and some, such as Inspect AI and Harbor, also run agents in sandboxes. AgentClash runs multi-turn, tool-using agents on the same task in sandboxes and adds replay, scorecards, and CI gates on a saved baseline.",
       },
       {
         question: "Can we compare AgentClash with other tools?",
