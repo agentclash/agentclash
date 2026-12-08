@@ -1,7 +1,7 @@
 ---
 title: Auth and CLI Config
 description: Sign in with agentclash auth, manage CLI tokens, and understand where the CLI stores config and how it resolves the API URL, workspace, and token.
-dateModified: 2026-12-02
+dateModified: 2026-12-07
 ---
 
 This page covers the `agentclash auth` and `agentclash config` commands, the files they write, and the environment variables that override them in CI. For worker and API server settings see the [Config Reference](/docs/reference/config).
@@ -16,7 +16,7 @@ agentclash auth status           # show who the CLI is authenticated as
 agentclash auth logout           # delete stored credentials
 ```
 
-`auth login` prints a verification link, opens it in your default browser when possible, and waits for you to approve the login. Use `--device` in headless or remote shells. Browser login needs an interactive terminal; in CI set `AGENTCLASH_TOKEN` instead.
+`auth login` prints a verification link, opens it in your default browser when possible, and waits for you to approve the login. Use `--device` in headless or remote shells. Browser login needs an interactive terminal; in CI set `AGENTCLASH_TOKEN` instead, using a token from [`auth tokens create`](#cli-tokens).
 
 `auth status` calls the API and prints your user ID, email, display name, and the number of organization and workspace memberships. If you are not logged in it prints a message and exits with code 1. With `--json` it returns the raw session object.
 
@@ -25,11 +25,27 @@ agentclash auth logout           # delete stored credentials
 ## CLI tokens
 
 ```bash
-agentclash auth tokens list              # ID, name, last used, created
+agentclash auth tokens create --name github-actions   # prints the new token once
+agentclash auth tokens list                           # ID, name, last used, created
 agentclash auth tokens revoke <token-id>
 ```
 
+`tokens create` makes a new CLI token for CI, a coding agent, or another machine. You must already be logged in (`auth login`) or have `AGENTCLASH_TOKEN` set. In the default table output it writes only the raw token to stdout, so you can pipe it straight into a secret store; the token ID and name go to stderr. With `--json` it returns `id`, `token`, `name`, and `created_at`. The raw token (it starts with `clitok_`) is shown once and cannot be read back later. Tokens created this way have no expiry; revoke them when you no longer need them.
+
+A CLI token acts as the user who created it, with that user's organization and workspace access. There is no per-workspace or read-only scope today, so create a separate named token for each CI system and revoke it when that system is retired.
+
 `tokens list` shows your CLI tokens (a token that has never been used shows `never` under Last Used). `tokens revoke` revokes one by ID.
+
+The web app has no page for creating tokens. If your installed CLI is older than the release that added `auth tokens create` (`agentclash auth tokens create --help` fails), call the API directly with the token from your own login:
+
+```bash
+curl -sS -X POST https://api.agentclash.dev/v1/cli-auth/tokens \
+  -H "Authorization: Bearer $(jq -r .token ~/.config/agentclash/credentials.json)" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "github-actions"}'
+```
+
+The response is the same JSON object that `tokens create --json` prints.
 
 ## Where things are stored
 
@@ -75,7 +91,7 @@ Valid keys are `default_workspace`, `default_org`, `api_url`, and `output`. `con
 
 ```bash
 export AGENTCLASH_API_URL="https://api.agentclash.dev"
-export AGENTCLASH_TOKEN="<cli-token>"
+export AGENTCLASH_TOKEN="<token from agentclash auth tokens create>"
 export AGENTCLASH_WORKSPACE="<workspace-id>"
 
 agentclash run list

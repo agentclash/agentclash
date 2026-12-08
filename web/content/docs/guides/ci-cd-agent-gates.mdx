@@ -1,7 +1,7 @@
 ---
 title: CI/CD Agent Gates
 description: Use a repo-tracked AgentClash CI manifest to define which agent revision, workload, baseline, and gate a pull request should run.
-dateModified: 2026-06-01
+dateModified: 2026-12-07
 ---
 
 AgentClash CI should gate an agent revision, not only a prompt diff.
@@ -39,7 +39,7 @@ candidate:
     name: pr-candidate
     runtime_profile_id: 00000000-0000-0000-0000-000000000002
     provider_account_id: 00000000-0000-0000-0000-000000000003
-    model: gpt-5.5
+    model: gpt-4.1
 evaluation:
   challenge_pack_version_id: 00000000-0000-0000-0000-000000000005
   input_set_id: 00000000-0000-0000-0000-000000000006
@@ -211,6 +211,15 @@ agentclash ci setup --repo acme/support-agent
 Each file goes into the repository at the same relative path. `--check-only` lists the files that already exist on the base branch and opens no pull request. If a file already exists, the server opens no pull request and the command exits 1. Pass `--overwrite` to replace the files. Add more files, for example the agent spec, with `--file .agentclash/agent.json`.
 
 The pull request is a draft unless you pass `--draft=false`. After it opens, add the `AGENTCLASH_TOKEN` and `AGENTCLASH_WORKSPACE` repository secrets that the workflow reads, then merge the pull request.
+
+Create the token from a logged-in CLI. In table mode `auth tokens create` prints only the token on stdout, so it can go straight into the GitHub CLI without being shown on screen:
+
+```bash
+agentclash auth tokens create --name github-actions | gh secret set AGENTCLASH_TOKEN --repo acme/support-agent
+gh secret set AGENTCLASH_WORKSPACE --repo acme/support-agent --body "<workspace-id>"
+```
+
+The token acts as the user who created it and does not expire. Revoke it with `agentclash auth tokens revoke <token-id>` when the repository no longer needs it; `agentclash auth tokens list` shows the IDs. See [Auth and CLI Config](/docs/reference/auth-and-config#cli-tokens).
 
 The CLI does not retry the request. If the command exits 75, look for an `agentclash/ci-setup/*` branch in the repository before you run it again.
 
