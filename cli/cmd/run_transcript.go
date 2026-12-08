@@ -129,8 +129,8 @@ func sortTranscriptEvents(events []transcriptEvent) {
 		if left.SequenceNumber != right.SequenceNumber {
 			return left.SequenceNumber < right.SequenceNumber
 		}
-		if left.OccurredAt != right.OccurredAt {
-			return left.OccurredAt < right.OccurredAt
+		if order := compareTimestamps(left.OccurredAt, right.OccurredAt); order != 0 {
+			return order < 0
 		}
 		if left.RunAgentID != right.RunAgentID {
 			return left.RunAgentID < right.RunAgentID

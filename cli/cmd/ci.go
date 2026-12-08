@@ -1076,8 +1076,8 @@ func ciBaselineRunNewer(a, b runWorkflowSummary) bool {
 	if aOK != bOK {
 		return aOK
 	}
-	if a.CreatedAt != b.CreatedAt {
-		return a.CreatedAt > b.CreatedAt
+	if order := compareTimestamps(a.CreatedAt, b.CreatedAt); order != 0 {
+		return order > 0
 	}
 	return a.ID > b.ID
 }

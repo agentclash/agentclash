@@ -20,8 +20,8 @@ func TestRunReplayCallsReplayEndpointAndRendersSteps(t *testing.T) {
 				"state":            "ready",
 				"run_agent_status": "completed",
 				"steps": []map[string]any{
-					{"step_type": "model_call", "summary": "Explained the fix"},
-					{"step_type": "tool_call", "summary": "Ran regression tests"},
+					{"type": "model_call", "headline": "Explained the fix"},
+					{"type": "tool_call", "headline": "Ran regression tests"},
 				},
 			})
 		},
@@ -72,7 +72,7 @@ func TestReplayGetLegacySurfaceUsesSharedReplayPath(t *testing.T) {
 	}
 
 	out := stdout.finish()
-	if !strings.Contains(out, "Legacy replay still works") {
+	if !strings.Contains(out, "Legacy replay still works") || !strings.Contains(out, "model_call") {
 		t.Fatalf("legacy replay output missing shared renderer content\n---\n%s", out)
 	}
 }
