@@ -139,4 +139,5 @@ jobs:
           src/app/blog/blog-metadata.test.ts
           src/app/blog/blog-post-schema.test.tsx
           src/lib/benchmarks.test.ts
+          src/lib/benchmarks-dataset-schema.test.ts
           src/app/benchmarks/benchmarks-metadata.test.ts
