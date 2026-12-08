@@ -157,11 +157,44 @@ func TestSplitShellSegments(t *testing.T) {
 		"a #comment ; b":        {"a"},
 		"a# b ; c":              {"a# b", "c"},
 		"  ":                    nil,
+		// Command substitution, bare and inside double quotes. The inner
+		// command comes first; the outer one sees the placeholder "0".
+		"X=$(a b) c":          {"a b", "X=0 c"},
+		`X="$(a 'b)' c)" ; d`: {"a 'b)' c", `X="0"`, "d"},
+		"X='$(a b)' ; c":      {"X='$(a b)'", "c"},
+		`X="\$(a b)" ; c`:     {`X="\$(a b)"`, "c"},
+		`X="\\$(a b)" ; c`:    {"a b", `X="\\0"`, "c"},
+		"a $(b $(c) d) e":     {"c", "b 0 d", "a 0 e"},
+		"a $(b | c) d":        {"b", "c", "a 0 d"},
+		"a ) b":               {"a ) b"},
+		"a $(b":               {"b", "a 0"},
+		"a $(b # c":           {"b", "a 0"},
+		"a $":                 {"a $"},
 	}
 	for in, want := range cases {
 		if got := splitShellSegments(in); !reflect.DeepEqual(got, want) {
 			t.Errorf("splitShellSegments(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestExtractCommandsFindsCommandSubstitutions(t *testing.T) {
+	content := strings.Join([]string{
+		"```bash",
+		"BUILD_ID=$(agentclash build create --name a --json --query '.id')",
+		`VERSION_ID="$(agentclash build version create "$BUILD_ID" --template t --json --query '.id')"`,
+		"echo '$(agentclash replay rewind x)'",
+		"agentclash build version ready \"$(cat id.txt)\"",
+		"```",
+	}, "\n")
+	got := ExtractCommands(content)
+	want := []string{
+		"agentclash build create --name a --json --query '.id'",
+		`agentclash build version create "$BUILD_ID" --template t --json --query '.id'`,
+		`agentclash build version ready "0"`,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("ExtractCommands:\n got %q\nwant %q", got, want)
 	}
 }
 
@@ -406,6 +439,24 @@ func FuzzExtractCommandsFindsEveryChainedCommand(f *testing.F) {
 		want := []string{strings.TrimSpace(first), strings.TrimSpace(second)}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("ExtractCommands(%q) = %q, want %q", content, got, want)
+		}
+	})
+}
+
+// FuzzExtractCommandsFindsSubstitutedCommand wraps a plain command in a
+// $( ... ) substitution, bare or double-quoted, and checks it is found.
+func FuzzExtractCommandsFindsSubstitutedCommand(f *testing.F) {
+	f.Add("build create --name x", false)
+	f.Add("run list --json", true)
+	f.Fuzz(func(t *testing.T, a string, quoted bool) {
+		cmd := strings.TrimSpace("agentclash " + plainWords(a))
+		line := "ID=$(" + cmd + ")"
+		if quoted {
+			line = `ID="$(` + cmd + `)"`
+		}
+		got := ExtractCommands("```bash\n" + line + "\n```")
+		if !reflect.DeepEqual(got, []string{cmd}) {
+			t.Fatalf("ExtractCommands(%q) = %q, want %q", line, got, []string{cmd})
 		}
 	})
 }

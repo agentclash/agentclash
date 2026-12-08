@@ -63,12 +63,22 @@ func ExtractCommands(content string) []string {
 
 // splitShellSegments splits line on unquoted &&, ||, ; and | so each
 // command in a chain or pipeline is checked on its own. A # outside quotes
-// starts a comment that runs to the end of the line.
+// starts a comment that runs to the end of the line. A $( ... ) command
+// substitution, bare or inside double quotes, becomes its own segment, and
+// the enclosing command sees the placeholder word substitutionPlaceholder in
+// its place, so both ID=$(agentclash build create --json --query .id) and
+// agentclash build get "$(cat id)" are checked.
 func splitShellSegments(line string) []string {
+	type enclosing struct {
+		text  string
+		quote byte
+	}
 	var (
 		segments []string
 		current  strings.Builder
 		quote    byte
+		// outer holds the enclosing command for each open $(.
+		outer []enclosing
 	)
 	flush := func() {
 		if s := strings.TrimSpace(current.String()); s != "" {
@@ -76,9 +86,24 @@ func splitShellSegments(line string) []string {
 		}
 		current.Reset()
 	}
+	closeSubstitution := func() {
+		flush()
+		last := outer[len(outer)-1]
+		outer = outer[:len(outer)-1]
+		current.WriteString(last.text)
+		current.WriteString(substitutionPlaceholder)
+		quote = last.quote
+	}
 	for i := 0; i < len(line); i++ {
 		c := line[i]
 		switch {
+		case c == '$' && quote != '\'' && i+1 < len(line) && line[i+1] == '(':
+			outer = append(outer, enclosing{text: current.String(), quote: quote})
+			current.Reset()
+			quote = 0
+			i++
+		case c == ')' && quote == 0 && len(outer) > 0:
+			closeSubstitution()
 		case quote != 0:
 			if c == quote {
 				quote = 0
@@ -92,6 +117,9 @@ func splitShellSegments(line string) []string {
 			quote = c
 			current.WriteByte(c)
 		case c == '#' && (i == 0 || line[i-1] == ' ' || line[i-1] == '\t'):
+			for len(outer) > 0 {
+				closeSubstitution()
+			}
 			flush()
 			return segments
 		case c == ';' || c == '|' || c == '&':
@@ -101,9 +129,16 @@ func splitShellSegments(line string) []string {
 			current.WriteByte(c)
 		}
 	}
+	for len(outer) > 0 {
+		closeSubstitution()
+	}
 	flush()
 	return segments
 }
+
+// substitutionPlaceholder stands in for a $( ... ) result inside the
+// enclosing command. It is a number so that integer flags still parse.
+const substitutionPlaceholder = "0"
 
 func isEnvAssignment(word string) bool {
 	name, _, ok := strings.Cut(word, "=")
