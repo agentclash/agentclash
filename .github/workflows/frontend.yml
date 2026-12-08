@@ -137,6 +137,7 @@ jobs:
           src/lib/home-faq.test.ts
           src/lib/public-http.test.ts
           src/app/seo-landing-pages.test.tsx
+          src/app/sandbox-hosting-claims.test.tsx
           src/lib/seo-pages/registry.test.ts
           src/lib/seo-crawl.test.ts
           src/lib/docs-links.test.ts

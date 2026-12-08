@@ -43,7 +43,7 @@ const faqItems = [
   {
     question: "Can I self-host AgentClash instead of paying?",
     answer:
-      "Yes. The engine is MIT-licensed and open source. You can run the full stack on your own infrastructure at no license cost; the paid hosted tiers exist to skip the ops and add more runs, private challenge packs, CI integration, SSO, and audit logs.",
+      "Yes. The engine is MIT-licensed and open source. You can run the full stack on your own infrastructure at no license cost; the paid hosted tiers exist to skip the ops and add more runs, private challenge packs, CI integration, SSO, and audit logs. Self-hosted: Docker or Kubernetes sandboxes, no E2B account needed. Hosted Free: bring your E2B token. Pro+: included.",
   },
 ];
 
@@ -108,7 +108,8 @@ export default function PricingPage() {
               What you need before your first run: an AgentClash account and
               your own LLM provider API key, which you pay for directly. On
               Free you also bring your own E2B sandbox token; paid tiers
-              include hosted sandbox credit.
+              include hosted sandbox credit. Self-hosting needs no E2B
+              account: it runs Docker or Kubernetes sandboxes.
             </p>
           </div>
         </section>

@@ -1670,6 +1670,13 @@ export default function HomePage({
               &nbsp;— the sandbox infrastructure behind AI products at
               Perplexity, Hugging Face, and Groq.
             </p>
+            <p
+              className="mt-4 max-w-[48ch] text-sm leading-[1.6] text-white/50"
+              data-testid="sandbox-hosting-note"
+            >
+              Self-hosted: Docker or Kubernetes sandboxes, no E2B account
+              needed. Hosted Free: bring your E2B token. Pro+: included.
+            </p>
           </div>
           <div>
             <SandboxLanes />
@@ -2112,7 +2119,8 @@ export default function HomePage({
                 One platform for the work teams usually split across five
                 tools. Evals, tracing, regression suites, and CI gates,
                 together. Open source, and BYOK on every tier: bring your
-                own LLM provider key (plus an E2B sandbox token on Free).
+                own LLM provider key (plus an E2B sandbox token on hosted
+                Free; self-hosting needs no E2B account).
               </p>
               <p className="mt-4 max-w-[48ch] text-sm leading-[1.6] text-white/40">
                 Artifacts, RAG scoring, secret-vault key isolation, and
