@@ -16,6 +16,7 @@ import {
   getAllReports,
   getReportBySlug,
   hasPublishedBenchmarks,
+  type BenchmarkResult,
 } from "@/lib/benchmarks";
 import {
   CHANGELOG_CATEGORY_LABELS,
@@ -678,6 +679,27 @@ function formatScore(value: number | null): string {
   return value === null ? "N/A" : `${Math.round(value * 100)}%`;
 }
 
+function formatUsd(value: number | null): string {
+  if (value === null) return "N/A";
+  // Keep sub-cent values readable, matching the HTML scoreboard.
+  if (value > 0 && value < 0.01) return `$${value.toPrecision(2)}`;
+  return `$${value.toFixed(2)}`;
+}
+
+// The Markdown export is the Dataset's advertised download, so it carries every
+// column the HTML scoreboard shows. "Cost efficiency" is a 0-1 score where a
+// higher value means a cheaper run; cost per correct answer is in US dollars.
+export function benchmarkResultsTable(results: BenchmarkResult[]): string[] {
+  return [
+    "| Rank | Model | Provider | Composite | Correctness | Reliability | Latency | Cost efficiency | Cost per correct (USD) |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ...results.map(
+      (row) =>
+        `| ${row.rank} | ${row.model} | ${row.provider || "N/A"} | ${formatScore(row.composite)} | ${formatScore(row.correctness)} | ${formatScore(row.reliability)} | ${formatScore(row.latency)} | ${formatScore(row.cost)} | ${formatUsd(row.costPerCorrectUsd)} |`,
+    ),
+  ];
+}
+
 function renderBenchmark(slug: string, origin: string): string {
   const report = getReportBySlug(slug);
   if (!report) return "";
@@ -694,12 +716,7 @@ function renderBenchmark(slug: string, origin: string): string {
     "",
     "## Results",
     "",
-    "| Rank | Model | Provider | Composite | Correctness | Reliability | Latency | Cost |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- |",
-    ...report.results.map(
-      (row) =>
-        `| ${row.rank} | ${row.model} | ${row.provider || "N/A"} | ${formatScore(row.composite)} | ${formatScore(row.correctness)} | ${formatScore(row.reliability)} | ${formatScore(row.latency)} | ${formatScore(row.cost)} |`,
-    ),
+    ...benchmarkResultsTable(report.results),
   ];
   if (report.tasks.length > 0) {
     lines.push("", "## Tasks", "", ...report.tasks.map((task) => `- **${task.name}**: ${task.summary}`));

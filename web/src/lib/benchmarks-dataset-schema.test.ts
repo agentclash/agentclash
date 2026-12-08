@@ -5,13 +5,15 @@ import {
   benchmarkReportSchema,
 } from "@/components/marketing/json-ld";
 import { getReportBySlug } from "./benchmarks";
+import { benchmarkResultsTable, resolvePublicContent } from "./public-content";
 
+const COST = "Cost efficiency score (higher means cheaper)";
 const ALL_MEASURES = [
   "Composite score",
   "Correctness",
   "Reliability",
   "Latency",
-  "Cost",
+  COST,
   "Cost per correct answer",
 ];
 const SCORE_KEYS = [
@@ -55,7 +57,7 @@ describe("benchmark Dataset structured data", () => {
       "Composite score",
       "Correctness",
       "Reliability",
-      "Cost",
+      COST,
     ]);
   });
 
@@ -132,7 +134,7 @@ describe("benchmark Dataset structured data", () => {
       "Composite score",
       "Correctness",
       "Reliability",
-      "Cost",
+      COST,
     ]);
     expect(dataset.isAccessibleForFree).toBe(true);
     expect(dataset.distribution).toEqual([
@@ -143,6 +145,54 @@ describe("benchmark Dataset structured data", () => {
           "https://www.agentclash.dev/md/benchmarks/gpt-generations-expression-evaluator",
       },
     ]);
+  });
+
+  it("serves every measured column in the advertised Markdown download", () => {
+    const report = getReportBySlug("gpt-generations-expression-evaluator");
+    const dataset = datasetOf(report!);
+    const [download] = dataset.distribution as Array<{ contentUrl: string }>;
+    const path = new URL(download.contentUrl).pathname.replace(/^\/md/, "");
+    const descriptor = resolvePublicContent(path);
+    expect(descriptor).not.toBeNull();
+    const markdown = descriptor!.renderMarkdown("https://www.agentclash.dev");
+    expect(markdown).toContain(
+      "| Rank | Model | Provider | Composite | Correctness | Reliability | Latency | Cost efficiency | Cost per correct (USD) |",
+    );
+    expect(markdown).toContain(
+      "| 1 | GPT-5.4 | OpenAI | 100% | 100% | 100% | N/A | 100% | N/A |",
+    );
+    expect(markdown).toContain(
+      "| 4 | GPT-4.1 | OpenAI | 0% | 0% | 0% | N/A | 20% | N/A |",
+    );
+  });
+
+  it("formats cost per correct answer in dollars, keeping sub-cent values", () => {
+    const row = {
+      rank: 1,
+      model: "M",
+      provider: "",
+      winner: true,
+      composite: null,
+      correctness: null,
+      reliability: null,
+      latency: 0.5,
+      cost: null,
+    };
+    const lines = benchmarkResultsTable([
+      { ...row, costPerCorrectUsd: 0.0042 },
+      { ...row, costPerCorrectUsd: 0.14 },
+      { ...row, costPerCorrectUsd: 0.01 },
+      { ...row, costPerCorrectUsd: 0 },
+      { ...row, costPerCorrectUsd: null },
+    ]);
+    expect(lines.slice(2)).toEqual([
+      "| 1 | M | N/A | N/A | N/A | N/A | 50% | N/A | $0.0042 |",
+      "| 1 | M | N/A | N/A | N/A | N/A | 50% | N/A | $0.14 |",
+      "| 1 | M | N/A | N/A | N/A | N/A | 50% | N/A | $0.01 |",
+      "| 1 | M | N/A | N/A | N/A | N/A | 50% | N/A | $0.00 |",
+      "| 1 | M | N/A | N/A | N/A | N/A | 50% | N/A | N/A |",
+    ]);
+    expect(lines[1]).toBe("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   });
 
   it("property: a measure is listed iff some row has a finite number for it", () => {
