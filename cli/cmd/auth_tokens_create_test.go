@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"unicode"
@@ -155,6 +157,69 @@ func TestAuthTokensCreateRejectsMissingOrMalformedToken(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestAuthTokensCreateFailsWhenTokenCannotBeWritten covers a stdout that
+// rejects writes (here a pipe whose reader is closed). The token already
+// exists on the server, so the command must fail and name it for revocation.
+func TestAuthTokensCreateFailsWhenTokenCannotBeWritten(t *testing.T) {
+	isolateCLIEnv(t)
+	srv, _ := countingFakeAPI(t, map[string]http.HandlerFunc{
+		"POST /v1/cli-auth/tokens": jsonHandler(http.StatusCreated, tokenCreateFixture(testCreatedToken)),
+	})
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = r.Close()
+	original := os.Stdout
+	os.Stdout = w
+	defer func() {
+		os.Stdout = original
+		_ = w.Close()
+	}()
+
+	err = executeCommand(t, []string{"auth", "tokens", "create"}, srv.URL)
+	if err == nil || !strings.Contains(err.Error(), "6f1c2b9e-0000-4000-8000-000000000001") || !strings.Contains(err.Error(), "revoke") {
+		t.Fatalf("error = %v, want a write failure that names the token to revoke", err)
+	}
+}
+
+// TestAuthTokensCreateOutputTableBeatsSavedJSONConfig pins the documented
+// pipeline: --output table prints only the token even when the user config
+// says output: json.
+func TestAuthTokensCreateOutputTableBeatsSavedJSONConfig(t *testing.T) {
+	home := isolateCLIEnv(t)
+	dir := filepath.Join(home, ".config", "agentclash")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "config.yaml"), []byte("output: json\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	srv, _ := countingFakeAPI(t, map[string]http.HandlerFunc{
+		"POST /v1/cli-auth/tokens": jsonHandler(http.StatusCreated, tokenCreateFixture(testCreatedToken)),
+	})
+
+	stdout := captureStdout(t)
+	err := executeCommand(t, []string{"auth", "tokens", "create"}, srv.URL)
+	out := stdout.finish()
+	if err != nil {
+		t.Fatalf("auth tokens create: %v", err)
+	}
+	if !strings.HasPrefix(strings.TrimSpace(out), "{") {
+		t.Fatalf("with output: json saved, stdout = %q, want JSON (the config must be in effect for this test to mean anything)", out)
+	}
+
+	stdout = captureStdout(t)
+	err = executeCommand(t, []string{"auth", "tokens", "create", "--output", "table"}, srv.URL)
+	out = stdout.finish()
+	if err != nil {
+		t.Fatalf("auth tokens create --output table: %v", err)
+	}
+	if out != testCreatedToken+"\n" {
+		t.Fatalf("stdout = %q, want only the token", out)
 	}
 }
 

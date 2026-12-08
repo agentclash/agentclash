@@ -699,7 +699,7 @@
               "path": "agentclash auth tokens create",
               "short": "Create a CLI token for CI or another machine",
               "runnable": true,
-              "example": "  agentclash auth tokens create --name github-actions\n  agentclash auth tokens create --name github-actions | gh secret set AGENTCLASH_TOKEN\n  agentclash auth tokens create --name ci --json",
+              "example": "  agentclash auth tokens create --name github-actions\n  agentclash auth tokens create --name github-actions --output table | gh secret set AGENTCLASH_TOKEN\n  agentclash auth tokens create --name ci --json",
               "flags": [
                 {
                   "name": "name",

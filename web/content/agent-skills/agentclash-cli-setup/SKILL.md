@@ -146,7 +146,7 @@ export AGENTCLASH_WORKSPACE="<workspace-id>"
 agentclash doctor --json
 ```
 
-The token comes from `agentclash auth tokens create --name <label>`, run once by a logged-in user. It prints only the token on stdout and shows it once, so pipe it into the secret store (for example `| gh secret set AGENTCLASH_TOKEN`) instead of displaying it.
+The token comes from `agentclash auth tokens create --name <label>`, run once by a logged-in user. It prints only the token on stdout and shows it once, so pipe it into the secret store (for example `agentclash auth tokens create --name ci --output table | gh secret set AGENTCLASH_TOKEN`) instead of displaying it. Keep `--output table` in the pipeline: a saved `output: json` config would otherwise send the whole JSON response.
 
 Local development from the CLI module:
 

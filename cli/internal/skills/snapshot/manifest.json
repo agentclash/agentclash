@@ -1,5 +1,5 @@
 {
-  "snapshot_version": "f789e54f6005",
+  "snapshot_version": "3ec8fb07dca0",
   "skills": [
     {
       "name": "agentclash-agent-build-author",
@@ -71,13 +71,13 @@
       "name": "agentclash-ci-release-gate",
       "role": "ci",
       "requires_cli": true,
-      "sha256": "e02edcb1c12405fc44d1511314155fdee67ca61f0be1c293677e66c3875b48ea"
+      "sha256": "1e2417faaf821d71c29b625b48003d975fcbc28092dbb0a640bc4d90018ded4f"
     },
     {
       "name": "agentclash-cli-setup",
       "role": "setup",
       "requires_cli": true,
-      "sha256": "2001f656759afdcf5778df3336833997cc320bd0dbe65e26b41997d2e7dc860e"
+      "sha256": "7a158025ad8f9e763d352d98ba0b8398f2fe40e2112d19103f3427dec7447a6e"
     },
     {
       "name": "agentclash-compare-and-triage",

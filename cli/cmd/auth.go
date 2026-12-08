@@ -82,7 +82,7 @@ token for it with "agentclash auth tokens create --name <label>".`,
 		// matter how we got here (no credential, invalid stored credential, or
 		// --force explicitly requesting a fresh browser login).
 		if nonInteractiveMode() {
-			nextStep := "Set AGENTCLASH_TOKEN to a CLI token (create one in the AgentClash web app), or run `agentclash auth login` in an interactive terminal."
+			nextStep := "Set AGENTCLASH_TOKEN to a CLI token (a logged-in user creates one with `agentclash auth tokens create`), or run `agentclash auth login` in an interactive terminal."
 			if flagForceLogin && rc.Client.Token() != "" {
 				nextStep = "Drop --force to reuse the existing credential, or run `agentclash auth login --force` in an interactive terminal."
 			}
@@ -217,14 +217,15 @@ var authTokensCreateCmd = &cobra.Command{
 
 The raw token is returned once and cannot be shown again. In the default
 output mode the command prints only the token on stdout, so it can be piped
-into a secret store; the token ID and name go to stderr. Use --json to get
-the full response (id, token, name, created_at, expires_at).
+into a secret store; the token ID and name go to stderr. Pass --output table
+in pipelines so a saved "output: json" config cannot change that. Use --json
+to get the full response (id, token, name, created_at).
 
 Set the token as AGENTCLASH_TOKEN where the CLI runs. It acts as you, with
 your organization and workspace access. Revoke it with
 "agentclash auth tokens revoke <token-id>".`,
 	Example: `  agentclash auth tokens create --name github-actions
-  agentclash auth tokens create --name github-actions | gh secret set AGENTCLASH_TOKEN
+  agentclash auth tokens create --name github-actions --output table | gh secret set AGENTCLASH_TOKEN
   agentclash auth tokens create --name ci --json`,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -258,7 +259,9 @@ your organization and workspace access. Revoke it with
 			return rc.Output.PrintRaw(result)
 		}
 
-		fmt.Fprintln(rc.Output.Writer(), token)
+		if _, err := fmt.Fprintln(rc.Output.Writer(), token); err != nil {
+			return fmt.Errorf("writing the new token failed (%w); token %s was created but not delivered, so revoke it with \"agentclash auth tokens revoke\"", err, output.SanitizeLine(str(result["id"])))
+		}
 		rc.Output.PrintSuccess(fmt.Sprintf("Created token %s (%s)", output.SanitizeLine(str(result["id"])), output.SanitizeLine(str(result["name"]))))
 		rc.Output.PrintWarning("This is the only time the token is shown. Store it now, for example as the AGENTCLASH_TOKEN secret in CI.")
 		return nil
