@@ -25,12 +25,12 @@ agentclash auth logout           # delete stored credentials
 ## CLI tokens
 
 ```bash
-agentclash auth tokens create --name github-actions   # prints the new token once
+agentclash auth tokens create --name github-actions --output table   # prints the new token once
 agentclash auth tokens list                           # ID, name, last used, created
 agentclash auth tokens revoke <token-id>
 ```
 
-`tokens create` makes a new CLI token for CI, a coding agent, or another machine. You must already be logged in (`auth login`) or have `AGENTCLASH_TOKEN` set. In the default table output it writes only the raw token to stdout, so you can pipe it straight into a secret store; the token ID and name go to stderr. With `--json` it returns `id`, `token`, `name`, and `created_at`. The raw token (it starts with `clitok_`) is shown once and cannot be read back later. Tokens created this way have no expiry; revoke them when you no longer need them.
+`tokens create` makes a new CLI token for CI, a coding agent, or another machine. You must already be logged in (`auth login`) or have `AGENTCLASH_TOKEN` set. In table output it writes only the raw token to stdout, so you can pipe it straight into a secret store; the token ID and name go to stderr. Add `--output table` when you pipe it, because a saved `output: json` config would otherwise print the whole JSON response. With `--json` it returns `id`, `token`, `name`, and `created_at`. The raw token (it starts with `clitok_`) is shown once and cannot be read back later. Tokens created this way have no expiry; revoke them when you no longer need them.
 
 A CLI token acts as the user who created it, with that user's organization and workspace access. There is no per-workspace or read-only scope today, so create a separate named token for each CI system and revoke it when that system is retired.
 
@@ -39,13 +39,13 @@ A CLI token acts as the user who created it, with that user's organization and w
 The web app has no page for creating tokens. If your installed CLI is older than the release that added `auth tokens create` (`agentclash auth tokens create --help` fails), call the API directly with the token from your own login:
 
 ```bash
-curl -sS -X POST https://api.agentclash.dev/v1/cli-auth/tokens \
-  -H "Authorization: Bearer $(jq -r .token ~/.config/agentclash/credentials.json)" \
+curl -sS --fail-with-body -X POST https://api.agentclash.dev/v1/cli-auth/tokens \
+  -H "Authorization: Bearer $(jq -r .token "${XDG_CONFIG_HOME:-$HOME/.config}/agentclash/credentials.json")" \
   -H "Content-Type: application/json" \
   -d '{"name": "github-actions"}'
 ```
 
-The response is the same JSON object that `tokens create --json` prints.
+The response is the same JSON object that `tokens create --json` prints. `--fail-with-body` (curl 7.76 or later) makes curl exit non-zero on an HTTP error such as 401.
 
 ## Where things are stored
 

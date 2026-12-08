@@ -212,10 +212,10 @@ Each file goes into the repository at the same relative path. `--check-only` lis
 
 The pull request is a draft unless you pass `--draft=false`. After it opens, add the `AGENTCLASH_TOKEN` and `AGENTCLASH_WORKSPACE` repository secrets that the workflow reads, then merge the pull request.
 
-Create the token from a logged-in CLI. In table mode `auth tokens create` prints only the token on stdout, so it can go straight into the GitHub CLI without being shown on screen:
+Create the token from a logged-in CLI. With `--output table`, `auth tokens create` prints only the token on stdout, so it can go straight into the GitHub CLI without being shown on screen. Keep the flag in the pipeline: if your CLI config sets `output: json`, the command would otherwise print the whole JSON response.
 
 ```bash
-agentclash auth tokens create --name github-actions | gh secret set AGENTCLASH_TOKEN --repo acme/support-agent
+agentclash auth tokens create --name github-actions --output table | gh secret set AGENTCLASH_TOKEN --repo acme/support-agent
 gh secret set AGENTCLASH_WORKSPACE --repo acme/support-agent --body "<workspace-id>"
 ```
 

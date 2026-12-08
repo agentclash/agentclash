@@ -9,7 +9,8 @@ This page takes an empty workspace on the hosted backend to a finished eval and 
 You need:
 
 - An AgentClash account. If you do not have one, [sign up free](/auth/login?mode=signup). Signing up and approving the first CLI login happen in a browser; everything after that runs in the terminal.
-- An API key for a model provider. The examples use OpenAI and the model `gpt-4.1`. Any provider the workspace supports works; change `provider_key` and the model ID to match.
+- Admin rights in the workspace. Steps 4 and 5 store a secret and create infrastructure, which only workspace admins (and organization admins) can do. The account that signs up owns its first workspace.
+- An API key for a model provider, exported in your shell as `OPENAI_API_KEY`. The examples use OpenAI and the model `gpt-4.1`. For another provider, change `provider_key`, the secret name, and the model ID; see [Configure Runtime Resources](/docs/guides/configure-runtime-resources) for provider-specific fields such as `base_url` for `custom` endpoints.
 - Node.js with npm, for the install step.
 
 ## 1. Install the CLI
@@ -28,15 +29,15 @@ agentclash auth login --device
 agentclash auth status
 ```
 
-`--device` prints the verification link instead of opening a browser, which suits remote shells. Open the link, approve the login, and the CLI stores a token in `~/.config/agentclash/credentials.json`.
+`--device` prints the verification link instead of opening a browser, which suits remote shells. Open the link, approve the login, and the CLI stores a token in `~/.config/agentclash/credentials.json` (under `$XDG_CONFIG_HOME/agentclash/` when that variable is set).
 
 For CI or an agent that cannot open a browser, a logged-in user creates a token once and hands it over as `AGENTCLASH_TOKEN`:
 
 ```bash
-agentclash auth tokens create --name my-agent
+agentclash auth tokens create --name my-agent --output table
 ```
 
-The command prints only the token on stdout, and the token is shown once. When `AGENTCLASH_TOKEN` is set, no `auth login` is needed. See [Auth and CLI Config](/docs/reference/auth-and-config#cli-tokens) for listing and revoking tokens.
+In table output the command prints only the token on stdout, so it can be piped into a secret store; `--output table` keeps it that way even if you saved `output: json` in your CLI config. The token is shown once. When `AGENTCLASH_TOKEN` is set, no `auth login` is needed. See [Auth and CLI Config](/docs/reference/auth-and-config#cli-tokens) for listing and revoking tokens.
 
 ## 3. Pick a workspace
 
@@ -69,7 +70,7 @@ PROVIDER_ACCOUNT_ID=$(agentclash infra provider-account create --from-file provi
 agentclash infra provider-account models "$PROVIDER_ACCOUNT_ID"
 ```
 
-Every create command in this guide returns the new resource as JSON with its ID in the `id` field. `--json --query '.id'` prints just that value, so you can keep it in a shell variable. Check that `gpt-4.1` appears in the model list; if it does not, use one of the listed IDs in step 7.
+Every create command in this guide returns the new resource as JSON with its ID in the `id` field. `--json --query '.id'` prints just that value, so you can keep it in a shell variable. Check that `gpt-4.1` appears in the model list. If it does not, pick a chat model from the list for step 7; the list can also contain embedding or image models, which cannot run this eval.
 
 ## 5. Create a runtime profile
 
@@ -116,9 +117,18 @@ agentclash deployment create \
   --model gpt-4.1
 ```
 
-## 8. Write and publish a challenge pack
+## 8. Add a challenge pack
 
-A challenge pack holds the tasks, the test cases, and the scoring rules. Scaffold a starter pack, check it, and publish it to the workspace:
+A challenge pack holds the tasks, the test cases, and the scoring rules. On the Free plan, add one from the curated library; publishing a pack you wrote yourself needs a paid plan (Pro, Team, or Enterprise), and on Free `challenge-pack publish` fails with `feature_not_entitled`.
+
+```bash
+agentclash challenge-pack catalog list
+agentclash challenge-pack catalog use json-output-conformance
+```
+
+`json-output-conformance` asks the model to classify a support ticket into a strict JSON schema and scores the answer with deterministic validators, so it needs no sandbox and no judge model. Its input set key is `default`.
+
+On a paid plan you can write your own pack instead:
 
 ```bash
 agentclash challenge-pack init support-eval.yaml
@@ -126,13 +136,13 @@ agentclash challenge-pack validate support-eval.yaml
 agentclash challenge-pack publish support-eval.yaml
 ```
 
-The starter pack has slug `support-eval`, one input set with key `default`, and one case that checks the agent's final output with an exact-match validator. Treat the first result as proof that the pipeline works, then replace the case with your own tasks. [Write a Challenge Pack](/docs/guides/write-a-challenge-pack) covers the format.
+The starter file has slug `support-eval` and one case that expects the exact output `hello`. Its instructions do not tell the model that, so expect the case to fail until you replace it with a real task; pass `--pack support-eval` in the next step. [Write a Challenge Pack](/docs/guides/write-a-challenge-pack) covers the format.
 
 ## 9. Run the eval
 
 ```bash
 agentclash eval start \
-  --pack support-eval \
+  --pack json-output-conformance \
   --input-set default \
   --deployment support-agent-gpt-4-1 \
   --follow
@@ -144,10 +154,11 @@ agentclash eval start \
 
 ```bash
 agentclash eval scorecard
-agentclash baseline set
+agentclash run list
+agentclash baseline set <run-id>
 ```
 
-`eval scorecard` with no argument shows the latest run in the workspace. `baseline set` bookmarks that run, so later `eval scorecard` calls compare new runs against it. [Interpret Results](/docs/guides/interpret-results) explains the scorecard fields.
+`eval scorecard` with no argument shows the most recent run in the workspace. `run list` shows run IDs; `baseline set <run-id>` bookmarks that run, so later `eval scorecard` calls compare new runs against it. Without an argument, `baseline set` uses the only run in the workspace or asks you to pick one, and fails in a script when there are several. [Interpret Results](/docs/guides/interpret-results) explains the scorecard fields.
 
 ## If a step fails
 
