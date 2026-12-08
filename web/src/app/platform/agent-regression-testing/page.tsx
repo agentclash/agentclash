@@ -51,7 +51,7 @@ const faqItems = [
   {
     question: "Does agent regression testing need a sandbox?",
     answer:
-      "For tool-using agents, yes. A regression result is only meaningful if the candidate reruns the task in the same kind of real environment. AgentClash gives every run a fresh Firecracker microVM (via E2B) with real files, shell, and network, so a candidate cannot pass by relying on warm caches or leftover state from a previous run.",
+      "For tool-using agents, yes. A regression result is only meaningful if the candidate reruns the task in the same kind of real environment. AgentClash gives every run a fresh sandbox (a Firecracker microVM via E2B on hosted runs; Docker or Kubernetes when self-hosted) with real files, shell, and network, so a candidate cannot pass by relying on warm caches or leftover state from a previous run.",
   },
   {
     question: "Can AgentClash use production traces or datasets?",
@@ -97,7 +97,7 @@ const gateSignals = [
   "OTel-compatible trace import",
   "Pinned datasets and golden examples",
   "Baseline versus candidate scorecards",
-  "Fresh Firecracker microVM per candidate run (via E2B)",
+  "Fresh sandbox per candidate run (E2B microVM hosted; Docker or Kubernetes self-hosted)",
   "Replay timelines for every failed gate",
   "Artifact checks for files, logs, and evidence",
   "Cost and latency thresholds for production budgets",

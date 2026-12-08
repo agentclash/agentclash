@@ -46,7 +46,7 @@ A clean sandbox boundary makes that diagnosis easier because provider setup and 
 
 The worker picks a sandbox provider from the `SANDBOX_PROVIDER` environment variable:
 
-- `unconfigured` (the default) — Create fails loudly so runs do not silently queue forever. Local stacks that omit E2B/k8s stay explicit about the missing provider.
+- `unconfigured` (the default) — Create fails loudly so runs do not silently queue forever. Local stacks that set no provider (E2B, Docker, or Kubernetes) stay explicit about the missing provider.
 - `e2b` — runs each agent in an E2B sandbox. Requires `E2B_API_KEY` and `E2B_TEMPLATE_ID`. Optional tuning: `E2B_API_BASE_URL` and `E2B_REQUEST_TIMEOUT` (default `30s`).
 - `docker` — local/dev Docker provider (wired through the shared sandbox interface).
 - `kubernetes` — in-cluster Pod + NetworkPolicy sandboxes for self-host fleets. See [Self-host at scale](/docs/fleet/self-host-scale) and the repo doc `docs/deployment/k8s-sandbox.md`.
