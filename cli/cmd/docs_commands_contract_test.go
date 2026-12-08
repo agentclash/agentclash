@@ -69,10 +69,11 @@ func TestQuickstartCoversTheWholeFirstEvalPath(t *testing.T) {
 		"agentclash build version create",
 		"agentclash build version ready",
 		"agentclash deployment create",
-		"agentclash challenge-pack init",
+		"agentclash challenge-pack catalog use",
 		"agentclash challenge-pack publish",
 		"agentclash eval start",
 		"agentclash eval scorecard",
+		"agentclash baseline set",
 	}
 	next := 0
 	for _, cmd := range got {

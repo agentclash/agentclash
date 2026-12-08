@@ -170,6 +170,19 @@ func TestSplitShellSegments(t *testing.T) {
 		"a $(b":               {"b", "a 0"},
 		"a $(b # c":           {"b", "a 0"},
 		"a $":                 {"a $"},
+		// Unquoted escapes and ( ... ) subshell groups.
+		`X=$(a b\) c) ; d`: {`a b\) c`, "X=0", "d"},
+		`a \; b`:           {`a \; b`},
+		`a \`:              {`a \`},
+		"X=$( (a b); c) d": {"a b", "c", "X=0 d"},
+		"(a b) && c":       {"a b", "c"},
+		"(a (b) c)":        {"a", "b", "c"},
+		"a ) b ( c":        {"a ) b", "c"},
+		`X="(a)" ; b`:      {`X="(a)"`, "b"},
+		"X=$(a) (b)":       {"a", "X=0", "b"},
+		"X=$((a) b) c":     {"a", "b", "X=0 c"},
+		"(a $(b) c) d":     {"b", "a 0 c", "d"},
+		`X='a\' ; b`:       {`X='a\'`, "b"},
 	}
 	for in, want := range cases {
 		if got := splitShellSegments(in); !reflect.DeepEqual(got, want) {

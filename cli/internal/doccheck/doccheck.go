@@ -67,16 +67,23 @@ func ExtractCommands(content string) []string {
 // substitution, bare or inside double quotes, becomes its own segment, and
 // the enclosing command sees the placeholder word substitutionPlaceholder in
 // its place, so both ID=$(agentclash build create --json --query .id) and
-// agentclash build get "$(cat id)" are checked.
+// agentclash build get "$(cat id)" are checked. Unquoted ( ... ) subshell
+// groups also split segments, and an unquoted backslash escapes the next
+// character. A substitution or quote that spans several lines (without a
+// trailing backslash) is not followed across lines; such a line is checked
+// as if the substitution closed at the end of the line.
 func splitShellSegments(line string) []string {
 	type enclosing struct {
-		text  string
-		quote byte
+		text   string
+		quote  byte
+		groups int
 	}
 	var (
 		segments []string
 		current  strings.Builder
 		quote    byte
+		// groups counts open ( ... ) subshell groups at the current level.
+		groups int
 		// outer holds the enclosing command for each open $(.
 		outer []enclosing
 	)
@@ -93,15 +100,27 @@ func splitShellSegments(line string) []string {
 		current.WriteString(last.text)
 		current.WriteString(substitutionPlaceholder)
 		quote = last.quote
+		groups = last.groups
 	}
 	for i := 0; i < len(line); i++ {
 		c := line[i]
 		switch {
 		case c == '$' && quote != '\'' && i+1 < len(line) && line[i+1] == '(':
-			outer = append(outer, enclosing{text: current.String(), quote: quote})
+			outer = append(outer, enclosing{text: current.String(), quote: quote, groups: groups})
 			current.Reset()
 			quote = 0
+			groups = 0
 			i++
+		case c == '\\' && quote == 0 && i+1 < len(line):
+			current.WriteByte(c)
+			i++
+			current.WriteByte(line[i])
+		case c == '(' && quote == 0:
+			flush()
+			groups++
+		case c == ')' && quote == 0 && groups > 0:
+			flush()
+			groups--
 		case c == ')' && quote == 0 && len(outer) > 0:
 			closeSubstitution()
 		case quote != 0:
