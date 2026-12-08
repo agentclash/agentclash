@@ -63,7 +63,7 @@ candidate:
     name: pr-candidate
     runtime_profile_id: 00000000-0000-0000-0000-000000000002
     provider_account_id: 00000000-0000-0000-0000-000000000003
-    model: gpt-5.5
+    model: gpt-4.1
 evaluation:
   challenge_pack_version_id: 00000000-0000-0000-0000-000000000005
   input_set_id: 00000000-0000-0000-0000-000000000006
@@ -342,7 +342,7 @@ agentclash ci setup --repo <OWNER>/<REPO> --json
 - Exit `66`: the manifest, an explicit `--workflow` or a `--file` does not exist.
 - Exit `1`: `github_repo_not_installed`, `missing_base_branch` or another HTTP 400 from the server.
 - Exit `75`: `github_app_not_configured`, a 5xx or a timeout. The CLI does not retry the POST. The first call can have opened the pull request, so look for an `agentclash/ci-setup/*` branch in the repository before a second run.
-- After the pull request opens, the workflow needs the `AGENTCLASH_TOKEN` and `AGENTCLASH_WORKSPACE` repository secrets. Tell the user to add them. Do not print tokens.
+- After the pull request opens, the workflow needs the `AGENTCLASH_TOKEN` and `AGENTCLASH_WORKSPACE` repository secrets. Tell the user to add them. A logged-in user creates the token with `agentclash auth tokens create --name github-actions | gh secret set AGENTCLASH_TOKEN --repo <owner/repo>`, which stores it without showing it. Do not print tokens.
 
 ## Failure Modes
 - Missing token or API access: confirm `AGENTCLASH_TOKEN` and hosted API URL.

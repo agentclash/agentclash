@@ -45,7 +45,8 @@ and waits for you to approve the login in your AgentClash instance.
 
 For headless or remote shells, pass --device to print the link without auto-opening.
 Pass --force to create a fresh CLI token even when you are already logged in.
-For CI/CD, set the AGENTCLASH_TOKEN environment variable instead.`,
+For CI/CD, set the AGENTCLASH_TOKEN environment variable instead; create a
+token for it with "agentclash auth tokens create --name <label>".`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		rc := GetRunContext(cmd)
 

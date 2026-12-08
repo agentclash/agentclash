@@ -490,6 +490,7 @@ func renderCISetupPullRequest(rc *RunContext, result, pullRequest map[string]any
 		secretsTarget = repoFullName
 	}
 	rc.Output.PrintDetail("Next", "Add the AGENTCLASH_TOKEN and AGENTCLASH_WORKSPACE secrets that the workflow reads to "+secretsTarget+", then merge the pull request")
+	rc.Output.PrintDetail("Token", "Create the AGENTCLASH_TOKEN value with: agentclash auth tokens create --name github-actions")
 }
 
 func renderCISetupConflicts(rc *RunContext, conflicts []any) {
