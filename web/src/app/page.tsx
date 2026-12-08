@@ -13,6 +13,7 @@ import {
 import { HOME_FAQ } from "@/lib/home-faq";
 import { AGENT_EVALUATION_FEATURES } from "@/lib/seo-features";
 import { isReturningVisitor } from "@/lib/auth/returning";
+import { getLatestCliRelease } from "@/lib/cli-release-source";
 import { markdownAlternate } from "@/lib/seo";
 import HomePage from "./landing";
 
@@ -91,7 +92,7 @@ export default async function RootPage() {
           faqSchema(HOME_FAQ),
         ]}
       />
-      <HomePage returning={returning} />
+      <HomePage returning={returning} cliRelease={getLatestCliRelease()} />
     </>
   );
 }

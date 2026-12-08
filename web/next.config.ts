@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     "/*": [
       "../docs/api-server/openapi.yaml",
       "../cli/cmd/testdata/schema_snapshot.json",
+      "../cli/CHANGELOG.md",
       "../try-cli/demos/*.trycli.yml",
     ],
   },

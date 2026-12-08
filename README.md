@@ -6,6 +6,8 @@ Open-source AI-agent evaluation for real tasks. AgentClash helps teams find wher
 
 [Website](https://www.agentclash.dev) | [Docs](https://www.agentclash.dev/docs) | [Quickstart](https://www.agentclash.dev/docs/getting-started/quickstart) | [Challenge Packs](https://www.agentclash.dev/docs/challenge-packs) | [CI Gates](https://www.agentclash.dev/docs/guides/ci-cd-agent-gates) | [Changelog](https://www.agentclash.dev/changelog)
 
+Latest CLI release: [v3.0.0](https://github.com/agentclash/agentclash/releases/latest), published 2026-11-24. Release notes: [cli/CHANGELOG.md](cli/CHANGELOG.md). <!-- x-release-please-version-date -->
+
 [![npm version](https://img.shields.io/npm/v/agentclash?logo=npm&color=cb3837)](https://www.npmjs.com/package/agentclash)
 [![License: MIT](https://img.shields.io/github/license/agentclash/agentclash?color=blue)](LICENSE)
 [![CLI CI](https://github.com/agentclash/agentclash/actions/workflows/cli.yml/badge.svg)](https://github.com/agentclash/agentclash/actions/workflows/cli.yml)

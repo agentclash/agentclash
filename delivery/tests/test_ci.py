@@ -202,6 +202,17 @@ class CITests(unittest.TestCase):
         self.assertEqual({g for g, required in release.items() if required}, {"cli"})
         mixed = select([".github/.release-please-manifest.json", "delivery/tools.py"])
         self.assertTrue(all(mixed.values()))
+        # Release Please also rewrites the README release line.
+        with_readme = select(
+            [".github/.release-please-manifest.json", "cli/CHANGELOG.md", "README.md"]
+        )
+        self.assertEqual({g for g, required in with_readme.items() if required}, {"cli"})
+
+    def test_readme_selects_cli_checks(self):
+        self.assertEqual(
+            {g for g, required in select(["README.md"]).items() if required}, {"cli"}
+        )
+        self.assertFalse(any(select(["docs/README.md"]).values()))
 
     def test_workflows_outside_the_aws_checks_select_only_platform(self):
         def required(paths, **kwargs):

@@ -67,7 +67,9 @@ def select(paths, force=False, pull_request=False):
             ("scripts/db/", "scripts/deployment/", "scripts/dev/bootstrap")
         ):
             selected["backend"] = selected["images"] = True
-        if path.startswith("cli/"):
+        # cli/release_status_test.go checks the README release line against
+        # the release manifest and cli/CHANGELOG.md.
+        if path.startswith("cli/") or path == "README.md":
             selected["cli"] = True
         if path.startswith(("services/try-cli/", "try-cli/packages/core/")):
             selected["terminal"] = True

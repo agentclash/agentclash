@@ -38,6 +38,12 @@ import {
   renderChangelogMarkdown,
 } from "@/lib/changelog";
 import { PRICING_TIERS } from "@/lib/pricing-data";
+import {
+  CLI_CHANGELOG_URL,
+  cliReleaseSentence,
+  renderCliReleaseMarkdown,
+} from "@/lib/cli-release";
+import { getLatestCliRelease } from "@/lib/cli-release-source";
 import { SEO_PAGE_REGISTRY, type SeoPageConfig } from "@/lib/seo-pages";
 import { SEO_COLLECTION_INTROS } from "@/lib/seo-pages/collections";
 import {
@@ -105,6 +111,8 @@ type StaticPage = {
   priority: number;
   changeFrequency?: "weekly" | "monthly";
   sections: StaticSection[];
+  // Markdown lines computed at render time, appended after the sections.
+  trailingMarkdown?: () => string[];
 };
 
 const DEFAULT_INCLUDE: PublicContentInclusion = {
@@ -157,6 +165,10 @@ const STATIC_PAGES: StaticPage[] = [
         ],
       },
     ],
+    trailingMarkdown: () => {
+      const lines = renderCliReleaseMarkdown(getLatestCliRelease());
+      return lines.length > 0 ? ["## Latest CLI release", "", ...lines] : [];
+    },
   },
   {
     path: "/why",
@@ -484,6 +496,9 @@ function renderStaticPage(page: StaticPage, origin: string): string {
       lines.push(`- [${link.label}](${absoluteHref(link.href, origin)})`);
     }
   }
+
+  const trailing = page.trailingMarkdown?.() ?? [];
+  if (trailing.length > 0) lines.push("", ...trailing);
 
   return lines.join("\n").trim();
 }
@@ -1107,11 +1122,18 @@ const KIND_LABELS: Record<PublicContentKind, string> = {
 
 export function buildPublicLlmsIndex(origin = PUBLIC_ORIGIN): string {
   const items = getAllPublicContent().filter((item) => item.indexable && item.includeIn.llms);
+  const release = getLatestCliRelease();
   const lines = [
     "# AgentClash",
     "",
     "> AgentClash evaluates AI agents on repeatable real tasks, captures replay evidence, and turns failures into regression gates.",
     "",
+    ...(release
+      ? [
+          `${cliReleaseSentence(release)} Release notes: ${CLI_CHANGELOG_URL}`,
+          "",
+        ]
+      : []),
     "Use the exact Markdown URLs below instead of guessing routes. Fetch /llms-full.txt for the bundled static corpus.",
     "",
     "## Core entrypoints",
