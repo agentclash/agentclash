@@ -371,7 +371,10 @@ const BENCHMARK_MEASURES: Array<{
   { key: "correctness", name: "Correctness" },
   { key: "reliability", name: "Reliability" },
   { key: "latency", name: "Latency" },
-  { key: "cost", name: "Cost efficiency score (higher means cheaper)" },
+  {
+    key: "cost",
+    name: "Token efficiency score (higher means fewer tokens; not a dollar cost)",
+  },
   { key: "costPerCorrectUsd", name: "Cost per correct answer" },
 ];
 

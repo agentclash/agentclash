@@ -686,17 +686,45 @@ function formatUsd(value: number | null): string {
   return `$${value.toFixed(2)}`;
 }
 
-// The Markdown export is the Dataset's advertised download, so it carries every
-// column the HTML scoreboard shows. "Cost efficiency" is a 0-1 score where a
-// higher value means a cheaper run; cost per correct answer is in US dollars.
+type BenchmarkTableColumn = {
+  key: Exclude<keyof BenchmarkResult, "model" | "provider" | "rank" | "winner">;
+  header: string;
+  format: (value: number | null) => string;
+};
+
+// "Token efficiency" is a 0-1 score normalized to the leanest run (fewer tokens
+// means a higher score). It is not a dollar figure: a model with a higher
+// per-token price can use fewer tokens and still cost more. Cost per correct
+// answer is the only column in US dollars.
+const BENCHMARK_TABLE_COLUMNS: BenchmarkTableColumn[] = [
+  { key: "composite", header: "Composite", format: formatScore },
+  { key: "correctness", header: "Correctness", format: formatScore },
+  { key: "reliability", header: "Reliability", format: formatScore },
+  { key: "latency", header: "Latency", format: formatScore },
+  { key: "cost", header: "Token efficiency", format: formatScore },
+  { key: "costPerCorrectUsd", header: "Cost per correct (USD)", format: formatUsd },
+];
+
+// The Markdown export is the Dataset's advertised download. It uses the same
+// rule as the HTML scoreboard and the Dataset's variableMeasured: a metric
+// column appears only when at least one row reports a number for it.
 export function benchmarkResultsTable(results: BenchmarkResult[]): string[] {
+  const columns = BENCHMARK_TABLE_COLUMNS.filter(({ key }) =>
+    results.some((row) => Number.isFinite(row[key])),
+  );
+  const headers = ["Rank", "Model", "Provider", ...columns.map((column) => column.header)];
   return [
-    "| Rank | Model | Provider | Composite | Correctness | Reliability | Latency | Cost efficiency | Cost per correct (USD) |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
-    ...results.map(
-      (row) =>
-        `| ${row.rank} | ${row.model} | ${row.provider || "N/A"} | ${formatScore(row.composite)} | ${formatScore(row.correctness)} | ${formatScore(row.reliability)} | ${formatScore(row.latency)} | ${formatScore(row.cost)} | ${formatUsd(row.costPerCorrectUsd)} |`,
-    ),
+    `| ${headers.join(" | ")} |`,
+    `| ${headers.map(() => "---").join(" | ")} |`,
+    ...results.map((row) => {
+      const cells = [
+        String(row.rank),
+        row.model,
+        row.provider || "N/A",
+        ...columns.map((column) => column.format(row[column.key])),
+      ];
+      return `| ${cells.join(" | ")} |`;
+    }),
   ];
 }
 
