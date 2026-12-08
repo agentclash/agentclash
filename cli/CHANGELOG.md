@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.1.1](https://github.com/agentclash/agentclash/compare/v3.1.0...v3.1.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **cli:** order transcript events and CI baselines by time ([f7adb94](https://github.com/agentclash/agentclash/commit/f7adb9401ad2133399b36ecf708e06e30d0c4b35))
+* **cli:** pick the latest run by time, not by timestamp text ([b12cf75](https://github.com/agentclash/agentclash/commit/b12cf759b55ec89926aecfdc5742063882f5e7a5))
+* **cli:** show replay step fields and pick the latest run by time ([8117556](https://github.com/agentclash/agentclash/commit/81175562e557d506172bd40c110e1c2e08be00a2))
+* **cli:** show replay step type and headline in replay get ([20a1620](https://github.com/agentclash/agentclash/commit/20a1620c39896d7a6501d9ba8fb9909e82994836))
+
 ## [3.1.0](https://github.com/agentclash/agentclash/compare/v3.0.0...v3.1.0) (2026-12-08)
 
 
