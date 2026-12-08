@@ -12,6 +12,9 @@ GROUPS = ("backend", "runtime", "cli", "terminal", "frontend", "platform", "imag
 # Release Please writes only the CLI version here. A release PR changes this
 # file and cli/CHANGELOG.md, so it needs the CLI checks, not every group.
 CLI_RELEASE_MANIFEST = ".github/.release-please-manifest.json"
+# cli/release_status_test.go checks that this config keeps the README release
+# line in the Release Please update.
+CLI_RELEASE_CONFIG = ".github/release-please-config.json"
 # The images group takes about 20 minutes. On a pull request, a change to
 # application code only (these suffixes) runs the fast group that compiles
 # and tests that code, not the images group. Dockerfiles, dependency locks,
@@ -32,6 +35,9 @@ def select(paths, force=False, pull_request=False):
     for path in paths:
         if path == CLI_RELEASE_MANIFEST:
             selected["cli"] = True
+            continue
+        if path == CLI_RELEASE_CONFIG:
+            selected["cli"] = selected["platform"] = True
             continue
         # Delivery tests and docs, and workflows that the AWS checks do not
         # use, need only the platform group: it runs the delivery tests and
@@ -67,7 +73,9 @@ def select(paths, force=False, pull_request=False):
             ("scripts/db/", "scripts/deployment/", "scripts/dev/bootstrap")
         ):
             selected["backend"] = selected["images"] = True
-        if path.startswith("cli/"):
+        # cli/release_status_test.go checks the README release line against
+        # the release manifest and cli/CHANGELOG.md.
+        if path.startswith("cli/") or path == "README.md":
             selected["cli"] = True
         if path.startswith(("services/try-cli/", "try-cli/packages/core/")):
             selected["terminal"] = True

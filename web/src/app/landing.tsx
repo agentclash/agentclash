@@ -2,6 +2,8 @@
 
 import { MarketingNavigation } from "@/components/marketing/marketing-navigation";
 import { LANDING_MARKETING_NAV } from "@/lib/marketing-nav";
+import { CliReleaseNote } from "@/components/marketing/cli-release-note";
+import type { CliRelease } from "@/lib/cli-release";
 
 import type React from "react";
 import { useEffect, useRef } from "react";
@@ -1416,8 +1418,10 @@ const LANDING_FEATURES: Array<{
 
 export default function HomePage({
   returning = false,
+  cliRelease = null,
 }: {
   returning?: boolean;
+  cliRelease?: CliRelease | null;
 }) {
   const { user, loading: authLoading } = useAuth();
 
@@ -1554,6 +1558,8 @@ export default function HomePage({
                 />
               </div>
             )}
+
+            {cliRelease && <CliReleaseNote release={cliRelease} />}
           </div>
 
           <div className="flex items-center justify-center">
