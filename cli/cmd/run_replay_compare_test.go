@@ -20,8 +20,8 @@ func TestRunReplayCallsReplayEndpointAndRendersSteps(t *testing.T) {
 				"state":            "ready",
 				"run_agent_status": "completed",
 				"steps": []map[string]any{
-					{"step_type": "model_call", "summary": "Explained the fix"},
-					{"step_type": "tool_call", "summary": "Ran regression tests"},
+					{"type": "model_call", "headline": "Explained the fix"},
+					{"type": "tool_call", "headline": "Ran regression tests"},
 				},
 			})
 		},

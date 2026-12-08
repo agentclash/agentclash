@@ -119,8 +119,10 @@ func executeReplayGet(cmd *cobra.Command, runAgentID string) error {
 			}
 			rows = append(rows, []string{
 				fmt.Sprintf("%d", len(rows)+1),
-				output.SanitizeControl(str(step["step_type"])),
-				truncateRunes(output.SanitizeControl(str(step["summary"])), 80),
+				// The API sends "type" and "headline". "step_type" and
+				// "summary" are the older names, kept for older servers.
+				mapString(step, "type", "step_type"),
+				truncateRunes(mapString(step, "headline", "summary"), 80),
 			})
 		}
 		fmt.Fprintf(rc.Output.Writer(), "\n%s (%d steps)\n\n", output.Bold("Replay Steps"), len(rows))
