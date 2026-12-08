@@ -214,6 +214,12 @@ class CITests(unittest.TestCase):
         )
         self.assertFalse(any(select(["docs/README.md"]).values()))
 
+    def test_release_please_config_selects_cli_checks(self):
+        self.assertEqual(
+            {g for g, required in select([".github/release-please-config.json"]).items() if required},
+            {"cli", "platform"},
+        )
+
     def test_workflows_outside_the_aws_checks_select_only_platform(self):
         def required(paths, **kwargs):
             return {g for g, value in select(paths, **kwargs).items() if value}

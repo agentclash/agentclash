@@ -25,6 +25,8 @@ var (
 	// Same patterns the Release Please generic updater replaces.
 	semverPattern = regexp.MustCompile(`\d+\.\d+\.\d+(-[\w.]+)?(\+[-\w.]+)?`)
 	isoDate       = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
+	// A Markdown h2 is "##" followed by a space, a tab or the end of the line.
+	markdownH2 = regexp.MustCompile(`^##(?:[ \t]|$)`)
 )
 
 type cliRelease struct {
@@ -36,7 +38,7 @@ type cliRelease struct {
 func latestChangelogRelease(changelog string) (cliRelease, error) {
 	for _, line := range strings.Split(changelog, "\n") {
 		line = strings.TrimRight(line, "\r")
-		if !strings.HasPrefix(line, "## ") {
+		if !markdownH2.MatchString(line) {
 			continue
 		}
 		m := changelogReleaseHeading.FindStringSubmatch(line)
@@ -111,8 +113,46 @@ func TestReadmeReleaseMatchesManifestAndChangelog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if readme != changelog {
-		t.Fatalf("README says v%s published %s; cli/CHANGELOG.md says v%s published %s", readme.Version, readme.Date, changelog.Version, changelog.Date)
+	if err := sameRelease(readme, changelog); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// sameRelease compares the README line with the changelog entry. Release
+// Please takes the changelog date and the README date from two separate
+// clock reads, so a run that crosses midnight can leave them one day apart.
+func sameRelease(readme, changelog cliRelease) error {
+	if readme.Version != changelog.Version {
+		return fmt.Errorf("README says v%s; cli/CHANGELOG.md says v%s", readme.Version, changelog.Version)
+	}
+	r, err := time.Parse("2006-01-02", readme.Date)
+	if err != nil {
+		return fmt.Errorf("README release date %q: %v", readme.Date, err)
+	}
+	c, err := time.Parse("2006-01-02", changelog.Date)
+	if err != nil {
+		return fmt.Errorf("changelog release date %q: %v", changelog.Date, err)
+	}
+	if gap := r.Sub(c); gap < -24*time.Hour || gap > 24*time.Hour {
+		return fmt.Errorf("README dates v%s %s; cli/CHANGELOG.md dates it %s", readme.Version, readme.Date, changelog.Date)
+	}
+	return nil
+}
+
+func TestSameRelease(t *testing.T) {
+	base := cliRelease{"3.0.0", "2026-11-24"}
+	for _, ok := range []cliRelease{base, {"3.0.0", "2026-11-25"}, {"3.0.0", "2026-11-23"}} {
+		if err := sameRelease(ok, base); err != nil {
+			t.Errorf("%+v: %v", ok, err)
+		}
+	}
+	for _, bad := range []cliRelease{{"3.0.1", "2026-11-24"}, {"3.0.0", "2026-11-26"}, {"3.0.0", "2026-11-22"}, {"3.0.0", "2026-13-01"}} {
+		if err := sameRelease(bad, base); err == nil {
+			t.Errorf("%+v: want error", bad)
+		}
+	}
+	if err := sameRelease(base, cliRelease{"3.0.0", "bad"}); err == nil {
+		t.Error("bad changelog date: want error")
 	}
 }
 
@@ -150,6 +190,8 @@ func TestLatestChangelogRelease(t *testing.T) {
 		{name: "first heading malformed", in: "## Unreleased\n\n## [2.0.0](https://x) (2026-01-01)\n", wantErr: true},
 		{name: "invalid date", in: "## [2.0.0](https://x) (2026-02-30)\n", wantErr: true},
 		{name: "no heading", in: "# Changelog\n", wantErr: true},
+		{name: "tab h2 counts as first heading", in: "##\tUnreleased\n## [2.0.0](https://x) (2026-01-01)\n", wantErr: true},
+		{name: "bare h2 counts as first heading", in: "##\n## [2.0.0](https://x) (2026-01-01)\n", wantErr: true},
 		{name: "h3 ignored", in: "### [9.9.9](https://x) (2026-01-01)\n## [2.0.0](https://x) (2026-01-01)\n", want: cliRelease{"2.0.0", "2026-01-01"}},
 	}
 	for _, tc := range cases {
@@ -172,7 +214,7 @@ func TestLatestChangelogRelease(t *testing.T) {
 }
 
 func TestReadmeRelease(t *testing.T) {
-	good := "intro\nLatest CLI release: [v3.0.0](https://example.com/releases/latest), published 2026-11-24. <!-- x-release-please-version-date -->\nmore\n"
+	good := "intro\nLatest CLI release: [v3.0.0](https://example.com/releases/latest), dated 2026-11-24 in [cli/CHANGELOG.md](cli/CHANGELOG.md). <!-- x-release-please-version-date -->\nmore\n"
 	got, err := readmeRelease(good)
 	if err != nil {
 		t.Fatal(err)

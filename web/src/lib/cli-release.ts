@@ -35,7 +35,8 @@ function isCalendarDate(year: number, month: number, day: number): boolean {
  * an older release as the latest.
  */
 export function parseLatestCliRelease(markdown: string): CliRelease | null {
-  const heading = markdown.split(/\r?\n/).find((line) => line.startsWith("## ")) ?? "";
+  // A Markdown h2 is "##" followed by a space, a tab or the end of the line.
+  const heading = markdown.split(/\r?\n/).find((line) => /^##(?:[ \t]|$)/.test(line)) ?? "";
   const match = RELEASE_HEADING.exec(heading);
   if (!match) return null;
   const [, linkedVersion, bareVersion, year, month, day] = match;
@@ -51,7 +52,7 @@ export function cliReleaseTagUrl(release: CliRelease): string {
 }
 
 export function cliReleaseSentence(release: CliRelease): string {
-  return `Latest CLI release: v${release.version}, published ${release.date}.`;
+  return `Latest CLI release: v${release.version}, dated ${release.date} in the CLI changelog.`;
 }
 
 export function renderCliReleaseMarkdown(release: CliRelease | null): string[] {

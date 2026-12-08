@@ -19,22 +19,24 @@ export function readLatestCliRelease(file: string): CliRelease | null {
 }
 
 /**
- * Returns a memoized reader for one changelog file. A missing or unparsable
- * file is logged once and yields null, so pages omit the release line rather
- * than show a stale one.
+ * Returns a reader for one changelog file that caches a successful parse. A
+ * missing or unparsable file yields null, so pages omit the release line
+ * rather than show a stale one; the next call tries again. The first failure
+ * is logged.
  */
 export function cliReleaseLoader(file: string): () => CliRelease | null {
-  let cached: { value: CliRelease | null } | undefined;
+  let cached: CliRelease | null = null;
+  let logged = false;
   return () => {
-    if (cached) return cached.value;
-    const value = readLatestCliRelease(file);
-    if (value === null) {
+    if (cached) return cached;
+    cached = readLatestCliRelease(file);
+    if (cached === null && !logged) {
+      logged = true;
       console.error(
         JSON.stringify({ level: "error", event: "cli_release_unavailable", path: file }),
       );
     }
-    cached = { value };
-    return value;
+    return cached;
   };
 }
 

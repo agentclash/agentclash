@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import fc from "fast-check";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -49,6 +50,13 @@ describe("parseLatestCliRelease", () => {
     expect(
       parseLatestCliRelease("## Unreleased\n\n## [2.0.0](https://x) (2026-01-01)\n"),
     ).toBeNull();
+  });
+
+  it.each([
+    ["a tab", "##\tUnreleased\n## [2.0.0](https://x) (2026-01-01)\n"],
+    ["nothing", "##\n## [2.0.0](https://x) (2026-01-01)\n"],
+  ])("treats ## followed by %s as the first h2", (_name, input) => {
+    expect(parseLatestCliRelease(input)).toBeNull();
   });
 
   it("ignores h3 headings that look like releases", () => {
@@ -147,12 +155,12 @@ describe("release formatting", () => {
     expect(cliReleaseTagUrl(release)).toBe(
       "https://github.com/agentclash/agentclash/releases/tag/v3.0.0",
     );
-    expect(cliReleaseSentence(release)).toBe("Latest CLI release: v3.0.0, published 2026-11-24.");
+    expect(cliReleaseSentence(release)).toBe("Latest CLI release: v3.0.0, dated 2026-11-24 in the CLI changelog.");
   });
 
   it("renders Markdown with release, changelog and releases links", () => {
     expect(renderCliReleaseMarkdown(release)).toEqual([
-      "Latest CLI release: v3.0.0, published 2026-11-24. Install it with `npm i -g agentclash`.",
+      "Latest CLI release: v3.0.0, dated 2026-11-24 in the CLI changelog. Install it with `npm i -g agentclash`.",
       "",
       "- [Release v3.0.0](https://github.com/agentclash/agentclash/releases/tag/v3.0.0)",
       `- [CLI changelog](${CLI_CHANGELOG_URL})`,
@@ -165,10 +173,10 @@ describe("release formatting", () => {
     const html = renderToStaticMarkup(<CliReleaseNote release={release} />);
     expect(html).toContain('href="https://github.com/agentclash/agentclash/releases/tag/v3.0.0"');
     expect(html).toContain(">v3.0.0</a>");
-    expect(html).toContain('<time dateTime="2026-11-24">2026-11-24</time>');
+    expect(html).toContain('<time dateTime="2026-11-24" class="whitespace-nowrap">2026-11-24</time>');
     expect(html).toContain(`href="${CLI_CHANGELOG_URL}"`);
     expect(html).toContain("Latest CLI release: <a");
-    expect(html).toContain("</a>, published <time");
+    expect(html).toContain("</a>, dated <time");
   });
 });
 
@@ -200,7 +208,25 @@ describe("repository release data", () => {
     expect(readLatestCliRelease(path.join(REPO_ROOT, "does-not-exist.md"))).toBeNull();
   });
 
-  it("logs a missing changelog once and caches the null result", () => {
+  it("retries after a failed read and caches the first successful parse", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "cli-release-"));
+    const file = path.join(dir, "CHANGELOG.md");
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const load = cliReleaseLoader(file);
+      expect(load()).toBeNull();
+      writeFileSync(file, "## [4.0.0](https://x) (2027-01-02)\n");
+      expect(load()).toEqual({ version: "4.0.0", date: "2027-01-02" });
+      writeFileSync(file, "## [5.0.0](https://x) (2027-02-03)\n");
+      expect(load()).toEqual({ version: "4.0.0", date: "2027-01-02" });
+      expect(error).toHaveBeenCalledTimes(1);
+    } finally {
+      error.mockRestore();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("logs a missing changelog only once", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       const missing = path.join(REPO_ROOT, "does-not-exist.md");
@@ -230,7 +256,7 @@ describe("repository release data", () => {
 
   it("puts the release in llms.txt, llms-full.txt and the homepage Markdown", () => {
     const release = getLatestCliRelease();
-    const sentence = `Latest CLI release: v${release?.version}, published ${release?.date}.`;
+    const sentence = `Latest CLI release: v${release?.version}, dated ${release?.date} in the CLI changelog.`;
     const llms = buildPublicLlmsIndex("https://www.agentclash.dev");
     expect(llms).toContain(`${sentence} Release notes: ${CLI_CHANGELOG_URL}\n\nUse the exact Markdown URLs`);
     expect(llms.indexOf(sentence)).toBeLessThan(llms.indexOf("## Core entrypoints"));
