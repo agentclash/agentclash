@@ -1,92 +1,187 @@
 ---
 title: Hosted Quickstart
-description: Validate the CLI against the hosted production backend, set a workspace, and get to your first runnable command in a few minutes.
-dateModified: 2026-12-02
+description: "Go from npm install to a scored eval on the hosted backend in one page: log in, create a build and deployment, publish a challenge pack, run it, and read the scorecard."
+dateModified: 2026-12-07
 ---
 
-This path is for people changing the CLI or trying the product without booting the whole stack locally.
+This page takes an empty workspace on the hosted backend to a finished eval and a scorecard. Every step uses the `agentclash` CLI, and each command prints the ID the next step needs, so a person or a coding agent can run it top to bottom.
 
-The hosted backend needs an AgentClash account. If you do not have one yet, [sign up free](/auth/login?mode=signup) — the CLI login in step 2 uses the same account.
+You need:
 
-<Callout type="note">
-  You do not need a seeded workspace to finish this. If yours has no challenge
-  packs yet, author your first one in step 4 with `challenge-pack init`.
-  `eval start` also needs an agent deployment, which you set up once in the web
-  app — until then, stop after `challenge-pack publish`; you have still
-  verified auth, connectivity, and workspace selection.
-</Callout>
+- An AgentClash account. If you do not have one, [sign up free](/auth/login?mode=signup). Signing up and approving the first CLI login happen in a browser; everything after that runs in the terminal.
+- Admin rights in the workspace. Steps 4 and 5 store a secret and create infrastructure, which only workspace admins (and organization admins) can do. The account that signs up owns its first workspace.
+- An API key for a model provider, exported in your shell as `OPENAI_API_KEY`. The examples use OpenAI and the model `gpt-4.1`. For another provider, change `provider_key`, the secret name, and the model ID; see [Configure Runtime Resources](/docs/guides/configure-runtime-resources) for provider-specific fields such as `base_url` for `custom` endpoints.
+- Node.js with npm, for the install step.
 
 ## 1. Install the CLI
 
 ```bash
 npm i -g agentclash
+agentclash version
 ```
 
-## 2. Point the CLI at production and log in
+Released binaries talk to `https://api.agentclash.dev` by default. Set `AGENTCLASH_API_URL` only when you want a different backend.
+
+## 2. Log in
 
 ```bash
-export AGENTCLASH_API_URL="https://api.agentclash.dev"
 agentclash auth login --device
+agentclash auth status
 ```
 
-Use `--device` when you are in a remote shell or do not want the CLI to open a browser automatically.
+`--device` prints the verification link instead of opening a browser, which suits remote shells. Open the link, approve the login, and the CLI stores a token in `~/.config/agentclash/credentials.json` (under `$XDG_CONFIG_HOME/agentclash/` when that variable is set).
 
-## 3. Link a workspace
+For CI or an agent that cannot open a browser, a logged-in user creates a token once and hands it over as `AGENTCLASH_TOKEN`:
+
+```bash
+agentclash auth tokens create --name my-agent --output table
+```
+
+In table output the command prints only the token on stdout, so it can be piped into a secret store; `--output table` keeps it that way even if you saved `output: json` in your CLI config. The token is shown once. When `AGENTCLASH_TOKEN` is set, no `auth login` is needed. See [Auth and CLI Config](/docs/reference/auth-and-config#cli-tokens) for listing and revoking tokens.
+
+## 3. Pick a workspace
 
 ```bash
 agentclash link
 ```
 
-The CLI resolves the API base URL in this order:
+`link` saves the workspace as your default and its organization as your default organization, so later commands do not need `--workspace`. With one workspace it picks that one. With several it shows a list in an interactive terminal; in a script, pass the workspace ID, slug, or exact name, as in `agentclash link <workspace-id>`. In CI, set `AGENTCLASH_WORKSPACE` to the workspace ID instead.
 
-```text
---api-url > AGENTCLASH_API_URL > saved user config > built-in default
-```
+## 4. Connect a model provider
 
-The built-in default depends on how the CLI was built: released binaries (what `npm i -g agentclash` installs) default to `https://api.agentclash.dev`, while source builds (`go run .` / `make build`) default to `http://localhost:8080`. Because this quickstart uses the released npm binary, you only need the `AGENTCLASH_API_URL` export above if you want to override that default.
-
-`agentclash link` saves the selected workspace in user config so later commands do not need raw IDs by default.
-
-## 4. Choose your next path
+Store the provider key as a workspace secret, then create a provider account that points at it:
 
 ```bash
-agentclash doctor
-agentclash eval start --help
+printf '%s' "$OPENAI_API_KEY" | agentclash secret set OPENAI_API_KEY
 ```
 
-If the workspace is already seeded with challenge packs and agent deployments, create and follow a run:
+`provider-account.json`:
+
+```json
+{
+  "provider_key": "openai",
+  "name": "OpenAI",
+  "credential_reference": "workspace-secret://OPENAI_API_KEY"
+}
+```
 
 ```bash
-agentclash eval start --follow
+PROVIDER_ACCOUNT_ID=$(agentclash infra provider-account create --from-file provider-account.json --json --query '.id')
+agentclash infra provider-account models "$PROVIDER_ACCOUNT_ID"
 ```
 
-If the workspace is empty, scaffold a starter pack first:
+Every create command in this guide returns the new resource as JSON with its ID in the `id` field. `--json --query '.id'` prints just that value, so you can keep it in a shell variable. Check that `gpt-4.1` appears in the model list. If it does not, pick a chat model from the list for step 7; the list can also contain embedding or image models, which cannot run this eval.
+
+## 5. Create a runtime profile
+
+A runtime profile sets the execution target and limits for a deployment.
+
+`runtime-profile.json`:
+
+```json
+{
+  "name": "default-native",
+  "execution_target": "native",
+  "max_iterations": 24,
+  "max_tool_calls": 32,
+  "step_timeout_seconds": 120,
+  "run_timeout_seconds": 1800
+}
+```
+
+```bash
+RUNTIME_PROFILE_ID=$(agentclash infra runtime-profile create --from-file runtime-profile.json --json --query '.id')
+```
+
+## 6. Create an agent build and a ready version
+
+A build is the agent definition. A version is one snapshot of it, and only a version marked ready can be deployed. The `honest-agent` template fills in a working spec; run `agentclash build version templates` to see the others.
+
+```bash
+BUILD_ID=$(agentclash build create --name support-agent --json --query '.id')
+VERSION_ID=$(agentclash build version create "$BUILD_ID" --template honest-agent --json --query '.id')
+agentclash build version ready "$VERSION_ID"
+```
+
+## 7. Create a deployment
+
+A deployment ties the ready version to a runtime profile, a provider account, and a model. Evals run against deployments.
+
+```bash
+agentclash deployment create \
+  --name support-agent-gpt-4-1 \
+  --agent-build-id "$BUILD_ID" \
+  --build-version-id "$VERSION_ID" \
+  --runtime-profile-id "$RUNTIME_PROFILE_ID" \
+  --provider-account-id "$PROVIDER_ACCOUNT_ID" \
+  --model gpt-4.1
+```
+
+## 8. Add a challenge pack
+
+A challenge pack holds the tasks, the test cases, and the scoring rules. On the Free plan, add one from the curated library; publishing a pack you wrote yourself needs a paid plan (Pro, Team, or Enterprise), and on Free `challenge-pack publish` fails with `feature_not_entitled`.
+
+```bash
+agentclash challenge-pack catalog list
+agentclash challenge-pack catalog use json-output-conformance
+```
+
+`json-output-conformance` asks the model to classify a support ticket into a strict JSON schema and scores the answer with deterministic validators, so it needs no sandbox and no judge model. Its input set key is `default`.
+
+On a paid plan you can write your own pack instead:
 
 ```bash
 agentclash challenge-pack init support-eval.yaml
 agentclash challenge-pack validate support-eval.yaml
 agentclash challenge-pack publish support-eval.yaml
-agentclash eval start --follow
-agentclash baseline set
-agentclash eval scorecard
 ```
 
-The last three commands also need an agent deployment, which `challenge-pack init` does not scaffold. A deployment sits on top of an agent build with a ready build version. Create them with `agentclash build create --name <name>`, `agentclash build version create <buildId> --template <template-key>` (or `--spec-file`), and `agentclash build version ready <versionId>`, or use the web app under **Builds**. Then wire up the deployment under **Deployments** (or with `agentclash deployment create`) (see [Agents and Deployments](/docs/concepts/agents-and-deployments) for the model, and [Configure Runtime Resources](/docs/guides/configure-runtime-resources) for the CLI equivalent, which assumes the build already exists, so create one first). Until a deployment exists, stop after `challenge-pack publish`: `eval start` fails with `no deployments found in workspace`.
+The starter file has slug `support-eval` and one case that expects the exact output `hello`. Its instructions do not tell the model that, so expect the case to fail until you replace it with a real task; pass `--pack support-eval` in the next step. [Write a Challenge Pack](/docs/guides/write-a-challenge-pack) covers the format.
 
-## Verification
+## 9. Run the eval
 
-You should now have:
+```bash
+agentclash eval start \
+  --pack json-output-conformance \
+  --input-set default \
+  --deployment support-agent-gpt-4-1 \
+  --follow
+```
 
-- a valid CLI login
-- a default workspace linked locally
-- a working connection to the hosted API
-- either a created run or enough context to see what the workspace is missing
-- a clear next step: publish a challenge pack, start an eval, or save a baseline
+`--follow` streams run events until the run finishes. Without the flags, `eval start` picks the only pack and deployment in the workspace, or asks you to choose when there are several. Pass them explicitly in scripts and CI, where the CLI cannot prompt.
+
+## 10. Read the scorecard
+
+```bash
+agentclash eval scorecard
+agentclash run list
+agentclash baseline set <run-id>
+```
+
+`eval scorecard` with no argument shows the most recent run in the workspace. `run list` shows run IDs; `baseline set <run-id>` bookmarks that run, so later `eval scorecard` calls compare new runs against it. Without an argument, `baseline set` uses the only run in the workspace or asks you to pick one, and fails in a script when there are several. [Interpret Results](/docs/guides/interpret-results) explains the scorecard fields.
+
+## If a step fails
+
+```bash
+agentclash doctor
+```
+
+`doctor` checks auth, the linked workspace, packs, and deployments, and exits non-zero when something is missing. Common causes:
+
+- `eval start` reports `no deployments found in workspace`: step 7 did not succeed, or the CLI is pointed at a different workspace than the one you linked.
+- `build version ready` fails: run `agentclash build version validate "$VERSION_ID"` to see what the version is missing.
+- The run fails on the first model call: run `agentclash infra provider-account test "$PROVIDER_ACCOUNT_ID"` to check the stored key.
+
+## Next steps
+
+- Gate pull requests on the same eval: [CI/CD agent gates](/docs/guides/ci-cd-agent-gates).
+- Compare two deployments: create a second deployment with another model and pass `--deployment` twice to `eval start`.
+- Understand the resources you just created: [Agents and Deployments](/docs/concepts/agents-and-deployments) and [Configure Runtime Resources](/docs/guides/configure-runtime-resources).
 
 ## See also
 
 - [Self-Host](/docs/getting-started/self-host)
 - [Runs and Evals](/docs/concepts/runs-and-evals)
 - [CLI Reference](/docs/reference/cli)
-- [Datasets overview](/docs/guides/datasets-overview)
+- [Auth and CLI Config](/docs/reference/auth-and-config)
 - [Multi-turn packs](/docs/challenge-packs/multi-turn)

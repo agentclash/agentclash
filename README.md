@@ -148,7 +148,7 @@ Use the bundled GitHub Action when you want PR comments and uploaded artifacts:
     workspace: ${{ secrets.AGENTCLASH_WORKSPACE }}
 ```
 
-`AGENTCLASH_TOKEN` is the automation token used by CI. `AGENTCLASH_WORKSPACE` is the workspace ID that should own the run and artifacts. For local CLI sessions, `agentclash link` can save the workspace; CI should pass both values explicitly through repository or organization secrets.
+`AGENTCLASH_TOKEN` is the automation token used by CI. Create one from a logged-in CLI with `agentclash auth tokens create --name github-actions`; it is shown once. `AGENTCLASH_WORKSPACE` is the workspace ID that should own the run and artifacts. For local CLI sessions, `agentclash link` can save the workspace; CI should pass both values explicitly through repository or organization secrets.
 
 API URL resolution order is:
 
