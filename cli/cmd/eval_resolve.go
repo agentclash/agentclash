@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -82,6 +83,24 @@ type runWorkflowSummary struct {
 	OfficialPackMode       string `json:"official_pack_mode"`
 	CreatedAt              string `json:"created_at"`
 	FinishedAt             string `json:"finished_at"`
+}
+
+// runCreatedNewer reports whether run a was created after run b. It compares
+// parsed times because RFC 3339 text does not sort by time: the API trims
+// trailing zeros from fractional seconds, so "10:00:00.5Z" sorts before
+// "10:00:00Z" as text. A run whose created_at parses sorts before one whose
+// does not; two unparsable values keep text order.
+func runCreatedNewer(a, b runWorkflowSummary) bool {
+	aTime, aErr := time.Parse(time.RFC3339Nano, a.CreatedAt)
+	bTime, bErr := time.Parse(time.RFC3339Nano, b.CreatedAt)
+	switch {
+	case aErr == nil && bErr == nil:
+		return aTime.After(bTime)
+	case aErr == nil || bErr == nil:
+		return aErr == nil
+	default:
+		return a.CreatedAt > b.CreatedAt
+	}
 }
 
 type runAgentWorkflowSummary struct {
@@ -621,7 +640,7 @@ func resolveRunSummary(cmd *cobra.Command, rc *RunContext, workspaceID, selector
 		// not silently flip "latest run" semantics for `eval scorecard` or
 		// the post-`eval start --follow` summary.
 		sort.SliceStable(runs, func(i, j int) bool {
-			return runs[i].CreatedAt > runs[j].CreatedAt
+			return runCreatedNewer(runs[i], runs[j])
 		})
 		return runs[0], nil
 	}
