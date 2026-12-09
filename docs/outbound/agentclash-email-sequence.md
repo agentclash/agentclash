@@ -36,9 +36,11 @@ Map these tokens to the actual Instantly fields and check a rendered sample befo
 
 ## Subject lines
 
+Send follow-ups as replies in the Day 1 thread. Use the listed subject only if you need to start a new thread. Let the mail client add any reply prefix when threading.
+
 - release checks for {{agent}}
 - {{workflow}} regressions
-- one failure → one gate
+- a release check for one failure
 - before the next model or tool change
 - {{agent}} release criteria
 - testing {{workflow}}
@@ -65,6 +67,8 @@ Subject: release checks for {{agent}}
 
 ### Day 4
 
+Subject: three cases to test
+
 > I could sketch three ways {{workflow}} might fail and put them in a one-page eval map.
 >
 > Want me to send it?
@@ -76,6 +80,8 @@ Subject: release checks for {{agent}}
 > Reply “opt out” and I’ll stop emailing you.
 
 ### Day 8
+
+Subject: comparing two agent builds
 
 > One useful test may be comparing your current setup and a candidate under the same tools and time budget, then measuring completion, cost, latency, and recovery.
 >
@@ -89,6 +95,8 @@ Subject: release checks for {{agent}}
 
 ### Day 13
 
+Subject: who owns release checks?
+
 > You may already have tracing. The narrower gap I’m testing is whether a known failure can become a permanent release check instead of another dashboard event.
 >
 > Is that owned by you or someone in engineering?
@@ -100,6 +108,8 @@ Subject: release checks for {{agent}}
 > Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
+
+Subject: before a model migration
 
 > I’ll close this out.
 >
@@ -133,6 +143,8 @@ Subject: {{agent}} release gate
 
 ### Day 4
 
+Subject: what the gate should check
+
 > For {{workflow}}, I would initially gate on:
 >
 > - successful completion,
@@ -150,6 +162,8 @@ Subject: {{agent}} release gate
 
 ### Day 8
 
+Subject: where to start the eval
+
 > I’d start the eval design with a callable entry point, starting state, permitted tools, and success criteria. We’d check whether your setup is supported before planning a run.
 >
 > Is {{workflow}} the right boundary to evaluate?
@@ -162,6 +176,8 @@ Subject: {{agent}} release gate
 
 ### Day 13
 
+Subject: maintaining the release gate
+
 > Building the domain tests internally makes sense. The build-versus-buy question is whether your team also wants to maintain isolated execution, comparable replays, artifacts, scoring orchestration, and CI plumbing.
 >
 > Is that already standardized internally?
@@ -173,6 +189,8 @@ Subject: {{agent}} release gate
 > Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
+
+Subject: before the next rollout
 
 > Closing the loop. The next useful time to revisit is usually before a model migration, large customer rollout, or when a production failure needs to become a permanent test.
 >
@@ -202,6 +220,8 @@ Subject: baseline vs candidate for {{agent}}
 
 ### Day 4
 
+Subject: an eval scorecard
+
 > Three axes I would avoid collapsing into one score for {{agent}}:
 >
 > - task completion,
@@ -218,6 +238,8 @@ Subject: baseline vs candidate for {{agent}}
 
 ### Day 8
 
+Subject: cases for the first eval
+
 > A practical first dataset is usually known failures plus a few high-value happy paths—not hundreds of synthetic prompts.
 >
 > Do you currently promote production failures into your offline evaluation set?
@@ -230,6 +252,8 @@ Subject: baseline vs candidate for {{agent}}
 
 ### Day 13
 
+Subject: testing for a known regression
+
 > The strongest signal is whether an intentionally introduced regression is caught before release. That can make a two-week POC objectively pass or fail.
 >
 > Is there one recent failure you would use for that test?
@@ -241,6 +265,8 @@ Subject: baseline vs candidate for {{agent}}
 > Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
+
+Subject: after a model or tool change
 
 > I’ll stop here. If you revisit your evaluation stack around a model or tool change, the offer remains one workflow, two configurations, and a pre-agreed release decision.
 >
@@ -270,6 +296,8 @@ Subject: three cases for {{workflow}}
 
 ### Day 4
 
+Subject: what goes into one case
+
 > I could draft one case with a starting state, an expected result, and a relevant limit.
 >
 > Want me to send a draft?
@@ -281,6 +309,8 @@ Subject: three cases for {{workflow}}
 > Reply “opt out” and I’ll stop emailing you.
 
 ### Day 8
+
+Subject: checking the state after a tool call
 
 > Are you evaluating final answers only, or also the tool path and generated artifacts?
 >
@@ -294,6 +324,8 @@ Subject: three cases for {{workflow}}
 
 ### Day 13
 
+Subject: a case from a known failure
+
 > I can also turn one existing failure trace into a proposed permanent regression case. Redacted data is fine.
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
@@ -303,6 +335,8 @@ Subject: three cases for {{workflow}}
 > Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
+
+Subject: after the next tool change
 
 > Closing this thread. I’ll keep the challenge-pack idea for the next major model or tool change.
 >
