@@ -347,7 +347,7 @@ Before proposing a run or a CI gate, confirm runtime compatibility, agreed test 
 
 ## Sending volume and timing
 
-Recommended initial operating range:
+Use the volume figures below for planning. Set the starting volume based on mailbox readiness and adjust it as you monitor bounces.
 
 - 20–35 new emails per day.
 - 10–20 follow-ups per day.
@@ -357,7 +357,7 @@ Recommended initial operating range:
 - Recycle a qualified but inactive account after 60–90 days or when a new trigger appears.
 - Stop immediately after an opt-out, negative request, or clear disqualification.
 
-Predictable Revenue’s current field guide places personalized outbound around 25–75 activities daily, depending on depth, which is consistent with this lower-volume technical motion. ([Predictable Revenue](https://predictablerevenue.com/field-guide/?utm_source=chatgpt.com))
+Predictable Revenue’s current field guide places personalized outbound around 25–75 activities daily, depending on depth, which is consistent with this lower-volume technical motion. ([Predictable Revenue](https://predictablerevenue.com/field-guide/))
 
 ## Deliverability basics
 
@@ -376,7 +376,7 @@ Before launch, confirm the sending mailbox and domain, the postal address, and w
 - Do not use misleading reply-chain subjects.
 - Do not obsess over open rate; delivered, replied, positive, and meeting metrics are more useful.
 
-Google recommends SPF, DKIM, and DMARC authentication; Yahoo also requires authentication and alignment for bulk senders. The US FTC requires accurate commercial email details, a valid postal address, a functional opt-out, and honoring opt-outs within ten business days. UK ICO guidance distinguishes corporate subscribers under PECR but still requires transparent identity and an opt-out, while personal-data processing remains subject to data-protection obligations. This is operational guidance, not legal advice. ([Google Workspace Help](https://knowledge.workspace.google.com/admin/security/set-up-spf?utm_source=chatgpt.com))
+Google recommends SPF, DKIM, and DMARC authentication; Yahoo also requires authentication and alignment for bulk senders. The US FTC requires accurate commercial email details, a valid postal address, a functional opt-out, and honoring opt-outs within ten business days. UK ICO guidance distinguishes corporate subscribers under PECR but still requires transparent identity and an opt-out, while personal-data processing remains subject to data-protection obligations. This is operational guidance, not legal advice. ([Google Workspace Help](https://knowledge.workspace.google.com/admin/security/set-up-spf))
 
 ---
 
