@@ -32,7 +32,7 @@ Source: Notion "AgentClash customer-acquisition playbook" (https://app.notion.co
 | `{{senderTitle}}` | Every cold email | Sender’s title at AgentClash |
 | `{{postalAddress}}` | Every cold email | Verified business mailing address |
 
-Map these tokens to the actual Instantly fields and check a rendered sample before sending. Hold any touch with a blank or unverified field.
+Map these tokens to the actual Instantly fields and check a rendered sample before sending. Hold any touch with a blank or unverified field. The only exception is a blank first name, where you may use a neutral greeting if you keep the specific observation in the Day 1 opener.
 
 ## Subject lines
 
@@ -384,7 +384,7 @@ Google recommends SPF, DKIM, and DMARC authentication; Yahoo also requires authe
 
 ## Connection request
 
-> Your Saw {{recentChange}}. I work on release checks for tool-using agents. Open to connecting?
+> Saw {{recentChange}}. I work on release checks for tool-using agents. Open to connecting?
 
 ## After acceptance
 
