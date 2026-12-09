@@ -456,14 +456,19 @@ Do not send identical messages to multiple people at the same account.
 
 ## Positive-reply response
 
-> Useful. Two things will help me make this relevant:
->
-> 1. What real action does the agent take?
-> 2. How do you decide a model, prompt, or tool change is safe today?
->
-> I can walk through a proposed ten-case evaluation in 20 minutes. Tuesday 2:00 PM or Wednesday 11:00 AM PT?
+Pause the automated sequence on any reply. Handle interested and wrong-person replies individually, stop outreach on declines and opt-outs, and keep out-of-office replies paused for review.
 
-Do not reply with only a calendar link.
+If the promised artifact is ready, include it in the reply and name it as you did in the original offer.
+
+> Thanks. Here’s the draft outline I mentioned.
+>
+> Happy to talk it through if that would help.
+
+If you need context to prepare it, offer to send it in the thread and ask only for the missing detail. For example, when the task is unclear:
+
+> Thanks. I can draft the outline and send it here. What action should the case cover?
+
+If they ask for a call, offer current times with an explicit time zone.
 
 ## Discovery-call structure
 
