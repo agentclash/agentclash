@@ -1,6 +1,16 @@
 export const NEGOTIATED_MARKDOWN_HEADER = "x-agentclash-negotiated-markdown";
 export const CANONICAL_PATH_HEADER = "x-agentclash-canonical-path";
 
+// Third-party Cloudflare Workers/Pages proxies that republish this site as an
+// indexable copy. Cloudflare stamps every Worker subrequest with `cf-worker:
+// <worker host>` and the Worker cannot remove it, so it reliably identifies them.
+const BLOCKED_MIRROR_WORKERS = new Set(["kelaenderkoe.pages.dev"]);
+
+export function isBlockedMirrorRequest(headers: Headers): boolean {
+  const worker = headers.get("cf-worker")?.trim().toLowerCase();
+  return worker !== undefined && BLOCKED_MIRROR_WORKERS.has(worker);
+}
+
 export function withoutInternalNegotiationHeaders(headers: Headers): Headers {
   const sanitized = new Headers(headers);
   sanitized.delete(NEGOTIATED_MARKDOWN_HEADER);
