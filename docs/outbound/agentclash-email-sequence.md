@@ -397,7 +397,7 @@ Google recommends SPF, DKIM, and DMARC authentication; Yahoo also requires authe
 
 ## Connection request
 
-> Your {{recentChange}} caught my attention. I work on real-task release checks for tool-using agents. Curious how your team decides one build is safer than the previous one.
+> Your Saw {{recentChange}}. I work on release checks for tool-using agents. Open to connecting?
 
 ## After acceptance
 
@@ -405,7 +405,7 @@ Google recommends SPF, DKIM, and DMARC authentication; Yahoo also requires authe
 
 ## DM without pitching immediately
 
-> Have you found final-outcome checks sufficient, or do you also evaluate the tool path and intermediate state? We keep seeing agents reach a plausible answer while leaving the environment wrong.
+> When an agent changes a record, it can report success even if the update failed. Do you check the record after the run?
 
 ## Replying to a post
 
@@ -413,17 +413,17 @@ Bad:
 
 > Great post! AgentClash can help.
 
-Good:
+If the post discusses failure recovery, refer to a specific point it makes and ask a short follow-up.
 
-> The recovery point is interesting. Do you rerun the same failed workflow after each model or tool change, or is the evaluation currently based mainly on production traces?
+> Your point about retrying failed tool calls caught my eye. Do you rerun those cases after a model change?
 
 ## No-reply follow-up
 
-> I may have guessed the ownership incorrectly. Who owns release criteria for {{agent}}: the AI platform team, the product team, or engineering?
+> If a model upgrade is coming up, I can outline how to compare it with your current setup. Would that help?
 
 ## Approaching a founder
 
-> The business-level question I’m trying to answer is whether {{companyName}} can increase agent shipping velocity without repeatedly reintroducing customer-facing failures. Would a ten-case outline for {{workflow}} be useful?
+> A model or tool update can bring back a customer-facing failure. Would a ten-case release-check outline for {{workflow}} be useful?
 
 ## Approaching a technical employee
 
@@ -431,19 +431,21 @@ Good:
 
 ## Asking for the right person
 
-> I may have the ownership wrong. Who owns evals and release criteria for {{agent}}—AI platform, applied AI, or the product engineering team?
+> Who owns release checks for {{agent}}?
 
 ## Recommended multichannel cadence
+
+Use a LinkedIn profile that identifies you and your role at AgentClash. Pick the message that fits the conversation. Ask about ownership once across email and LinkedIn, and stop outreach across both channels on a negative reply or opt-out.
 
 | Day | Action |
 | --- | --- |
 | -2 to 0 | Follow relevant person and engage with one genuinely relevant post |
 | 1 | Initial email |
 | 2 | Connection request |
-| 4 | Email with three failure hypotheses |
+| 4 | Email offering a draft eval artifact |
 | 6 | LinkedIn DM if connected |
-| 8 | Email with scorecard or challenge-pack outline |
-| 13 | Ownership/build-versus-buy email |
+| 8 | Email with a concrete eval idea |
+| 13 | Day 13 email, skipping the ownership ask if it was already sent |
 | 14–16 | Contact a second stakeholder with a different angle |
 | 20 | Close-loop email |
 | 60–90 | Recycle only with a new trigger |
