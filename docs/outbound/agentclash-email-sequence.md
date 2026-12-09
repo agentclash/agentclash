@@ -55,7 +55,7 @@ Subject: release checks for {{agent}}
 >
 > Once that changes weekly, the risk is not only a bad run. It is shipping the same failure again after a model, prompt, or tool update.
 >
-> We turn one workflow into a replayable benchmark and regression gate. Worth sending a ten-case outline for {{workflow}}?
+> AgentClash helps teams turn real cases into repeatable release checks. Worth sending a ten-case outline for {{workflow}}?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -121,7 +121,9 @@ Subject: {{agent}} release gate
 >
 > When an agent changes frequently, traces explain a bad run but do not answer the release question: did this build become worse on real tasks?
 >
-> AgentClash runs baseline and candidate under the same tools and limits, preserves the replay, and can fail CI on a regression. Open to a one-page eval design for {{workflow}}?
+> AgentClash compares a baseline with a candidate on shared cases and provides replay evidence. A configured gate can fail CI when the result breaches your release criteria.
+>
+> Open to a one-page eval design for {{workflow}}?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -148,7 +150,7 @@ Subject: {{agent}} release gate
 
 ### Day 8
 
-> The integration should not require replacing your agent stack. We need a callable workflow, starting state, permitted tools, and success criteria.
+> I’d start the eval design with a callable entry point, starting state, permitted tools, and success criteria. We’d check whether your setup is supported before planning a run.
 >
 > Is {{workflow}} the right boundary to evaluate?
 >
@@ -190,7 +192,7 @@ Subject: baseline vs candidate for {{agent}}
 >
 > A model leaderboard will not show whether the candidate chooses the right tools, recovers from a tool error, and finishes within the current cost limit.
 >
-> We can compare the two configurations on the same real cases and preserve every divergence. Should I send a ten-case experiment outline?
+> We can compare the two configurations on the same cases and inspect the replay evidence. Should I send a ten-case experiment outline?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -256,7 +258,7 @@ Subject: three cases for {{workflow}}
 
 > I saw that {{agent}} is built to {{action}}. I could sketch three cases around its tool behavior.
 >
-> AgentClash can express them as a challenge pack, replay the complete run, and pin failures into future regression suites.
+> AgentClash can run those cases as a challenge pack so you can inspect replay evidence and promote reviewed failures into a regression suite.
 >
 > Want me to draft a YAML outline?
 >
@@ -309,6 +311,8 @@ Subject: three cases for {{workflow}}
 > {{postalAddress}}
 >
 > Reply “opt out” and I’ll stop emailing you.
+
+Before proposing a run or a CI gate, confirm runtime compatibility, agreed test conditions, gate configuration, and replay retention for the prospect’s plan.
 
 ## Why the sequence works
 
@@ -505,10 +509,10 @@ A real opportunity needs:
 1. Show their proposed task or a close equivalent.
 2. Run or display the existing baseline.
 3. Run the candidate configuration.
-4. Show the exact divergence in replay.
+4. Show where the runs diverged in the recorded replay evidence.
 5. Show artifacts and environment state.
 6. Show the scorecard.
-7. Promote the failure into a permanent test.
+7. Review the failure and show how to promote it into a regression test.
 8. Show the CI release gate.
 9. Only then show administration, security, model support, or pricing.
 
