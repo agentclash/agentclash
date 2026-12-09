@@ -695,6 +695,20 @@
           "runnable": false,
           "subcommands": [
             {
+              "name": "create",
+              "path": "agentclash auth tokens create",
+              "short": "Create a CLI token for CI or another machine",
+              "runnable": true,
+              "example": "  agentclash auth tokens create --name github-actions\n  agentclash auth tokens create --name github-actions --output table | gh secret set AGENTCLASH_TOKEN\n  agentclash auth tokens create --name ci --json",
+              "flags": [
+                {
+                  "name": "name",
+                  "usage": "Label for the token, shown by auth tokens list (the server uses \"CLI Token\" when empty)",
+                  "type": "string"
+                }
+              ]
+            },
+            {
               "name": "list",
               "path": "agentclash auth tokens list",
               "short": "List your CLI tokens",

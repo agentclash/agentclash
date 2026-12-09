@@ -294,8 +294,8 @@ func renderReplayTriageSteps(rc *RunContext, replay map[string]any) {
 		step, _ := raw.(map[string]any)
 		rows = append(rows, []string{
 			fmt.Sprintf("%d", i+1),
-			mapString(step, "step_type", "type"),
-			truncateRunes(mapString(step, "summary", "headline"), 96),
+			mapString(step, "type", "step_type"),
+			truncateRunes(mapString(step, "headline", "summary"), 96),
 		})
 	}
 	rc.Output.PrintTable([]output.Column{{Header: "#"}, {Header: "Type"}, {Header: "Summary"}}, rows)

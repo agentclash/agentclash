@@ -419,7 +419,7 @@ candidate:
     name: pr-candidate
     runtime_profile_id: 00000000-0000-0000-0000-000000000002
     provider_account_id: 00000000-0000-0000-0000-000000000003
-    model: gpt-5.5
+    model: gpt-4.1
 evaluation:
   challenge_pack_version_id: 00000000-0000-0000-0000-000000000005
   input_set_id: 00000000-0000-0000-0000-000000000006
@@ -1076,8 +1076,8 @@ func ciBaselineRunNewer(a, b runWorkflowSummary) bool {
 	if aOK != bOK {
 		return aOK
 	}
-	if a.CreatedAt != b.CreatedAt {
-		return a.CreatedAt > b.CreatedAt
+	if order := compareTimestamps(a.CreatedAt, b.CreatedAt); order != 0 {
+		return order > 0
 	}
 	return a.ID > b.ID
 }

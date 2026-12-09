@@ -2,6 +2,8 @@
 
 import { MarketingNavigation } from "@/components/marketing/marketing-navigation";
 import { LANDING_MARKETING_NAV } from "@/lib/marketing-nav";
+import { CliReleaseNote } from "@/components/marketing/cli-release-note";
+import type { CliRelease } from "@/lib/cli-release";
 
 import type React from "react";
 import { useEffect, useRef } from "react";
@@ -1416,8 +1418,10 @@ const LANDING_FEATURES: Array<{
 
 export default function HomePage({
   returning = false,
+  cliRelease = null,
 }: {
   returning?: boolean;
+  cliRelease?: CliRelease | null;
 }) {
   const { user, loading: authLoading } = useAuth();
 
@@ -1554,6 +1558,8 @@ export default function HomePage({
                 />
               </div>
             )}
+
+            {cliRelease && <CliReleaseNote release={cliRelease} />}
           </div>
 
           <div className="flex items-center justify-center">
@@ -1642,9 +1648,11 @@ export default function HomePage({
               A fresh microVM for every agent.
             </h2>
             <p className="mt-10 max-w-[48ch] text-lg leading-[1.6] text-white/60">
-              Each agent boots into its own Firecracker microVM — isolated
-              filesystem, isolated network, no shared kernel. When the run
-              ends, the sandbox is torn down. The next one spins up clean.
+              On hosted AgentClash, each agent boots into its own Firecracker
+              microVM — isolated filesystem, isolated network, no shared
+              kernel. Self-hosted workers give each agent its own Docker
+              container or Kubernetes Pod instead. When the run ends, the
+              sandbox is torn down. The next one spins up clean.
             </p>
             <p className="mt-6 max-w-[48ch] text-lg leading-[1.6] text-white/60">
               That isolation isn&apos;t just safety. It&apos;s what makes
@@ -1663,6 +1671,13 @@ export default function HomePage({
               </a>
               &nbsp;— the sandbox infrastructure behind AI products at
               Perplexity, Hugging Face, and Groq.
+            </p>
+            <p
+              className="mt-4 max-w-[48ch] text-sm leading-[1.6] text-white/50"
+              data-testid="sandbox-hosting-note"
+            >
+              Self-hosted: Docker or Kubernetes sandboxes, no E2B account
+              needed. Hosted Free: bring your E2B token. Pro+: included.
             </p>
           </div>
           <div>
@@ -1942,15 +1957,16 @@ export default function HomePage({
         <div className="mx-auto max-w-[1440px]">
           <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-16">
             <h2 className="font-[family-name:var(--font-display)] font-normal tracking-[-0.03em] leading-[1.02] text-[clamp(2.5rem,6vw,5.5rem)] max-w-[20ch]">
-              They test prompts.
+              How AgentClash
               <br />
-              <span className="text-white/40">We debug agents.</span>
+              <span className="text-white/40">compares.</span>
             </h2>
             <p className="max-w-[46ch] text-base leading-[1.6] text-white/50">
-              The tools below are excellent at prompt engineering: scoring text
-              a model produces from a single call. AgentClash is built for the
-              next problem over, evaluating agents that take actions, use tools,
-              and run for minutes at a time in a real sandbox.
+              The tools below trace production apps, run evals and experiments,
+              and test prompts. This table covers only the capabilities
+              AgentClash is built around: running tool-using agents on the same
+              task in a sandbox and scoring the trajectory. Each comparison page
+              also lists where the other tool is the better choice.
             </p>
           </div>
 
@@ -2031,7 +2047,7 @@ export default function HomePage({
                       {col.name}
                     </span>
                     <span
-                      className={`text-2xs font-[family-name:var(--font-mono)] uppercase tracking-[0.2em] ${
+                      className={`text-center text-2xs font-[family-name:var(--font-mono)] uppercase tracking-[0.2em] ${
                         col.highlight ? "text-white/30" : "text-white/25"
                       }`}
                     >
@@ -2105,7 +2121,8 @@ export default function HomePage({
                 One platform for the work teams usually split across five
                 tools. Evals, tracing, regression suites, and CI gates,
                 together. Open source, and BYOK on every tier: bring your
-                own LLM provider key (plus an E2B sandbox token on Free).
+                own LLM provider key (plus an E2B sandbox token on hosted
+                Free; self-hosting needs no E2B account).
               </p>
               <p className="mt-4 max-w-[48ch] text-sm leading-[1.6] text-white/40">
                 Artifacts, RAG scoring, secret-vault key isolation, and

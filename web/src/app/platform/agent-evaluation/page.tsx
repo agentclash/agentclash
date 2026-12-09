@@ -45,9 +45,9 @@ const faqItems = [
       "Yes. AgentClash can compare a candidate run against a baseline and fail CI when the candidate regresses on the scorecard or release gate you define.",
   },
   {
-    question: "How is AgentClash different from prompt-evaluation tools?",
+    question: "How is AgentClash different from other evaluation tools?",
     answer:
-      "Prompt-evaluation tools score the text a model returns from a single call. AgentClash evaluates multi-turn agents that take actions in a sandbox and scores the whole trajectory. See agentclash.dev/compare for a side-by-side with Braintrust, LangSmith, Promptfoo, Langfuse, Arize Phoenix, and OpenAI Evals.",
+      "Observability platforms such as Braintrust, LangSmith, and Langfuse trace production apps and run evals on datasets. Harnesses and frameworks such as Harbor and Inspect AI run agents on benchmark or research tasks. AgentClash runs several agents on your own tasks, each in a sandbox, scores the whole trajectory, and gates CI on a baseline comparison. See agentclash.dev/compare for sourced side-by-side pages.",
   },
 ];
 

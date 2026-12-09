@@ -21,26 +21,25 @@ import { TrackedLink } from "@/components/analytics/tracked-cta";
 
 const PAGE_PATH = "/compare";
 const PAGE_TITLE =
-  "Best AI Agent Evaluation Tools: AgentClash vs Prompt-Eval Platforms";
+  "AgentClash Compared: Harbor, Inspect AI, Braintrust, LangSmith, Langfuse and More";
 const PAGE_DESCRIPTION =
-  "Compare AgentClash with Braintrust, LangSmith, Promptfoo, Langfuse, Arize Phoenix, and OpenAI Evals. See how sandboxed, multi-turn, same-task agent evaluation differs from prompt evaluation.";
+  "Sourced comparisons of AgentClash with agent harnesses, eval frameworks, and observability platforms, including Harbor, Inspect AI, Braintrust, LangSmith, and Langfuse. Each page says where the other tool is the better choice.";
 const SOCIAL_IMAGE = ogImageUrl({
-  title: "AgentClash vs prompt-eval tools",
-  subtitle: "Agent evaluation, not prompt evaluation",
+  title: "AgentClash compared",
+  subtitle: "Harnesses, eval frameworks, and observability platforms",
   kind: "Compare",
 });
 
 const faqItems = [
   {
-    question:
-      "What is the difference between agent evaluation and prompt evaluation?",
+    question: "What kinds of tools does this page compare?",
     answer:
-      "Prompt evaluation scores the text a model returns from a single call against a dataset or rubric. Agent evaluation runs a model as an agent — it takes actions, calls tools, and works for minutes in a real environment — then scores the whole trajectory, not just the final answer. AgentClash is built for agent evaluation; most other tools focus on prompt evaluation.",
+      "Three kinds. Agent harnesses and eval frameworks such as Harbor and Inspect AI run agents on tasks in sandboxes. Observability and eval platforms such as Braintrust, LangSmith, and Langfuse trace production apps and run evals and experiments. AgentClash runs several agents on the same task, each in its own sandbox, and gates CI on a comparison with a saved baseline.",
   },
   {
-    question: "What are the best AI agent evaluation tools?",
+    question: "Where are other tools the better choice?",
     answer:
-      "Braintrust, LangSmith, Promptfoo, Langfuse, Arize Phoenix, and OpenAI Evals are excellent for prompt-level evaluation, tracing, and observability. AgentClash is purpose-built for evaluating tool-using agents on the same task in a sandbox, with replay, scorecards, and CI regression gates.",
+      "Harbor for public benchmarks such as Terminal-Bench and RL rollouts. Inspect AI for research evals in Python and its library of over 200 ready-made evals. Braintrust, LangSmith, and Langfuse for production tracing and online evaluation, which AgentClash does not do. Each comparison page lists these points with sources.",
   },
   {
     question: "Is AgentClash open source?",
@@ -50,7 +49,7 @@ const faqItems = [
   {
     question: "Which AgentClash alternative should I choose?",
     answer:
-      "If you mainly need prompt and output scoring, datasets, and tracing, a prompt-eval tool may be enough. If you need to evaluate multi-turn, tool-using agents end-to-end — with sandboxed execution, trajectory scoring, and CI gates — AgentClash is the closer fit. Many teams use both.",
+      "If you mainly need production tracing, online scoring, and datasets, an observability platform fits better. If you need to run multi-turn, tool-using agents on the same task in sandboxes and fail a pull request on a regression, AgentClash is the closer fit. The tools can run side by side.",
   },
 ];
 
@@ -120,10 +119,10 @@ export default function ComparePage() {
               <span>Compare</span>
             </nav>
             <p className="mt-10 font-[family-name:var(--font-mono)] text-2xs uppercase tracking-normal text-cyan-200/70">
-              Agent eval vs prompt eval
+              Compare
             </p>
-            <h1 className="mt-5 max-w-[18ch] font-[family-name:var(--font-display)] text-4xl font-normal leading-[1.05] tracking-tight text-white sm:text-6xl">
-              They test prompts. AgentClash debugs agents.
+            <h1 className="mt-5 max-w-[22ch] font-[family-name:var(--font-display)] text-4xl font-normal leading-[1.05] tracking-tight text-white sm:text-6xl">
+              How AgentClash compares to other evaluation tools
             </h1>
             <p className="mt-8 max-w-[64ch] text-base leading-8 text-white/62 sm:text-lg">
               {PAGE_DESCRIPTION}
@@ -137,10 +136,12 @@ export default function ComparePage() {
               Capability comparison
             </h2>
             <p className="mt-3 max-w-[70ch] text-sm leading-7 text-white/55">
-              The tools below are excellent at prompt engineering — scoring the
-              text a model produces from a single call. AgentClash is built for
-              the next problem over: evaluating agents that take actions, use
-              tools, and run for minutes at a time in a real sandbox.
+              The capabilities below are the ones AgentClash is built around:
+              running tool-using agents on the same task in a sandbox and
+              scoring the trajectory. The other tools are built for other jobs
+              as well, such as production tracing and online evaluation, which
+              this table does not cover. The comparison pages list those
+              strengths with sources.
             </p>
             <div className="mt-10 overflow-x-auto">
               <table className="w-full min-w-[900px] border-collapse text-left">
@@ -223,8 +224,7 @@ export default function ComparePage() {
                     <ArrowRight className="size-4 shrink-0 text-white/35 transition-colors group-hover:text-white/75" />
                   </div>
                   <span className="mt-2 block text-sm leading-6 text-white/50">
-                    How agent evaluation differs from {competitor.name}’s{" "}
-                    {competitor.tag}.
+                    {competitor.name} is categorized here as {competitor.tag}.
                   </span>
                 </Link>
               ))}
@@ -238,7 +238,7 @@ export default function ComparePage() {
               FAQ
             </p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Agent evaluation vs prompt evaluation
+              Choosing between evaluation tools
             </h2>
             <div className="mt-10 divide-y divide-white/[0.08] border-y border-white/[0.08]">
               {faqItems.map((item) => (

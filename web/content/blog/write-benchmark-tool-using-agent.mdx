@@ -1,0 +1,152 @@
+---
+title: "How to write a benchmark for a tool-using agent"
+date: "2026-12-07"
+description: "How to write a benchmark for a tool-using AI agent: a sandboxed environment, tasks with checkable end states, graders that inspect what actually happened, and repeated runs that measure reliability."
+author: "AgentClash"
+---
+
+A useful benchmark for a tool-using agent has four parts: a sandboxed environment the agent can really change, tasks with a known end state, graders that check what actually happened in that environment, and a runner that repeats each task several times. Report reliability across those repeats, not just the average success rate.
+
+The rest of this guide goes through each part, then shows the same benchmark written as an AgentClash challenge pack.
+
+## 1. Decide what you're measuring
+
+- **Capability or regression.** A capability benchmark uses hard tasks with low pass rates so you can see progress. A regression suite should pass close to 100% and protect behavior that already works. Keep them as separate scores.
+- **Task validity.** Each task should be solvable only if the agent has the skill you're testing. Check that a trivial agent (one that does nothing, or always gives the same answer) scores close to zero. If it doesn't, the task is leaking the answer.
+
+## 2. Build the environment
+
+- Give the agent real tools in a sandbox, or stateful fakes over a real data model such as a database, a file system or a fake API. Canned replies don't let the agent make real progress or real mistakes.
+- Reset to a fresh state for every attempt. Pin seeds, clocks and external data so you can reproduce a failure.
+- Decide the tool policy per task: which tools exist, whether there is shell access, whether there is network access.
+- Log every tool call with its arguments and its result. You'll grade from this log and debug from it.
+
+## 3. Write tasks with checkable end states
+
+Describe each task the way a user would, and define success as an end state you can check: a file exists and its tests pass, a record has the right fields, the final answer matches. Avoid grading the exact sequence of steps. Two valid solutions can take different routes.
+
+## 4. Grade the outcome, then the trajectory
+
+- Start with deterministic checks on the end state: run the tests, query the database, compare the file.
+- Add checks on the run itself where they matter: did it call a forbidden tool, how many steps did it take, what did it cost.
+- Use an LLM judge only for qualities code can't check, give it a written rubric, and spot-check its scores against your own.
+
+## 5. Run it more than once
+
+Run every task 3 to 5 times per agent and report:
+
+- **pass@k**: the share of tasks solved at least once in k attempts.
+- **pass^k**: the share of tasks solved on every one of k attempts.
+
+The gap between the two is how flaky the agent is. Then read the failed runs, not just the scores. Benchmarks often have broken tasks, and reading failures is how you find them.
+
+## The AgentClash way
+
+In [AgentClash](/), a benchmark is a challenge pack: one YAML file with the sandbox and tool policy, the tasks, the inputs, and the scoring rules. AgentClash runs it for every agent in an isolated sandbox, captures files after the run, executes the graders, and keeps every step for replay.
+
+Scaffold a pack:
+
+```bash
+agentclash challenge-pack init slugify.yaml --template native
+```
+
+Here is a small, complete pack for a tool-using coding task. The agent has file tools and a shell, no network, and is graded by running tests against the file it wrote. The test inputs are not in the task instructions, so hard-coding answers doesn't pass:
+
+```yaml
+pack:
+  slug: slugify-tool-agent
+  name: Slugify tool-using agent
+  family: coding
+
+version:
+  number: 1
+  execution_mode: native
+  sandbox:
+    network_access: false
+  tool_policy:
+    allow_shell: true
+    allowed_tool_kinds:
+      - file
+
+  evaluation_spec:
+    name: slugify-tool-agent-v1
+    version_number: 1
+    judge_mode: deterministic
+    post_execution_checks:
+      - key: solution
+        type: file_capture
+        path: /workspace/slugify.py
+    validators:
+      - key: defines_function
+        type: file_content_match
+        target: file:solution
+        expected_from: "literal:def slugify"
+        config:
+          mode: contains
+      - key: tests_pass
+        type: code_execution
+        target: file:solution
+        config:
+          test_command: "python3 -c \"import sys; sys.path.insert(0,'/workspace'); from slugify import slugify; assert slugify('Hello, World!')=='hello-world'; assert slugify('  a  b ')=='a-b'; assert slugify('--Already--Slugged--')=='already-slugged'; assert slugify('Rock & Roll 2026')=='rock-roll-2026'; assert slugify('Q3: revenue/costs (draft)')=='q3-revenue-costs-draft'; assert slugify('!!!')==''; print('OK')\""
+          scoring: all_or_nothing
+    metrics:
+      - key: total_tokens
+        type: numeric
+        collector: run_total_tokens
+    runtime_limits:
+      max_duration_ms: 180000
+    scorecard:
+      dimensions:
+        - key: correctness
+          source: validators
+          validators:
+            - defines_function
+            - tests_pass
+          better_direction: higher
+          gate: true
+          pass_threshold: 1.0
+
+challenges:
+  - key: write-slugify
+    title: Write a slugify function
+    category: coding
+    difficulty: easy
+    instructions: |
+      Create /workspace/slugify.py with a function slugify(text) that
+      lowercases the text, replaces runs of non-alphanumeric characters
+      with a single hyphen, and trims hyphens from both ends.
+      Run it in the shell to check your work before you finish.
+
+input_sets:
+  - key: default
+    name: Default
+    cases:
+      - case_key: basic
+        challenge_key: write-slugify
+```
+
+Validate and publish it, then run two agents on it once and compare them:
+
+```bash
+agentclash challenge-pack validate slugify.yaml
+agentclash challenge-pack publish slugify.yaml
+agentclash eval start --pack slugify-tool-agent --deployment agent-a --deployment agent-b --follow
+agentclash run ranking <run-id>
+agentclash eval scorecard <run-id> --agent <run-agent-id>
+```
+
+Then measure reliability. `--repetitions 5` runs the pack five times as one eval session; `eval session get` reports pass@k and pass^k, estimated from each task's observed success rate:
+
+```bash
+agentclash eval start --pack slugify-tool-agent --deployment agent-a --deployment agent-b --repetitions 5
+agentclash eval session follow <eval-session-id>
+agentclash eval session get <eval-session-id>
+```
+
+Grow the pack the same way you'd grow a test suite: add a challenge per skill, add cases from real failures, and use `run promote-failure` to keep the ones that broke.
+
+## When to use something else
+
+If you want to compare your agent with published numbers on a public benchmark, run that benchmark with its own harness. If your "agent" is a single prompt with no tools, a prompt-level eval library is simpler. AgentClash fits when the benchmark is your own tasks and you want to run it against several agents and models, again and again.
+
+Further reading: [Write a challenge pack](/docs/guides/write-a-challenge-pack), [Bundle YAML reference](/docs/challenge-packs/bundle-yaml-reference), [Tools, primitives and policy](/docs/challenge-packs/tools-primitives-and-policy).

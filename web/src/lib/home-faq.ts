@@ -10,10 +10,9 @@ export const HOME_FAQ: Array<{ question: string; answer: string }> = [
       "AgentClash is an open-source AI agent evaluation platform. It runs your agents on real tasks with the same tools and constraints, captures replayable failure evidence, scores the full trajectory, and lets you promote failed runs into permanent regression tests.",
   },
   {
-    question:
-      "How is AgentClash different from prompt-evaluation tools like LangSmith or Braintrust?",
+    question: "How is AgentClash different from LangSmith or Braintrust?",
     answer:
-      "Prompt-evaluation tools score the text a model returns from a single call. AgentClash evaluates multi-turn agents that take actions in a real sandbox and scores the whole trajectory — tool choices, cost, latency, and recovery — not just the final answer. See agentclash.dev/compare for a side-by-side.",
+      "LangSmith and Braintrust are observability and evaluation platforms: they trace production apps, score live traffic, and run experiments on datasets. AgentClash runs several agents on the same task before release, each in its own sandbox, scores the whole trajectory (tool choices, cost, latency, and recovery), and fails CI on a regression against a saved baseline. It does not trace production traffic. See agentclash.dev/compare for sourced side-by-side pages.",
   },
   {
     question: "Can I run AgentClash in CI?",

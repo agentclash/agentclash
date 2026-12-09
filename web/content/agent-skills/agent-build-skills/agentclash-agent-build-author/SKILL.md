@@ -88,7 +88,7 @@ Build version creation and draft update accept:
     "refuse_if": ["missing required evidence"]
   },
   "model_spec": {
-    "preferred_model": "gpt-5.5",
+    "preferred_model": "gpt-4.1",
     "temperature": 0.1
   },
   "output_schema": {

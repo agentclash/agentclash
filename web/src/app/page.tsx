@@ -13,6 +13,8 @@ import {
 import { HOME_FAQ } from "@/lib/home-faq";
 import { AGENT_EVALUATION_FEATURES } from "@/lib/seo-features";
 import { isReturningVisitor } from "@/lib/auth/returning";
+import type { CliRelease } from "@/lib/cli-release";
+import { getLatestCliRelease } from "@/lib/cli-release-source";
 import { markdownAlternate } from "@/lib/seo";
 import HomePage from "./landing";
 
@@ -63,35 +65,39 @@ export const metadata: Metadata = {
   },
 };
 
-const softwareApplicationSchema = {
-  ...productSchema({
+// softwareVersion is the latest CLI release (the npm package listed in
+// sameAs), read from the same changelog as the visible homepage note. It is
+// left out when the changelog cannot be read.
+function softwareApplicationSchema(release: CliRelease | null) {
+  return productSchema({
     name: "AgentClash",
     description:
       "Open-source AI agent evaluation platform for finding agent failures on real tasks, replaying every step, promoting regressions, and gating releases on scorecards.",
     url: SITE_URL,
     applicationSubCategory: "AI agent evaluation platform",
-    softwareVersion: "beta",
+    softwareVersion: release?.version,
     featureList: AGENT_EVALUATION_FEATURES,
-  }),
-};
+  });
+}
 
 export default async function RootPage() {
   const { user } = await withAuth();
   if (user) redirect("/dashboard");
   const returning = await isReturningVisitor();
+  const cliRelease = getLatestCliRelease();
   return (
     <>
       <JsonLd
         id="agentclash-homepage-schema"
         data={[
-          softwareApplicationSchema,
+          softwareApplicationSchema(cliRelease),
           softwareSourceCodeSchema(),
           organizationSchema(),
           websiteSchema(),
           faqSchema(HOME_FAQ),
         ]}
       />
-      <HomePage returning={returning} />
+      <HomePage returning={returning} cliRelease={cliRelease} />
     </>
   );
 }

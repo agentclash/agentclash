@@ -12,6 +12,7 @@ import (
 
 var flagDevice bool
 var flagForceLogin bool
+var flagTokenName string
 
 func init() {
 	rootCmd.AddCommand(authCmd)
@@ -19,11 +20,14 @@ func init() {
 	authCmd.AddCommand(authLogoutCmd)
 	authCmd.AddCommand(authStatusCmd)
 	authCmd.AddCommand(authTokensCmd)
+	authTokensCmd.AddCommand(authTokensCreateCmd)
 	authTokensCmd.AddCommand(authTokensListCmd)
 	authTokensCmd.AddCommand(authTokensRevokeCmd)
 
 	authLoginCmd.Flags().BoolVar(&flagDevice, "device", false, "Print the verification URL instead of opening the browser automatically")
 	authLoginCmd.Flags().BoolVar(&flagForceLogin, "force", false, "Start a new browser login even if existing credentials are valid")
+
+	authTokensCreateCmd.Flags().StringVar(&flagTokenName, "name", "", "Label for the token, shown by auth tokens list (the server uses \"CLI Token\" when empty)")
 }
 
 var authCmd = &cobra.Command{
@@ -41,7 +45,8 @@ and waits for you to approve the login in your AgentClash instance.
 
 For headless or remote shells, pass --device to print the link without auto-opening.
 Pass --force to create a fresh CLI token even when you are already logged in.
-For CI/CD, set the AGENTCLASH_TOKEN environment variable instead.`,
+For CI/CD, set the AGENTCLASH_TOKEN environment variable instead; create a
+token for it with "agentclash auth tokens create --name <label>".`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		rc := GetRunContext(cmd)
 
@@ -77,7 +82,7 @@ For CI/CD, set the AGENTCLASH_TOKEN environment variable instead.`,
 		// matter how we got here (no credential, invalid stored credential, or
 		// --force explicitly requesting a fresh browser login).
 		if nonInteractiveMode() {
-			nextStep := "Set AGENTCLASH_TOKEN to a CLI token (create one in the AgentClash web app), or run `agentclash auth login` in an interactive terminal."
+			nextStep := "Set AGENTCLASH_TOKEN to a CLI token (a logged-in user creates one with `agentclash auth tokens create`), or run `agentclash auth login` in an interactive terminal."
 			if flagForceLogin && rc.Client.Token() != "" {
 				nextStep = "Drop --force to reuse the existing credential, or run `agentclash auth login --force` in an interactive terminal."
 			}
@@ -203,6 +208,79 @@ var authStatusCmd = &cobra.Command{
 var authTokensCmd = &cobra.Command{
 	Use:   "tokens",
 	Short: "Manage CLI access tokens",
+}
+
+var authTokensCreateCmd = &cobra.Command{
+	Use:   "create",
+	Short: "Create a CLI token for CI or another machine",
+	Long: `Create a long-lived CLI token owned by the logged-in user.
+
+The raw token is returned once and cannot be shown again. In the default
+output mode the command prints only the token on stdout, so it can be piped
+into a secret store; the token ID and name go to stderr. Pass --output table
+in pipelines so a saved "output: json" config cannot change that. Use --json
+to get the full response (id, token, name, created_at).
+
+Set the token as AGENTCLASH_TOKEN where the CLI runs. It acts as you, with
+your organization and workspace access. Revoke it with
+"agentclash auth tokens revoke <token-id>".`,
+	Example: `  agentclash auth tokens create --name github-actions
+  agentclash auth tokens create --name github-actions --output table | gh secret set AGENTCLASH_TOKEN
+  agentclash auth tokens create --name ci --json`,
+	Args: cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		rc := GetRunContext(cmd)
+
+		body := map[string]string{"name": strings.TrimSpace(flagTokenName)}
+		resp, err := rc.Client.Post(cmd.Context(), "/v1/cli-auth/tokens", body)
+		if err != nil {
+			return err
+		}
+		if apiErr := resp.ParseError(); apiErr != nil {
+			return apiErr
+		}
+
+		var result map[string]any
+		if err := resp.DecodeJSON(&result); err != nil {
+			return err
+		}
+		token, _ := result["token"].(string)
+		if token == "" {
+			return fmt.Errorf("server response did not include a token")
+		}
+		// A token with whitespace, control or non-ASCII characters would be
+		// stored wrong in a secret manager or garble a terminal. Refuse it
+		// rather than print an altered value.
+		if !isPrintableASCIIToken(token) {
+			return fmt.Errorf("server returned a malformed token; revoke token %s with \"agentclash auth tokens revoke\"", output.SanitizeLine(str(result["id"])))
+		}
+
+		if rc.Output.IsStructured() {
+			return rc.Output.PrintRaw(result)
+		}
+
+		if _, err := fmt.Fprintln(rc.Output.Writer(), token); err != nil {
+			return fmt.Errorf("writing the new token failed (%w); token %s was created but not delivered, so revoke it with \"agentclash auth tokens revoke\"", err, output.SanitizeLine(str(result["id"])))
+		}
+		rc.Output.PrintSuccess(fmt.Sprintf("Created token %s (%s)", output.SanitizeLine(str(result["id"])), output.SanitizeLine(str(result["name"]))))
+		rc.Output.PrintWarning("This is the only time the token is shown. Store it now, for example as the AGENTCLASH_TOKEN secret in CI.")
+		return nil
+	},
+}
+
+// isPrintableASCIIToken reports whether token is non-empty and made only of
+// visible ASCII characters (0x21-0x7e). CLI tokens are "clitok_" followed by
+// base64url text, so anything else means the response is not a real token.
+func isPrintableASCIIToken(token string) bool {
+	if token == "" {
+		return false
+	}
+	for i := 0; i < len(token); i++ {
+		if token[i] < 0x21 || token[i] > 0x7e {
+			return false
+		}
+	}
+	return true
 }
 
 var authTokensListCmd = &cobra.Command{

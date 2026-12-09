@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import {
   JsonLd,
+  SITE_URL,
   breadcrumbSchema,
   faqSchema,
   productSchema,
@@ -15,9 +16,18 @@ import {
   competitorRows,
   getCompetitorBySlug,
 } from "@/lib/comparison-data";
+import {
+  COMPARISON_LAST_CHECKED,
+  getDetailedComparison,
+  lastCheckedLabel,
+} from "@/lib/comparison-details";
 import { markdownAlternate, ogImageUrl } from "@/lib/seo";
 import { AGENT_EVALUATION_FEATURES } from "@/lib/seo-features";
 import { CompareShell } from "../_components/compare-shell";
+import {
+  DetailedComparisonSections,
+  InlineText,
+} from "../_components/detailed-comparison";
 import { TrackedLink } from "@/components/analytics/tracked-cta";
 
 type Props = {
@@ -36,12 +46,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const competitor = getCompetitorBySlug(slug);
   if (!competitor) return {};
 
-  const title = `AgentClash vs ${competitor.name}: Agent Evaluation vs Prompt Evaluation`;
-  const description = `How AgentClash compares to ${competitor.name}. ${competitor.name} is a ${competitor.tag} tool; AgentClash runs tool-using agents on the same task in a sandbox, scores the full trajectory, and gates CI on regressions.`;
+  const detailed = getDetailedComparison(competitor.name);
+  const title =
+    detailed?.metaTitle ??
+    `AgentClash vs ${competitor.name}: How the Two Compare for Agent Evaluation`;
+  const description =
+    detailed?.metaDescription ??
+    `How AgentClash compares to ${competitor.name}, categorized here as ${competitor.tag}. AgentClash runs tool-using agents on the same task in a sandbox, scores the full trajectory, and gates CI on regressions.`;
   const path = `/compare/${competitor.slug}`;
   const image = ogImageUrl({
     title: `AgentClash vs ${competitor.name}`,
-    subtitle: "Agent eval vs prompt eval",
+    subtitle: detailed?.category ?? competitor.tag,
     kind: "Compare",
   });
 
@@ -75,6 +90,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
   const path = `/compare/${competitor.slug}`;
   const rows = competitorRows(competitor);
   const faq = competitorFaq(competitor);
+  const detailed = getDetailedComparison(competitor.name);
 
   return (
     <>
@@ -86,14 +102,28 @@ export default async function CompareCompetitorPage({ params }: Props) {
             { name: "Compare", url: "/compare" },
             { name: `AgentClash vs ${competitor.name}`, url: path },
           ]),
-          faqSchema(faq),
+          faqSchema(
+            faq.map((item) => ({ ...item, answer: item.answer.replace(/`/g, "") })),
+          ),
           productSchema({
             name: "AgentClash",
-            description: `AgentClash is an agent-evaluation engine — an alternative to ${competitor.name} for teams evaluating tool-using agents on the same real tasks in a sandbox.`,
+            description: `AgentClash is an open-source agent-evaluation platform, compared here with ${competitor.name}. It runs tool-using agents on the same task, each in its own sandbox.`,
             url: path,
             applicationSubCategory: "AI agent evaluation platform",
             featureList: AGENT_EVALUATION_FEATURES,
           }),
+          ...(detailed
+            ? [
+                {
+                  "@context": "https://schema.org",
+                  "@type": "WebPage",
+                  name: detailed.metaTitle,
+                  description: detailed.metaDescription,
+                  url: `${SITE_URL}${path}`,
+                  dateModified: COMPARISON_LAST_CHECKED,
+                },
+              ]
+            : []),
         ]}
       />
       <CompareShell>
@@ -114,19 +144,41 @@ export default async function CompareCompetitorPage({ params }: Props) {
               <span>AgentClash vs {competitor.name}</span>
             </nav>
             <p className="mt-10 font-[family-name:var(--font-mono)] text-2xs uppercase tracking-normal text-cyan-200/70">
-              agent eval vs {competitor.tag}
+              {competitor.name}: {detailed?.category ?? competitor.tag}
             </p>
             <h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl font-normal leading-[1.05] tracking-tight text-white sm:text-6xl">
               AgentClash vs {competitor.name}
             </h1>
-            <p className="mt-8 max-w-[64ch] text-base leading-8 text-white/62 sm:text-lg">
-              {competitor.name} is excellent at {competitor.tag}. AgentClash is
-              built for agent evaluation: it runs tool-using agents
-              on the same task in a fresh sandbox, scores the whole trajectory, and
-              turns failures into CI regression gates.
-            </p>
+            {detailed ? (
+              <>
+                <p className="mt-8 max-w-[64ch] text-base leading-8 text-white/62 sm:text-lg">
+                  What {competitor.name} and AgentClash are each built for,
+                  where each one is the better choice, and how they differ on
+                  sandbox type, running several models on one task, replay, CI
+                  gating, self-hosting, license, and price. Every {competitor.name}{" "}
+                  claim links its source.
+                </p>
+                <p className="mt-4 text-sm text-white/45">
+                  <time dateTime={COMPARISON_LAST_CHECKED}>
+                    {lastCheckedLabel()}
+                  </time>
+                </p>
+              </>
+            ) : (
+              <p className="mt-8 max-w-[64ch] text-base leading-8 text-white/62 sm:text-lg">
+                {competitor.name} is categorized here as {competitor.tag}.
+                AgentClash is built for agent evaluation: it runs tool-using
+                agents on the same task in a fresh sandbox, scores the whole
+                trajectory, and turns failures into CI regression gates.
+              </p>
+            )}
           </div>
         </section>
+
+        {detailed ? (
+          <DetailedComparisonSections comparison={detailed} />
+        ) : (
+          <>
 
         <section className="border-y border-white/[0.06] px-6 py-16 sm:px-12">
           <div className="mx-auto max-w-[1080px]">
@@ -213,6 +265,8 @@ export default async function CompareCompetitorPage({ params }: Props) {
             </div>
           </div>
         </section>
+          </>
+        )}
 
         <section className="border-t border-white/[0.06] px-6 py-16 sm:px-12 sm:py-24">
           <div className="mx-auto max-w-[960px]">
@@ -229,7 +283,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
                     {item.question}
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-white/55">
-                    {item.answer}
+                    <InlineText text={item.answer} />
                   </p>
                 </section>
               ))}

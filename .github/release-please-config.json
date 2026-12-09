@@ -6,7 +6,13 @@
     "cli": {
       "release-type": "simple",
       "package-name": "agentclash",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "/README.md"
+        }
+      ]
     }
   }
 }

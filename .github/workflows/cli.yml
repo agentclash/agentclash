@@ -7,12 +7,24 @@ on:
       - "cli/**"
       - ".github/actions/agentclash-ci/**"
       - ".github/workflows/cli.yml"
+      # Blog posts show CLI commands; cmd/blog_commands_contract_test.go checks them.
+      - "web/content/blog/**"
+      # cmd/docs_commands_contract_test.go checks the commands in these pages.
+      - "web/content/docs/getting-started/quickstart.mdx"
+      - "web/content/docs/reference/auth-and-config.mdx"
+      - "web/content/docs/guides/ci-cd-agent-gates.mdx"
+      - "web/content/docs/guides/configure-runtime-resources.mdx"
   pull_request:
     branches: [main]
     paths:
       - "cli/**"
       - ".github/actions/agentclash-ci/**"
       - ".github/workflows/cli.yml"
+      - "web/content/blog/**"
+      - "web/content/docs/getting-started/quickstart.mdx"
+      - "web/content/docs/reference/auth-and-config.mdx"
+      - "web/content/docs/guides/ci-cd-agent-gates.mdx"
+      - "web/content/docs/guides/configure-runtime-resources.mdx"
 
 defaults:
   run:

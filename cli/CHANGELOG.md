@@ -1,5 +1,30 @@
 # Changelog
 
+## [3.1.1](https://github.com/agentclash/agentclash/compare/v3.1.0...v3.1.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **cli:** order transcript events and CI baselines by time ([f7adb94](https://github.com/agentclash/agentclash/commit/f7adb9401ad2133399b36ecf708e06e30d0c4b35))
+* **cli:** pick the latest run by time, not by timestamp text ([b12cf75](https://github.com/agentclash/agentclash/commit/b12cf759b55ec89926aecfdc5742063882f5e7a5))
+* **cli:** show replay step fields and pick the latest run by time ([8117556](https://github.com/agentclash/agentclash/commit/81175562e557d506172bd40c110e1c2e08be00a2))
+* **cli:** show replay step type and headline in replay get ([20a1620](https://github.com/agentclash/agentclash/commit/20a1620c39896d7a6501d9ba8fb9909e82994836))
+
+## [3.1.0](https://github.com/agentclash/agentclash/compare/v3.0.0...v3.1.0) (2026-12-08)
+
+
+### Features
+
+* **cli:** add auth tokens create for CI tokens ([8ec04e2](https://github.com/agentclash/agentclash/commit/8ec04e202734e0e44a0c00595c4ca81997afc54b))
+* **cli:** auth tokens create, plus a one-page quickstart ([c273937](https://github.com/agentclash/agentclash/commit/c27393750406c0eae445e8d64aaf28c84233e5a5))
+
+
+### Bug Fixes
+
+* **cli:** accept only visible ASCII tokens in auth tokens create ([2ac7a75](https://github.com/agentclash/agentclash/commit/2ac7a75c0c0721723b74381b22afd7de5d3a6d8c))
+* **cli:** fail auth tokens create when the token cannot be written ([cf5554f](https://github.com/agentclash/agentclash/commit/cf5554f167494da6babc25ffab19fec1bb60706b))
+* **cli:** point CI users at auth tokens create and align example models ([aa59d27](https://github.com/agentclash/agentclash/commit/aa59d27ccbdae0f27132f4cf25f4186e08fbf73f))
+
 ## [3.0.0](https://github.com/agentclash/agentclash/compare/v2.13.1...v3.0.0) (2026-11-24)
 
 

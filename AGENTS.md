@@ -92,6 +92,8 @@ export AGENTCLASH_TOKEN="..."
 export AGENTCLASH_WORKSPACE="workspace-id"
 ```
 
+Create the `AGENTCLASH_TOKEN` value from a logged-in CLI with `agentclash auth tokens create --name <label>` (prints the token once; revoke with `agentclash auth tokens revoke <token-id>`). The end-to-end path from install to a scored eval is in `web/content/docs/getting-started/quickstart.mdx` (https://www.agentclash.dev/docs/getting-started/quickstart).
+
 ### CLI test commands
 
 Run these from `cli/`:

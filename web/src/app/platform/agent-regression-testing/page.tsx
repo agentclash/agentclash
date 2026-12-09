@@ -46,12 +46,12 @@ const faqItems = [
   {
     question: "How is AgentClash regression testing different from Braintrust?",
     answer:
-      "Braintrust is excellent for prompt and dataset evaluation: scoring model outputs and logging them in CI. AgentClash regression testing reruns the full agent task end to end. Each candidate gets a fresh Firecracker microVM, real tools, and the same budget, and the gate scores the trajectory (tool choices, artifacts, cost, recovery), not just the final text. Many teams keep Braintrust for prompt scoring and add AgentClash for agent release gates.",
+      "Braintrust is an observability and evaluation platform: production tracing, online scoring, datasets, and experiments, with a GitHub Action that posts eval results on pull requests. AgentClash regression testing reruns the full agent task end to end. Each candidate gets a fresh sandbox, real tools, and the same limits, and the gate scores the trajectory (tool choices, artifacts, cost, recovery) as well as the final output. The two can run side by side: Braintrust for production traces, AgentClash for agent release gates.",
   },
   {
     question: "Does agent regression testing need a sandbox?",
     answer:
-      "For tool-using agents, yes. A regression result is only meaningful if the candidate reruns the task in the same kind of real environment. AgentClash gives every run a fresh Firecracker microVM (via E2B) with real files, shell, and network, so a candidate cannot pass by relying on warm caches or leftover state from a previous run.",
+      "For tool-using agents, yes. A regression result is only meaningful if the candidate reruns the task in the same kind of real environment. AgentClash gives every run a fresh sandbox (a Firecracker microVM via E2B on hosted runs; Docker or Kubernetes when self-hosted) with real files, shell, and network, so a candidate cannot pass by relying on warm caches or leftover state from a previous run.",
   },
   {
     question: "Can AgentClash use production traces or datasets?",
@@ -97,7 +97,7 @@ const gateSignals = [
   "OTel-compatible trace import",
   "Pinned datasets and golden examples",
   "Baseline versus candidate scorecards",
-  "Fresh Firecracker microVM per candidate run (via E2B)",
+  "Fresh sandbox per candidate run (E2B microVM hosted; Docker or Kubernetes self-hosted)",
   "Replay timelines for every failed gate",
   "Artifact checks for files, logs, and evidence",
   "Cost and latency thresholds for production budgets",

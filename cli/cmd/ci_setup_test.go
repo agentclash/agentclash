@@ -133,6 +133,7 @@ func TestCISetupResolvesRepoAndOpensPullRequest(t *testing.T) {
 		".agentclash/ci.yaml, .github/workflows/agentclash.yml",
 		"AGENTCLASH_TOKEN and AGENTCLASH_WORKSPACE",
 		"to Acme/Support-Agent",
+		"agentclash auth tokens create --name github-actions",
 	} {
 		if !strings.Contains(out, fragment) {
 			t.Errorf("table output does not contain %q:\n%s", fragment, out)

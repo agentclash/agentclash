@@ -6,6 +6,8 @@ Open-source AI-agent evaluation for real tasks. AgentClash helps teams find wher
 
 [Website](https://www.agentclash.dev) | [Docs](https://www.agentclash.dev/docs) | [Quickstart](https://www.agentclash.dev/docs/getting-started/quickstart) | [Challenge Packs](https://www.agentclash.dev/docs/challenge-packs) | [CI Gates](https://www.agentclash.dev/docs/guides/ci-cd-agent-gates) | [Changelog](https://www.agentclash.dev/changelog)
 
+Latest CLI release: [v3.1.1](https://github.com/agentclash/agentclash/releases/latest), dated 2026-12-08 in [cli/CHANGELOG.md](cli/CHANGELOG.md). <!-- x-release-please-version-date -->
+
 [![npm version](https://img.shields.io/npm/v/agentclash?logo=npm&color=cb3837)](https://www.npmjs.com/package/agentclash)
 [![License: MIT](https://img.shields.io/github/license/agentclash/agentclash?color=blue)](LICENSE)
 [![CLI CI](https://github.com/agentclash/agentclash/actions/workflows/cli.yml/badge.svg)](https://github.com/agentclash/agentclash/actions/workflows/cli.yml)
@@ -146,7 +148,7 @@ Use the bundled GitHub Action when you want PR comments and uploaded artifacts:
     workspace: ${{ secrets.AGENTCLASH_WORKSPACE }}
 ```
 
-`AGENTCLASH_TOKEN` is the automation token used by CI. `AGENTCLASH_WORKSPACE` is the workspace ID that should own the run and artifacts. For local CLI sessions, `agentclash link` can save the workspace; CI should pass both values explicitly through repository or organization secrets.
+`AGENTCLASH_TOKEN` is the automation token used by CI. Create one from a logged-in CLI with `agentclash auth tokens create --name github-actions`; it is shown once. `AGENTCLASH_WORKSPACE` is the workspace ID that should own the run and artifacts. For local CLI sessions, `agentclash link` can save the workspace; CI should pass both values explicitly through repository or organization secrets.
 
 API URL resolution order is:
 

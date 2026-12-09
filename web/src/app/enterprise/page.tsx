@@ -134,7 +134,7 @@ const crossLinks = [
   {
     href: "/compare",
     label: "Compare eval tools",
-    description: "How AgentClash differs from prompt-eval and observability stacks.",
+    description: "Sourced comparisons with agent harnesses, eval frameworks, and observability platforms.",
   },
   {
     href: "/pricing",

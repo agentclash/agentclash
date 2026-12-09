@@ -5,6 +5,17 @@ import {
   competitorRows,
 } from "@/lib/comparison-data";
 import {
+  AGENTCLASH_CRITERIA,
+  COMPARISON_LAST_CHECKED,
+  CRITERIA,
+  absoluteSourceHref,
+  escapeTableCell,
+  getDetailedComparison,
+  lastCheckedLabel,
+  type DetailedComparison,
+  type SourceLink,
+} from "@/lib/comparison-details";
+import {
   DOCS_ORIGIN,
   getAllDocSlugs,
   getDocBySlug,
@@ -16,6 +27,7 @@ import {
   getAllReports,
   getReportBySlug,
   hasPublishedBenchmarks,
+  type BenchmarkResult,
 } from "@/lib/benchmarks";
 import {
   CHANGELOG_CATEGORY_LABELS,
@@ -26,6 +38,12 @@ import {
   renderChangelogMarkdown,
 } from "@/lib/changelog";
 import { PRICING_TIERS } from "@/lib/pricing-data";
+import {
+  CLI_CHANGELOG_URL,
+  cliReleaseSentence,
+  renderCliReleaseMarkdown,
+} from "@/lib/cli-release";
+import { getLatestCliRelease } from "@/lib/cli-release-source";
 import { SEO_PAGE_REGISTRY, type SeoPageConfig } from "@/lib/seo-pages";
 import { SEO_COLLECTION_INTROS } from "@/lib/seo-pages/collections";
 import {
@@ -93,6 +111,8 @@ type StaticPage = {
   priority: number;
   changeFrequency?: "weekly" | "monthly";
   sections: StaticSection[];
+  // Markdown lines computed at render time, appended after the sections.
+  trailingMarkdown?: () => string[];
 };
 
 const DEFAULT_INCLUDE: PublicContentInclusion = {
@@ -145,6 +165,10 @@ const STATIC_PAGES: StaticPage[] = [
         ],
       },
     ],
+    trailingMarkdown: () => {
+      const lines = renderCliReleaseMarkdown(getLatestCliRelease());
+      return lines.length > 0 ? ["## Latest CLI release", "", ...lines] : [];
+    },
   },
   {
     path: "/why",
@@ -473,6 +497,9 @@ function renderStaticPage(page: StaticPage, origin: string): string {
     }
   }
 
+  const trailing = page.trailingMarkdown?.() ?? [];
+  if (trailing.length > 0) lines.push("", ...trailing);
+
   return lines.join("\n").trim();
 }
 
@@ -592,9 +619,9 @@ function renderSeoPage(page: SeoPageConfig, origin: string): string {
 
 function renderCompareHub(origin: string): string {
   const lines = [
-    "# AgentClash vs prompt-evaluation tools",
+    "# AgentClash compared with other evaluation tools",
     "",
-    "Compare end-to-end, sandboxed agent evaluation with prompt and model-output evaluation tools.",
+    "Sourced comparisons of AgentClash with agent harnesses, eval frameworks, and observability platforms. Each comparison page says where the other tool is the better choice.",
     "",
     `Source: ${origin}/compare`,
     `Markdown export: ${origin}/md/compare`,
@@ -619,9 +646,72 @@ function renderCompareHub(origin: string): string {
   return lines.join("\n").trim();
 }
 
+function markdownSources(sources: SourceLink[], origin: string): string {
+  return sources
+    .map((source) => `[${source.label}](${absoluteSourceHref(source.href, origin)})`)
+    .join(", ");
+}
+
+function sourcesNote(sources: SourceLink[], origin: string): string {
+  const label = sources.length === 1 ? "Source" : "Sources";
+  return `${label}: ${markdownSources(sources, origin)}`;
+}
+
+function renderDetailedCompetitor(
+  slug: string,
+  detailed: DetailedComparison,
+  origin: string,
+): string {
+  const name = detailed.name;
+  const lines = [
+    `# AgentClash vs ${name}`,
+    "",
+    detailed.metaDescription,
+    "",
+    `${lastCheckedLabel()}.`,
+    `Source: ${origin}/compare/${slug}`,
+    `Markdown export: ${origin}/md/compare/${slug}`,
+    "",
+    "## What each tool is for",
+    "",
+    `**${name}.** ${detailed.summary.competitor.text} ${sourcesNote(detailed.summary.competitor.sources, origin)}`,
+    "",
+    `**AgentClash.** ${detailed.summary.agentclash.text} ${sourcesNote(detailed.summary.agentclash.sources, origin)}`,
+    "",
+    `## Where ${name} is better`,
+    "",
+    ...detailed.competitorBetter.map(
+      (point) => `- ${point.text} ${sourcesNote(point.sources, origin)}`,
+    ),
+    "",
+    "## Where AgentClash is better",
+    "",
+    ...detailed.agentclashBetter.map(
+      (point) => `- ${point.text} ${sourcesNote(point.sources, origin)}`,
+    ),
+    "",
+    "## Criteria",
+    "",
+    `| Criterion | AgentClash | ${name} |`,
+    "| --- | --- | --- |",
+    ...CRITERIA.map((criterion) => {
+      const ours = AGENTCLASH_CRITERIA[criterion.key];
+      const theirs = detailed.criteria[criterion.key];
+      return `| ${criterion.label} | ${escapeTableCell(ours.text)} (${escapeTableCell(markdownSources(ours.sources, origin))}) | ${escapeTableCell(theirs.text)} (${escapeTableCell(markdownSources(theirs.sources, origin))}) |`;
+    }),
+    "",
+    "## Common questions",
+    "",
+    ...detailed.faq.flatMap((item) => [`### ${item.question}`, "", item.answer, ""]),
+  ];
+  return lines.join("\n").trim();
+}
+
 function renderCompetitor(slug: string, origin: string): string {
   const competitor = COMPETITORS.find((item) => item.slug === slug);
   if (!competitor) return "";
+  const detailed = getDetailedComparison(competitor.name);
+  if (detailed) return renderDetailedCompetitor(slug, detailed, origin);
   const lines = [
     `# AgentClash vs ${competitor.name}`,
     "",
@@ -678,6 +768,55 @@ function formatScore(value: number | null): string {
   return value === null ? "N/A" : `${Math.round(value * 100)}%`;
 }
 
+function formatUsd(value: number | null): string {
+  if (value === null) return "N/A";
+  // Keep sub-cent values readable, matching the HTML scoreboard.
+  if (value > 0 && value < 0.01) return `$${value.toPrecision(2)}`;
+  return `$${value.toFixed(2)}`;
+}
+
+type BenchmarkTableColumn = {
+  key: Exclude<keyof BenchmarkResult, "model" | "provider" | "rank" | "winner">;
+  header: string;
+  format: (value: number | null) => string;
+};
+
+// "Token efficiency" is a 0-1 score normalized to the leanest run (fewer tokens
+// means a higher score). It is not a dollar figure: a model with a higher
+// per-token price can use fewer tokens and still cost more. Cost per correct
+// answer is the only column in US dollars.
+const BENCHMARK_TABLE_COLUMNS: BenchmarkTableColumn[] = [
+  { key: "composite", header: "Composite", format: formatScore },
+  { key: "correctness", header: "Correctness", format: formatScore },
+  { key: "reliability", header: "Reliability", format: formatScore },
+  { key: "latency", header: "Latency", format: formatScore },
+  { key: "cost", header: "Token efficiency", format: formatScore },
+  { key: "costPerCorrectUsd", header: "Cost per correct (USD)", format: formatUsd },
+];
+
+// The Markdown export is the Dataset's advertised download. It uses the same
+// rule as the HTML scoreboard and the Dataset's variableMeasured: a metric
+// column appears only when at least one row reports a number for it.
+export function benchmarkResultsTable(results: BenchmarkResult[]): string[] {
+  const columns = BENCHMARK_TABLE_COLUMNS.filter(({ key }) =>
+    results.some((row) => Number.isFinite(row[key])),
+  );
+  const headers = ["Rank", "Model", "Provider", ...columns.map((column) => column.header)];
+  return [
+    `| ${headers.join(" | ")} |`,
+    `| ${headers.map(() => "---").join(" | ")} |`,
+    ...results.map((row) => {
+      const cells = [
+        String(row.rank),
+        row.model,
+        row.provider || "N/A",
+        ...columns.map((column) => column.format(row[column.key])),
+      ];
+      return `| ${cells.join(" | ")} |`;
+    }),
+  ];
+}
+
 function renderBenchmark(slug: string, origin: string): string {
   const report = getReportBySlug(slug);
   if (!report) return "";
@@ -694,12 +833,7 @@ function renderBenchmark(slug: string, origin: string): string {
     "",
     "## Results",
     "",
-    "| Rank | Model | Provider | Composite | Correctness | Reliability | Latency | Cost |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- |",
-    ...report.results.map(
-      (row) =>
-        `| ${row.rank} | ${row.model} | ${row.provider || "N/A"} | ${formatScore(row.composite)} | ${formatScore(row.correctness)} | ${formatScore(row.reliability)} | ${formatScore(row.latency)} | ${formatScore(row.cost)} |`,
-    ),
+    ...benchmarkResultsTable(report.results),
   ];
   if (report.tasks.length > 0) {
     lines.push("", "## Tasks", "", ...report.tasks.map((task) => `- **${task.name}**: ${task.summary}`));
@@ -779,9 +913,9 @@ function buildStaticRegistry(): PublicContentDescriptor[] {
   items.push({
     canonicalPath: "/compare",
     markdownPath: "/md/compare",
-    title: "AgentClash vs prompt-evaluation tools",
+    title: "AgentClash compared with other evaluation tools",
     description:
-      "Compare AgentClash with prompt evaluation, observability, and agent evaluation tools.",
+      "Sourced comparisons of AgentClash with agent harnesses, eval frameworks, and observability platforms.",
     kind: "comparison",
     indexable: true,
     includeIn: { ...DEFAULT_INCLUDE },
@@ -792,11 +926,15 @@ function buildStaticRegistry(): PublicContentDescriptor[] {
 
   for (const competitor of COMPETITORS) {
     const canonicalPath = `/compare/${competitor.slug}`;
+    const detailed = getDetailedComparison(competitor.name);
     items.push({
       canonicalPath,
       markdownPath: markdownPathFor(canonicalPath),
       title: `AgentClash vs ${competitor.name}`,
-      description: `Compare AgentClash end-to-end agent evaluation with ${competitor.name}, a ${competitor.tag} tool.`,
+      description:
+        detailed?.metaDescription ??
+        `Compare AgentClash end-to-end agent evaluation with ${competitor.name}, categorized here as ${competitor.tag}.`,
+      ...(detailed ? { lastModified: COMPARISON_LAST_CHECKED } : {}),
       kind: "comparison",
       indexable: true,
       includeIn: { ...DEFAULT_INCLUDE },
@@ -984,11 +1122,18 @@ const KIND_LABELS: Record<PublicContentKind, string> = {
 
 export function buildPublicLlmsIndex(origin = PUBLIC_ORIGIN): string {
   const items = getAllPublicContent().filter((item) => item.indexable && item.includeIn.llms);
+  const release = getLatestCliRelease();
   const lines = [
     "# AgentClash",
     "",
     "> AgentClash evaluates AI agents on repeatable real tasks, captures replay evidence, and turns failures into regression gates.",
     "",
+    ...(release
+      ? [
+          `${cliReleaseSentence(release)} Release notes: ${CLI_CHANGELOG_URL}`,
+          "",
+        ]
+      : []),
     "Use the exact Markdown URLs below instead of guessing routes. Fetch /llms-full.txt for the bundled static corpus.",
     "",
     "## Core entrypoints",

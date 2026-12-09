@@ -488,3 +488,38 @@ func TestLoadConfigFromEnvAcceptsDockerProvider(t *testing.T) {
 		t.Fatalf("MaxConcurrent = %d, want 4", cfg.Sandbox.MaxConcurrent)
 	}
 }
+
+
+// Self-hosted docs promise Docker and Kubernetes sandboxes need no E2B
+// account; this keeps the worker honest to that claim.
+func TestLoadConfigFromEnvSelfHostProvidersNeedNoE2BCredentials(t *testing.T) {
+	for _, provider := range []string{"docker", "kubernetes"} {
+		t.Run(provider, func(t *testing.T) {
+			t.Setenv("SANDBOX_PROVIDER", provider)
+			t.Setenv("APP_ENV", "development")
+			unsetEnv(t, "E2B_API_KEY")
+			unsetEnv(t, "E2B_TEMPLATE_ID")
+			unsetEnv(t, "AGENTCLASH_SECRETS_MASTER_KEY")
+
+			cfg, err := LoadConfigFromEnv()
+			if err != nil {
+				t.Fatalf("LoadConfigFromEnv returned error without E2B credentials: %v", err)
+			}
+			if cfg.Sandbox.Provider != provider {
+				t.Fatalf("Sandbox.Provider = %q, want %q", cfg.Sandbox.Provider, provider)
+			}
+		})
+	}
+
+	t.Run("e2b still requires credentials", func(t *testing.T) {
+		t.Setenv("SANDBOX_PROVIDER", "e2b")
+		t.Setenv("APP_ENV", "development")
+		unsetEnv(t, "E2B_API_KEY")
+		unsetEnv(t, "E2B_TEMPLATE_ID")
+		unsetEnv(t, "AGENTCLASH_SECRETS_MASTER_KEY")
+
+		if _, err := LoadConfigFromEnv(); !errors.Is(err, ErrInvalidConfig) {
+			t.Fatalf("LoadConfigFromEnv error = %v, want ErrInvalidConfig for e2b without credentials", err)
+		}
+	})
+}

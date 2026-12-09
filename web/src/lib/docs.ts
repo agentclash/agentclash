@@ -918,7 +918,7 @@ const CONFIG_DESCRIPTIONS: Record<string, string> = {
   RESEND_API_KEY: "Enable invite email sending through Resend.",
   RESEND_FROM_EMAIL: "Sender address for invite emails.",
   SANDBOX_PROVIDER:
-    "Choose unconfigured or e2b for native sandbox execution.",
+    "Choose e2b, docker, or kubernetes for native sandbox execution. The default, unconfigured, fails sandbox creation.",
   SSE_HEARTBEAT_INTERVAL: "Interval between keepalive comments on quiet event streams.",
   TEMPORAL_HOST_PORT: "Temporal frontend address.",
   TEMPORAL_NAMESPACE: "Temporal namespace used by the API and worker.",

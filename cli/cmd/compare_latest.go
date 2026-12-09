@@ -92,7 +92,7 @@ func latestNonBaselineRun(cmd *cobra.Command, rc *RunContext, workspaceID, basel
 		return runWorkflowSummary{}, err
 	}
 	sort.SliceStable(runs, func(i, j int) bool {
-		return runs[i].CreatedAt > runs[j].CreatedAt
+		return runCreatedNewer(runs[i], runs[j])
 	})
 	for _, run := range runs {
 		if run.ID != "" && run.ID != baselineRunID {

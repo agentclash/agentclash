@@ -349,8 +349,44 @@ type BenchmarkReportSchemaInput = {
   dateModified?: string;
   author: string;
   verdict: string;
-  results: Array<{ model: string; provider: string }>;
+  results: BenchmarkSchemaResult[];
 };
+
+type BenchmarkSchemaResult = {
+  model: string;
+  provider: string;
+  composite?: number | null;
+  correctness?: number | null;
+  reliability?: number | null;
+  latency?: number | null;
+  cost?: number | null;
+  costPerCorrectUsd?: number | null;
+};
+
+const BENCHMARK_MEASURES: Array<{
+  key: Exclude<keyof BenchmarkSchemaResult, "model" | "provider">;
+  name: string;
+}> = [
+  { key: "composite", name: "Composite score" },
+  { key: "correctness", name: "Correctness" },
+  { key: "reliability", name: "Reliability" },
+  { key: "latency", name: "Latency" },
+  {
+    key: "cost",
+    name: "Token efficiency score (higher means fewer tokens; not a dollar cost)",
+  },
+  { key: "costPerCorrectUsd", name: "Cost per correct answer" },
+];
+
+// Only list a measure when at least one result row reports a number for it,
+// so the Dataset never claims a metric the scoreboard does not contain.
+export function benchmarkMeasuredVariables(
+  results: BenchmarkSchemaResult[],
+): string[] {
+  return BENCHMARK_MEASURES.filter(({ key }) =>
+    results.some((result) => Number.isFinite(result[key])),
+  ).map(({ name }) => name);
+}
 
 // A benchmark report carries both an editorial article and a structured
 // comparison. We emit a breadcrumb, a BlogPosting (via articleSchema), and a
@@ -388,13 +424,14 @@ export function benchmarkReportSchema(
         "same-task model comparison",
         ...report.results.map((result) => result.model),
       ],
-      variableMeasured: [
-        "Composite score",
-        "Correctness",
-        "Reliability",
-        "Latency",
-        "Cost",
-        "Cost per correct answer",
+      variableMeasured: benchmarkMeasuredVariables(report.results),
+      isAccessibleForFree: true,
+      distribution: [
+        {
+          "@type": "DataDownload",
+          encodingFormat: "text/markdown",
+          contentUrl: `${SITE_URL}/md/benchmarks/${report.slug}`,
+        },
       ],
       creator: publisherSchema(),
       publisher: publisherSchema(),

@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 )
@@ -82,6 +83,32 @@ type runWorkflowSummary struct {
 	OfficialPackMode       string `json:"official_pack_mode"`
 	CreatedAt              string `json:"created_at"`
 	FinishedAt             string `json:"finished_at"`
+}
+
+// compareTimestamps orders two RFC 3339 timestamps by time and returns -1, 0
+// or 1. Text order is wrong for these: the API trims trailing zeros from
+// fractional seconds, so "10:00:00.5Z" sorts before "10:00:00Z" as text, and
+// offsets other than Z break it too. A value that parses is later than one
+// that does not; two values that do not parse keep text order.
+func compareTimestamps(a, b string) int {
+	aTime, aErr := time.Parse(time.RFC3339Nano, a)
+	bTime, bErr := time.Parse(time.RFC3339Nano, b)
+	switch {
+	case aErr == nil && bErr == nil:
+		return aTime.Compare(bTime)
+	case aErr == nil:
+		return 1
+	case bErr == nil:
+		return -1
+	default:
+		return strings.Compare(a, b)
+	}
+}
+
+// runCreatedNewer reports whether run a was created after run b. Runs whose
+// created_at does not parse sort after those whose does.
+func runCreatedNewer(a, b runWorkflowSummary) bool {
+	return compareTimestamps(a.CreatedAt, b.CreatedAt) > 0
 }
 
 type runAgentWorkflowSummary struct {
@@ -621,7 +648,7 @@ func resolveRunSummary(cmd *cobra.Command, rc *RunContext, workspaceID, selector
 		// not silently flip "latest run" semantics for `eval scorecard` or
 		// the post-`eval start --follow` summary.
 		sort.SliceStable(runs, func(i, j int) bool {
-			return runs[i].CreatedAt > runs[j].CreatedAt
+			return runCreatedNewer(runs[i], runs[j])
 		})
 		return runs[0], nil
 	}

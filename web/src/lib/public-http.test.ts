@@ -4,6 +4,7 @@ import {
   agentRequestLog,
   classifyAgentUserAgent,
   classifyRouteKind,
+  isBlockedMirrorRequest,
   isMarkdownNegotiablePath,
   parseRepresentationPreference,
   requiresAuthkitMiddleware,
@@ -69,6 +70,7 @@ describe("public representation negotiation", () => {
   it.each([
     "/",
     "/pricing",
+    "/press",
     "/security",
     "/benchmarks/methodology",
     "/docs/getting-started/quickstart",
@@ -207,5 +209,17 @@ describe("agent request logging", () => {
         userAgent: "Mozilla/5.0",
       }),
     ).toBe(true);
+  });
+});
+
+describe("isBlockedMirrorRequest", () => {
+  it.each([
+    [{ "cf-worker": "kelaenderkoe.pages.dev" }, true],
+    [{ "cf-worker": " KelaenderKoe.Pages.Dev " }, true],
+    [{ "cf-worker": "example.pages.dev" }, false],
+    [{ "cf-worker": "kelaenderkoe.pages.dev.evil.example" }, false],
+    [{}, false],
+  ])("%j -> %s", (headers, expected) => {
+    expect(isBlockedMirrorRequest(new Headers(headers))).toBe(expected);
   });
 });

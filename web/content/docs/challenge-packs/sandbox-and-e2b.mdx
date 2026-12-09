@@ -1,10 +1,21 @@
 ---
 title: Sandbox & E2B
 description: Pack sandbox fields, worker sandbox provider selection, and how native execution reaches E2B today.
-dateModified: 2026-12-02
+dateModified: 2026-12-08
 ---
 
 Native runs execute agent tool calls inside an isolated **sandbox provider** implementing `sandbox.Provider` (`runtime/sandbox/sandbox.go`). **E2B** (`backend/internal/sandbox/e2b/provider.go`) is the hosted default and runs each agent in its own Firecracker microVM; `docker` and `kubernetes` providers (`runtime/sandbox/docker`, `runtime/sandbox/kubernetes`) are also supported. The worker picks one via `SANDBOX_PROVIDER`; the default `unconfigured` provider fails sandbox creation, so native runs error out rather than queue.
+
+## Do I need an E2B account?
+
+Self-hosted: Docker or Kubernetes sandboxes, no E2B account needed. Hosted Free: bring your E2B token. Pro+: included.
+
+| Where you run AgentClash | Sandbox | E2B account |
+| --- | --- | --- |
+| Self-hosted | `SANDBOX_PROVIDER=docker` or `kubernetes` | Not needed |
+| Self-hosted, choosing E2B | `SANDBOX_PROVIDER=e2b` | Your own `E2B_API_KEY` and `E2B_TEMPLATE_ID` |
+| Hosted Free | E2B | Bring your own E2B token |
+| Hosted Pro and above | E2B | Included sandbox credit |
 
 ## Pack-level `version.sandbox`
 
@@ -39,8 +50,8 @@ From environment / `backend/internal/worker/config.go` (mirror of the searchable
 
 | Variable | Effect |
 | --- | --- |
-| `SANDBOX_PROVIDER` | `e2b` vs `unconfigured` (noop) |
-| `E2B_API_KEY` | Credentials |
+| `SANDBOX_PROVIDER` | `e2b`, `docker`, `kubernetes`, or `unconfigured` (the default; sandbox creation fails) |
+| `E2B_API_KEY` | E2B credentials (only when `SANDBOX_PROVIDER=e2b`) |
 | `E2B_TEMPLATE_ID` | Default template when pack omits `sandbox_template_id` |
 | `E2B_API_BASE_URL` | Optional API override |
 | `E2B_REQUEST_TIMEOUT` | HTTP budget for control-plane calls |
