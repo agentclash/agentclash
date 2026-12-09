@@ -451,6 +451,11 @@ If the promised artifact is ready, include it in the reply and name it as you di
 
 > Thanks. Here’s the draft outline I mentioned.
 >
+> Two things will help me make this relevant:
+>
+> 1. What real action does the agent take?
+> 2. How do you decide a model, prompt, or tool change is safe today?
+>
 > Happy to talk it through if that would help.
 
 If you need context to prepare it, offer to send it in the thread and ask only for the missing detail. For example, when the task is unclear:
