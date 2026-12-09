@@ -20,107 +20,89 @@ Source: Notion "AgentClash customer-acquisition playbook" (https://app.notion.co
 
 ## Subject lines
 
-- <code>release checks for [agent]</code>
-- <code>[workflow] regressions</code>
-- <code>one failure → one gate</code>
-- <code>before the next [model/tool] change</code>
-- <code>[agent] release criteria</code>
-- <code>testing [specific workflow]</code>
-- <code>baseline vs candidate</code>
-- <code>10 cases for [workflow]</code>
+- release checks for [agent]
+- [workflow] regressions
+- one failure → one gate
+- before the next [model/tool] change
+- [agent] release criteria
+- testing [specific workflow]
+- baseline vs candidate
+- 10 cases for [workflow]
 
 ## Sequence 1: Founder or CEO
 
 ### Day 1
 
-<b>Subject:</b> <code>release checks for [agent]</code>
+Subject: release checks for [agent]
 
-<quote>
-\[Name\] — \[Company\] is asking its agent to \[specific action\].
-
-Once that changes weekly, the risk is not only a bad run. It is shipping the same failure again after a model, prompt, or tool update.
-
-We turn one workflow into a replayable benchmark and regression gate. Worth sending a ten-case outline for \[workflow\]?
-</quote>
+> [Name] — [Company] is asking its agent to [specific action].
+>
+> Once that changes weekly, the risk is not only a bad run. It is shipping the same failure again after a model, prompt, or tool update.
+>
+> We turn one workflow into a replayable benchmark and regression gate. Worth sending a ten-case outline for [workflow]?
 
 ### Day 4
 
-<quote>
-I mapped three likely failure cases for \[workflow\]:
-
-1. \[Specific failure\]
-2. \[Specific failure\]
-3. \[Specific failure\]
-
-Happy to send the one-page eval map. No call needed.
-</quote>
+> I mapped three likely failure cases for [workflow]:
+>
+> 1. [Specific failure]
+> 2. [Specific failure]
+> 3. [Specific failure]
+>
+> Happy to send the one-page eval map. No call needed.
 
 ### Day 8
 
-<quote>
-One useful test may be comparing \[current approach\] and \[candidate\] under the same tools and time budget, then measuring completion, cost, latency, and recovery.
-
-Should I base the outline on \[specific workflow\]?
-</quote>
+> One useful test may be comparing [current approach] and [candidate] under the same tools and time budget, then measuring completion, cost, latency, and recovery.
+>
+> Should I base the outline on [specific workflow]?
 
 ### Day 13
 
-<quote>
-You may already have tracing. The narrower gap I’m testing is whether a known failure can become a permanent release check instead of another dashboard event.
-
-Is that owned by you or someone in engineering?
-</quote>
+> You may already have tracing. The narrower gap I’m testing is whether a known failure can become a permanent release check instead of another dashboard event.
+>
+> Is that owned by you or someone in engineering?
 
 ### Day 20
 
-<quote>
-I’ll close this out.
-
-If a model migration, major agent release, or enterprise review becomes active, we can turn one escaped failure into a regression pack in a fixed two-week sprint.
-</quote>
+> I’ll close this out.
+>
+> If a model migration, major agent release, or enterprise review becomes active, we can turn one escaped failure into a regression pack in a fixed two-week sprint.
 
 ## Sequence 2: CTO or VP Engineering
 
 ### Day 1
 
-<b>Subject:</b> <code>[agent] release gate</code>
+Subject: [agent] release gate
 
-<quote>
-Noticed \[specific launch/change\].
-
-When an agent changes frequently, traces explain a bad run but do not answer the release question: did this build become worse on real tasks?
-
-AgentClash runs baseline and candidate under the same tools and limits, preserves the replay, and can fail CI on a regression. Open to a one-page eval design for \[workflow\]?
-</quote>
+> Noticed [specific launch/change].
+>
+> When an agent changes frequently, traces explain a bad run but do not answer the release question: did this build become worse on real tasks?
+>
+> AgentClash runs baseline and candidate under the same tools and limits, preserves the replay, and can fail CI on a regression. Open to a one-page eval design for [workflow]?
 
 ### Day 4
 
-<quote>
-For \[workflow\], I would initially gate on:
-
-- successful completion,
-- required tool evidence,
-- maximum cost/latency, and
-- recovery after \[specific failure\].
-
-Useful if I send the complete ten-case outline?
-</quote>
+> For [workflow], I would initially gate on:
+>
+> - successful completion,
+> - required tool evidence,
+> - maximum cost/latency, and
+> - recovery after [specific failure].
+>
+> Useful if I send the complete ten-case outline?
 
 ### Day 8
 
-<quote>
-The integration should not require replacing your agent stack. We need a callable workflow, starting state, permitted tools, and success criteria.
-
-Is \[workflow/API\] the right boundary to evaluate?
-</quote>
+> The integration should not require replacing your agent stack. We need a callable workflow, starting state, permitted tools, and success criteria.
+>
+> Is [workflow/API] the right boundary to evaluate?
 
 ### Day 13
 
-<quote>
-Building the domain tests internally makes sense. The build-versus-buy question is whether your team also wants to maintain isolated execution, comparable replays, artifacts, scoring orchestration, and CI plumbing.
-
-Is that already standardized internally?
-</quote>
+> Building the domain tests internally makes sense. The build-versus-buy question is whether your team also wants to maintain isolated execution, comparable replays, artifacts, scoring orchestration, and CI plumbing.
+>
+> Is that already standardized internally?
 
 ### Day 20
 
@@ -130,79 +112,68 @@ Is that already standardized internally?
 
 ### Day 1
 
-<b>Subject:</b> <code>baseline vs candidate for [agent]</code>
+Subject: baseline vs candidate for [agent]
 
-<quote>
-\[Name\] — I saw \[specific model/agent launch\].
-
-A model leaderboard will not show whether the candidate chooses the right tools, recovers from \[failure\], and finishes within the current cost limit.
-
-We can compare the two configurations on the same real cases and preserve every divergence. Should I send a ten-case experiment outline?
-</quote>
+> [Name] — I saw [specific model/agent launch].
+>
+> A model leaderboard will not show whether the candidate chooses the right tools, recovers from [failure], and finishes within the current cost limit.
+>
+> We can compare the two configurations on the same real cases and preserve every divergence. Should I send a ten-case experiment outline?
 
 ### Day 4
 
-<quote>
-Three axes I would avoid collapsing into one score for \[agent\]:
-
-- task completion,
-- tool strategy/recovery,
-- cost and latency.
-
-I can send the proposed scorecard if useful.
-</quote>
+> Three axes I would avoid collapsing into one score for [agent]:
+>
+> - task completion,
+> - tool strategy/recovery,
+> - cost and latency.
+>
+> I can send the proposed scorecard if useful.
 
 ### Day 8
 
-<quote>
-A practical first dataset is usually known failures plus a few high-value happy paths—not hundreds of synthetic prompts.
-
-Do you currently promote production failures into your offline evaluation set?
-</quote>
+> A practical first dataset is usually known failures plus a few high-value happy paths—not hundreds of synthetic prompts.
+>
+> Do you currently promote production failures into your offline evaluation set?
 
 ### Day 13
 
-<quote>
-The strongest signal is whether an intentionally introduced regression is caught before release. That can make a two-week POC objectively pass or fail.
-
-Is there one recent failure you would use for that test?
-</quote>
+> The strongest signal is whether an intentionally introduced regression is caught before release. That can make a two-week POC objectively pass or fail.
+>
+> Is there one recent failure you would use for that test?
 
 ### Day 20
 
-> I’ll stop here. If you revisit your evaluation stack around \[launch/model change\], the offer remains one workflow, two configurations, and a pre-agreed release decision.
+> I’ll stop here. If you revisit your evaluation stack around [launch/model change], the offer remains one workflow, two configurations, and a pre-agreed release decision.
 
 ## Sequence 4: Technical champion
 
 ### Day 1
 
-<b>Subject:</b> <code>three cases for [workflow]</code>
+Subject: three cases for [workflow]
 
-<quote>
-I looked at how \[agent\] handles \[specific action\] and sketched three cases around \[tool/API/failure\].
-
-AgentClash can express them as a challenge pack, replay the complete run, and pin failures into future regression suites.
-
-Happy to send the YAML outline. No deck.
-</quote>
+> I looked at how [agent] handles [specific action] and sketched three cases around [tool/API/failure].
+>
+> AgentClash can express them as a challenge pack, replay the complete run, and pin failures into future regression suites.
+>
+> Happy to send the YAML outline. No deck.
 
 ### Day 4
 
-<quote>
-One case I would include:
-
-<b>Start state:</b> \[state\]<br /><b>Failure:</b> \[tool/API behavior\]<br /><b>Pass:</b> \[artifact or observable result\]<br /><b>Gate:</b> \[cost/latency/policy limit\]
-
-Is that close to how you test it internally?
-</quote>
+> One case I would include:
+>
+> Start state: [state]
+> Failure: [tool/API behavior]
+> Pass: [artifact or observable result]
+> Gate: [cost/latency/policy limit]
+>
+> Is that close to how you test it internally?
 
 ### Day 8
 
-<quote>
-Are you evaluating final answers only, or also the tool path and generated artifacts?
-
-I ask because \[specific workflow\] can look correct in the response while leaving the underlying state wrong.
-</quote>
+> Are you evaluating final answers only, or also the tool path and generated artifacts?
+>
+> I ask because [specific workflow] can look correct in the response while leaving the underlying state wrong.
 
 ### Day 13
 
@@ -259,15 +230,15 @@ Google recommends SPF, DKIM, and DMARC authentication; Yahoo also requires authe
 
 ## Connection request
 
-> Your \[launch/post\] caught my attention, particularly \[technical detail\]. I work on real-task release checks for tool-using agents. Curious how your team decides one build is safer than the previous one.
+> Your [launch/post] caught my attention, particularly [technical detail]. I work on real-task release checks for tool-using agents. Curious how your team decides one build is safer than the previous one.
 
 ## After acceptance
 
-> Thanks, \[Name\]. I looked at \[workflow\] and sketched three failures I would put in its first regression pack. I can send them here—no meeting required.
+> Thanks, [Name]. I looked at [workflow] and sketched three failures I would put in its first regression pack. I can send them here—no meeting required.
 
 ## DM without pitching immediately
 
-> On your point about \[topic\]: have you found final-outcome checks sufficient, or do you also evaluate the tool path and intermediate state? We keep seeing agents reach a plausible answer while leaving the environment wrong.
+> On your point about [topic]: have you found final-outcome checks sufficient, or do you also evaluate the tool path and intermediate state? We keep seeing agents reach a plausible answer while leaving the environment wrong.
 
 ## Replying to a post
 
@@ -281,19 +252,19 @@ Good:
 
 ## No-reply follow-up
 
-> I may have guessed the ownership incorrectly. Who owns release criteria for \[agent\]: the AI platform team, the product team, or engineering?
+> I may have guessed the ownership incorrectly. Who owns release criteria for [agent]: the AI platform team, the product team, or engineering?
 
 ## Approaching a founder
 
-> The business-level question I’m trying to answer is whether \[Company\] can increase agent shipping velocity without repeatedly reintroducing customer-facing failures. I have a ten-case outline for \[workflow\] if useful.
+> The business-level question I’m trying to answer is whether [Company] can increase agent shipping velocity without repeatedly reintroducing customer-facing failures. I have a ten-case outline for [workflow] if useful.
 
 ## Approaching a technical employee
 
-> I drafted a challenge case around \[specific API/tool failure\]. I can send the start state, pass conditions, and gate. I’m mainly looking for whether the case is technically realistic.
+> I drafted a challenge case around [specific API/tool failure]. I can send the start state, pass conditions, and gate. I’m mainly looking for whether the case is technically realistic.
 
 ## Asking for the right person
 
-> I may have the ownership wrong. Who owns evals and release criteria for \[agent\]—AI platform, applied AI, or the product engineering team?
+> I may have the ownership wrong. Who owns evals and release criteria for [agent]—AI platform, applied AI, or the product engineering team?
 
 ## Recommended multichannel cadence
 
@@ -318,14 +289,12 @@ Do not send identical messages to multiple people at the same account.
 
 ## Positive-reply response
 
-<quote>
-Useful. Two things will help me make this relevant:
-
-1. What real action does the agent take?
-2. How do you decide a model, prompt, or tool change is safe today?
-
-I can walk through a proposed ten-case evaluation in 20 minutes. Tuesday 2:00 PM or Wednesday 11:00 AM PT?
-</quote>
+> Useful. Two things will help me make this relevant:
+>
+> 1. What real action does the agent take?
+> 2. How do you decide a model, prompt, or tool change is safe today?
+>
+> I can walk through a proposed ten-case evaluation in 20 minutes. Tuesday 2:00 PM or Wednesday 11:00 AM PT?
 
 Do not reply with only a calendar link.
 
