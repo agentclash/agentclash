@@ -53,9 +53,9 @@ Send follow-ups as replies in the Day 1 thread. Use the listed subject only if y
 
 Subject: release checks for {{agent}}
 
-> {{firstName}} — {{companyName}} is asking its agent to {{action}}.
+> {{firstName}}, {{companyName}} is asking its agent to {{action}}.
 >
-> Once that changes weekly, the risk is not only a bad run. It is shipping the same failure again after a model, prompt, or tool update.
+> A model, prompt, or tool update can bring back a failure you’ve already fixed.
 >
 > AgentClash helps teams turn real cases into repeatable release checks. Worth sending a ten-case outline for {{workflow}}?
 >
@@ -83,9 +83,9 @@ Subject: three cases to test
 
 Subject: comparing two agent builds
 
-> One useful test may be comparing your current setup and a candidate under the same tools and time budget, then measuring completion, cost, latency, and recovery.
+> One useful test is to run the current setup and a candidate on the same cases under agreed conditions and compare completion.
 >
-> Should I base the outline on {{workflow}}?
+> Want me to include that comparison in the outline?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -97,9 +97,9 @@ Subject: comparing two agent builds
 
 Subject: who owns release checks?
 
-> You may already have tracing. The narrower gap I’m testing is whether a known failure can become a permanent release check instead of another dashboard event.
+> A trace can help diagnose why a run failed. That same case could become a release check.
 >
-> Is that owned by you or someone in engineering?
+> Who owns release checks on your team?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -113,7 +113,7 @@ Subject: before a model migration
 
 > I’ll close this out.
 >
-> If a model migration, major agent release, or enterprise review becomes active, we can turn one escaped failure into a regression pack in a fixed two-week sprint.
+> If a model migration puts release checks back on the list, reply here and we can scope a short sprint around one failure.
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -129,7 +129,7 @@ Subject: {{agent}} release gate
 
 > Noticed {{recentChange}}.
 >
-> When an agent changes frequently, traces explain a bad run but do not answer the release question: did this build become worse on real tasks?
+> A new build can pass a smoke test and still stumble on a task the current build handles.
 >
 > AgentClash compares a baseline with a candidate on shared cases and provides replay evidence. A configured gate can fail CI when the result breaches your release criteria.
 >
@@ -145,12 +145,7 @@ Subject: {{agent}} release gate
 
 Subject: what the gate should check
 
-> For {{workflow}}, I would initially gate on:
->
-> - successful completion,
-> - required tool evidence,
-> - maximum cost/latency, and
-> - recovery after a tool error.
+> For {{workflow}}, I’d start by agreeing on what counts as completion. Then we can decide whether tool errors or cost and latency limits belong in the gate.
 >
 > Useful if I draft a ten-case outline?
 >
@@ -178,9 +173,7 @@ Subject: where to start the eval
 
 Subject: maintaining the release gate
 
-> Building the domain tests internally makes sense. The build-versus-buy question is whether your team also wants to maintain isolated execution, comparable replays, artifacts, scoring orchestration, and CI plumbing.
->
-> Is that already standardized internally?
+> Building the domain tests internally makes sense. Is there already a standard way for your team to run those tests and use them to gate releases?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -192,7 +185,7 @@ Subject: maintaining the release gate
 
 Subject: before the next rollout
 
-> Closing the loop. The next useful time to revisit is usually before a model migration, large customer rollout, or when a production failure needs to become a permanent test.
+> I’ll leave it here. If a customer rollout gives you a reason to check for regressions, reply here and I can sketch a release gate.
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -206,9 +199,9 @@ Subject: before the next rollout
 
 Subject: baseline vs candidate for {{agent}}
 
-> {{firstName}} — I saw {{recentChange}}.
+> {{firstName}}, I saw {{recentChange}}.
 >
-> A model leaderboard will not show whether the candidate chooses the right tools, recovers from a tool error, and finishes within the current cost limit.
+> A candidate can score well on a leaderboard and still choose the wrong tool on one of your tasks.
 >
 > We can compare the two configurations on the same cases and inspect the replay evidence. Should I send a ten-case experiment outline?
 >
@@ -222,11 +215,7 @@ Subject: baseline vs candidate for {{agent}}
 
 Subject: an eval scorecard
 
-> Three axes I would avoid collapsing into one score for {{agent}}:
->
-> - task completion,
-> - tool strategy/recovery,
-> - cost and latency.
+> I’d score task completion and tool behavior separately for {{agent}}. That makes it easier to see when the agent got the right result by taking the wrong action.
 >
 > Would you like me to draft a scorecard?
 >
@@ -240,7 +229,7 @@ Subject: an eval scorecard
 
 Subject: cases for the first eval
 
-> A practical first dataset is usually known failures plus a few high-value happy paths—not hundreds of synthetic prompts.
+> I’d start with known failures and a few happy-path cases for tasks that matter most.
 >
 > Do you currently promote production failures into your offline evaluation set?
 >
@@ -254,7 +243,7 @@ Subject: cases for the first eval
 
 Subject: testing for a known regression
 
-> The strongest signal is whether an intentionally introduced regression is caught before release. That can make a two-week POC objectively pass or fail.
+> One useful POC check is to introduce a known regression and see whether the eval catches it against criteria we agree on up front.
 >
 > Is there one recent failure you would use for that test?
 >
@@ -268,7 +257,7 @@ Subject: testing for a known regression
 
 Subject: after a model or tool change
 
-> I’ll stop here. If you revisit your evaluation stack around a model or tool change, the offer remains one workflow, two configurations, and a pre-agreed release decision.
+> I’ll stop here. If you change models or tools later, reply here and I can outline a comparison that checks whether the candidate still completes the same tasks.
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -312,9 +301,7 @@ Subject: what goes into one case
 
 Subject: checking the state after a tool call
 
-> Are you evaluating final answers only, or also the tool path and generated artifacts?
->
-> I ask because {{workflow}} can look correct in the response while leaving the underlying state wrong.
+> If an agent updates a record, it can report success even when the write fails. Do your tests check the record after the tool call?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -326,7 +313,7 @@ Subject: checking the state after a tool call
 
 Subject: a case from a known failure
 
-> I can also turn one existing failure trace into a proposed permanent regression case. Redacted data is fine.
+> Would a draft regression case based on a short, sanitized description of a failure be useful? We can agree on what’s safe to share first.
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -338,7 +325,7 @@ Subject: a case from a known failure
 
 Subject: after the next tool change
 
-> Closing this thread. I’ll keep the challenge-pack idea for the next major model or tool change.
+> I’ll close the thread here. If the next tool change gives you a case worth testing, reply here and I can sketch how it could fit in a challenge pack.
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
