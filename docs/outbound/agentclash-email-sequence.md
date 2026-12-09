@@ -28,6 +28,9 @@ Source: Notion "AgentClash customer-acquisition playbook" (https://app.notion.co
 | `{{action}}` | Where used | Verified action as a verb phrase that fits after “to” |
 | `{{recentChange}}` | Where used | Verified launch, update, or post as a short noun phrase that names the company or agent |
 | `{{workflow}}` | Where used | Short, verified description of the task the agent performs |
+| `{{senderName}}` | Every cold email | Sender’s real name |
+| `{{senderTitle}}` | Every cold email | Sender’s title at AgentClash |
+| `{{postalAddress}}` | Every cold email | Verified business mailing address |
 
 Map these tokens to the actual Instantly fields and check a rendered sample before sending. Hold any touch with a blank or unverified field.
 
@@ -53,6 +56,12 @@ Subject: release checks for {{agent}}
 > Once that changes weekly, the risk is not only a bad run. It is shipping the same failure again after a model, prompt, or tool update.
 >
 > We turn one workflow into a replayable benchmark and regression gate. Worth sending a ten-case outline for {{workflow}}?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 4
 
@@ -61,24 +70,48 @@ Subject: release checks for {{agent}}
 > Three things to check are whether it picks the right tool, handles tool errors, and verifies the outcome.
 >
 > Happy to send the one-page eval map. No call needed.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 8
 
 > One useful test may be comparing your current setup and a candidate under the same tools and time budget, then measuring completion, cost, latency, and recovery.
 >
 > Should I base the outline on {{workflow}}?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 13
 
 > You may already have tracing. The narrower gap I’m testing is whether a known failure can become a permanent release check instead of another dashboard event.
 >
 > Is that owned by you or someone in engineering?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
 
 > I’ll close this out.
 >
 > If a model migration, major agent release, or enterprise review becomes active, we can turn one escaped failure into a regression pack in a fixed two-week sprint.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ## Sequence 2: CTO or VP Engineering
 
@@ -91,6 +124,12 @@ Subject: {{agent}} release gate
 > When an agent changes frequently, traces explain a bad run but do not answer the release question: did this build become worse on real tasks?
 >
 > AgentClash runs baseline and candidate under the same tools and limits, preserves the replay, and can fail CI on a regression. Open to a one-page eval design for {{workflow}}?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 4
 
@@ -102,22 +141,46 @@ Subject: {{agent}} release gate
 > - recovery after a tool error.
 >
 > Useful if I send the complete ten-case outline?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 8
 
 > The integration should not require replacing your agent stack. We need a callable workflow, starting state, permitted tools, and success criteria.
 >
 > Is {{workflow}} the right boundary to evaluate?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 13
 
 > Building the domain tests internally makes sense. The build-versus-buy question is whether your team also wants to maintain isolated execution, comparable replays, artifacts, scoring orchestration, and CI plumbing.
 >
 > Is that already standardized internally?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
 
 > Closing the loop. The next useful time to revisit is usually before a model migration, large customer rollout, or when a production failure needs to become a permanent test.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ## Sequence 3: Head of AI or ML
 
@@ -130,6 +193,12 @@ Subject: baseline vs candidate for {{agent}}
 > A model leaderboard will not show whether the candidate chooses the right tools, recovers from a tool error, and finishes within the current cost limit.
 >
 > We can compare the two configurations on the same real cases and preserve every divergence. Should I send a ten-case experiment outline?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 4
 
@@ -140,22 +209,46 @@ Subject: baseline vs candidate for {{agent}}
 > - cost and latency.
 >
 > I can send the proposed scorecard if useful.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 8
 
 > A practical first dataset is usually known failures plus a few high-value happy paths—not hundreds of synthetic prompts.
 >
 > Do you currently promote production failures into your offline evaluation set?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 13
 
 > The strongest signal is whether an intentionally introduced regression is caught before release. That can make a two-week POC objectively pass or fail.
 >
 > Is there one recent failure you would use for that test?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
 
 > I’ll stop here. If you revisit your evaluation stack around a model or tool change, the offer remains one workflow, two configurations, and a pre-agreed release decision.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ## Sequence 4: Technical champion
 
@@ -168,6 +261,12 @@ Subject: three cases for {{workflow}}
 > AgentClash can express them as a challenge pack, replay the complete run, and pin failures into future regression suites.
 >
 > Happy to send the YAML outline. No deck.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 4
 
@@ -176,20 +275,44 @@ Subject: three cases for {{workflow}}
 > I’d specify the starting state, the expected result, and a relevant limit.
 >
 > Is that close to how you test it internally?
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 8
 
 > Are you evaluating final answers only, or also the tool path and generated artifacts?
 >
 > I ask because {{workflow}} can look correct in the response while leaving the underlying state wrong.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 13
 
 > I can also turn one existing failure trace into a proposed permanent regression case. Redacted data is fine.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ### Day 20
 
 > Closing this thread. I’ll keep the challenge-pack idea for the next major model or tool change.
+>
+> {{senderName}}, {{senderTitle}} at AgentClash
+>
+> {{postalAddress}}
+>
+> Reply “opt out” and I’ll stop emailing you.
 
 ## Why the sequence works
 
@@ -216,6 +339,8 @@ Recommended initial operating range:
 Predictable Revenue’s current field guide places personalized outbound around 25–75 activities daily, depending on depth, which is consistent with this lower-volume technical motion. ([Predictable Revenue](https://predictablerevenue.com/field-guide/?utm_source=chatgpt.com))
 
 ## Deliverability basics
+
+Before launch, confirm the sending mailbox and domain, the postal address, and who monitors replies and suppresses contacts who opt out.
 
 - Use a real person and real company identity.
 - Configure SPF, DKIM, and DMARC.
