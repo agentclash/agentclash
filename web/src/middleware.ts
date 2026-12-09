@@ -8,6 +8,7 @@ import {
   CANONICAL_PATH_HEADER,
   NEGOTIATED_MARKDOWN_HEADER,
   agentRequestLog,
+  isBlockedMirrorRequest,
   isPrivateOrMachinePath,
   isMarkdownNegotiablePath,
   markdownPathForCanonical,
@@ -120,6 +121,17 @@ export default async function middleware(
   request: NextRequest,
   event: NextFetchEvent,
 ) {
+  if (isBlockedMirrorRequest(request.headers)) {
+    return new NextResponse("Gone\n", {
+      status: 410,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
+  }
+
   const pathname = request.nextUrl.pathname;
   const negotiationEnabled =
     process.env.MARKDOWN_NEGOTIATION_ENABLED?.toLowerCase() === "true";
