@@ -65,11 +65,9 @@ Subject: release checks for {{agent}}
 
 ### Day 4
 
-> I mapped three likely failure cases for {{workflow}}:
+> I could sketch three ways {{workflow}} might fail and put them in a one-page eval map.
 >
-> Three things to check are whether it picks the right tool, handles tool errors, and verifies the outcome.
->
-> Happy to send the one-page eval map. No call needed.
+> Want me to send it?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -140,7 +138,7 @@ Subject: {{agent}} release gate
 > - maximum cost/latency, and
 > - recovery after a tool error.
 >
-> Useful if I send the complete ten-case outline?
+> Useful if I draft a ten-case outline?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -208,7 +206,7 @@ Subject: baseline vs candidate for {{agent}}
 > - tool strategy/recovery,
 > - cost and latency.
 >
-> I can send the proposed scorecard if useful.
+> Would you like me to draft a scorecard?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -256,11 +254,11 @@ Subject: baseline vs candidate for {{agent}}
 
 Subject: three cases for {{workflow}}
 
-> I looked at how {{agent}} handles {{action}} and sketched three cases around tool behavior.
+> I saw that {{agent}} is built to {{action}}. I could sketch three cases around its tool behavior.
 >
 > AgentClash can express them as a challenge pack, replay the complete run, and pin failures into future regression suites.
 >
-> Happy to send the YAML outline. No deck.
+> Want me to draft a YAML outline?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -270,11 +268,9 @@ Subject: three cases for {{workflow}}
 
 ### Day 4
 
-> One case I would include:
+> I could draft one case with a starting state, an expected result, and a relevant limit.
 >
-> I’d specify the starting state, the expected result, and a relevant limit.
->
-> Is that close to how you test it internally?
+> Want me to send a draft?
 >
 > {{senderName}}, {{senderTitle}} at AgentClash
 >
@@ -367,7 +363,7 @@ Google recommends SPF, DKIM, and DMARC authentication; Yahoo also requires authe
 
 ## After acceptance
 
-> Thanks, {{firstName}}. I looked at {{workflow}} and sketched three failures I would put in its first regression pack. I can send them here—no meeting required.
+> Thanks, {{firstName}}. I could sketch three ways {{workflow}} might fail. Want me to send them here?
 
 ## DM without pitching immediately
 
@@ -389,11 +385,11 @@ Good:
 
 ## Approaching a founder
 
-> The business-level question I’m trying to answer is whether {{companyName}} can increase agent shipping velocity without repeatedly reintroducing customer-facing failures. I have a ten-case outline for {{workflow}} if useful.
+> The business-level question I’m trying to answer is whether {{companyName}} can increase agent shipping velocity without repeatedly reintroducing customer-facing failures. Would a ten-case outline for {{workflow}} be useful?
 
 ## Approaching a technical employee
 
-> I drafted a challenge case around a tool failure in {{workflow}}. I can send the start state, pass conditions, and gate. I’m mainly looking for whether the case is technically realistic.
+> I could draft a challenge case around a tool failure in {{workflow}}. Would a draft with a starting state and pass condition be useful?
 
 ## Asking for the right person
 
