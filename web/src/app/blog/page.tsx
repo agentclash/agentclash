@@ -8,9 +8,9 @@ import { ResourcePackCTA } from "@/components/marketing/resource-pack-cta";
 import { getAllPosts } from "@/lib/blog";
 import { blogRssAlternate, markdownAlternate } from "@/lib/seo";
 
-const PAGE_TITLE = "AI Agent Evaluation Blog - AgentClash";
+const PAGE_TITLE = "AI Agent Evals: Guides and Benchmarks | AgentClash";
 const PAGE_DESCRIPTION =
-  "Engineering notes on AI agent evaluation, same-task agent evals, replayable failures, scorecards, and CI regression gates.";
+  "Guides on AI agent evals: testing coding agents on real codebases, benchmarking agents on the same task, pass@k and pass^k metrics, replayable failures, and CI regression gates.";
 const SOCIAL_IMAGE_ALT =
   "AgentClash AI agent evaluation blog social preview.";
 

@@ -53,14 +53,14 @@ describe("secondary public page social metadata", () => {
 
   it("adds explicit social metadata for the team page", () => {
     expect(teamMetadata).toMatchObject({
-      title: "Team - AgentClash",
+      title: "AgentClash Team | Open-Source AI Agent Evals",
       description:
         "Meet the engineers building AgentClash, an open-source AI agent evaluation platform for real-task evals, replay, scorecards, and CI gates.",
       alternates: {
         canonical: "/team",
       },
       openGraph: {
-        title: "Team - AgentClash",
+        title: "AgentClash Team | Open-Source AI Agent Evals",
         description:
           "Meet the engineers building AgentClash, an open-source AI agent evaluation platform for real-task evals, replay, scorecards, and CI gates.",
         url: "/team",
@@ -77,7 +77,7 @@ describe("secondary public page social metadata", () => {
       },
       twitter: {
         card: "summary_large_image",
-        title: "Team - AgentClash",
+        title: "AgentClash Team | Open-Source AI Agent Evals",
         description:
           "Meet the engineers building AgentClash, an open-source AI agent evaluation platform for real-task evals, replay, scorecards, and CI gates.",
         images: [
@@ -124,5 +124,9 @@ describe("secondary public page social metadata", () => {
     };
     expect(openGraph.images?.[0]?.url).toContain("/og?");
     expect(openGraph.images?.[0]?.alt).toContain("changelog");
+  });
+
+  it("keeps the team title within the search result width", () => {
+    expect(String(teamMetadata.title).length).toBeLessThanOrEqual(60);
   });
 });

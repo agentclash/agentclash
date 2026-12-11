@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { markdownAlternate } from "@/lib/seo";
 
-const PAGE_TITLE = "Team - AgentClash";
+const PAGE_TITLE = "AgentClash Team | Open-Source AI Agent Evals";
 const PAGE_DESCRIPTION =
   "Meet the engineers building AgentClash, an open-source AI agent evaluation platform for real-task evals, replay, scorecards, and CI gates.";
 const SOCIAL_IMAGE_ALT = "AgentClash team social preview.";

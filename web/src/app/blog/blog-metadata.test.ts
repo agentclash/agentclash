@@ -53,13 +53,13 @@ describe("blog RSS autodiscovery metadata", () => {
 describe("blog index social metadata", () => {
   it("adds explicit Open Graph image and Twitter card metadata", () => {
     expect(blogMetadata).toMatchObject({
-      title: "AI Agent Evaluation Blog - AgentClash",
+      title: "AI Agent Evals: Guides and Benchmarks | AgentClash",
       description:
-        "Engineering notes on AI agent evaluation, same-task agent evals, replayable failures, scorecards, and CI regression gates.",
+        "Guides on AI agent evals: testing coding agents on real codebases, benchmarking agents on the same task, pass@k and pass^k metrics, replayable failures, and CI regression gates.",
       openGraph: {
-        title: "AI Agent Evaluation Blog - AgentClash",
+        title: "AI Agent Evals: Guides and Benchmarks | AgentClash",
         description:
-          "Engineering notes on AI agent evaluation, same-task agent evals, replayable failures, scorecards, and CI regression gates.",
+          "Guides on AI agent evals: testing coding agents on real codebases, benchmarking agents on the same task, pass@k and pass^k metrics, replayable failures, and CI regression gates.",
         url: "/blog",
         type: "website",
         locale: "en_US",
@@ -74,9 +74,9 @@ describe("blog index social metadata", () => {
       },
       twitter: {
         card: "summary_large_image",
-        title: "AI Agent Evaluation Blog - AgentClash",
+        title: "AI Agent Evals: Guides and Benchmarks | AgentClash",
         description:
-          "Engineering notes on AI agent evaluation, same-task agent evals, replayable failures, scorecards, and CI regression gates.",
+          "Guides on AI agent evals: testing coding agents on real codebases, benchmarking agents on the same task, pass@k and pass^k metrics, replayable failures, and CI regression gates.",
         images: [
           {
             url: "/twitter-image.png",
@@ -96,6 +96,13 @@ describe("blog index social metadata", () => {
     expect(ogAlt).toContain("AgentClash");
     expect(ogAlt).toContain("evaluation blog");
     expect(twitter.images?.[0]?.alt).toBe(ogAlt);
+  });
+
+  it("keeps the index title within the search result width and leads with the query", () => {
+    const title = String(blogMetadata.title);
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(title).toMatch(/^AI Agent Evals: /);
+    expect(String(blogMetadata.description)).toContain("pass@k and pass^k");
   });
 });
 
