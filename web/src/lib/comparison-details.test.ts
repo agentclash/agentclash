@@ -270,6 +270,22 @@ describe("compare surfaces drop the prompt-eval label", () => {
     }
   });
 
+  it("targets agent eval tool alternatives searches in the hub metadata", () => {
+    const title = String(compareHubMetadata.title);
+    const description = String(compareHubMetadata.description);
+    // Search results cut titles off at about 60 characters.
+    expect(title).toBe("AI Agent Eval Tool Alternatives Compared | AgentClash");
+    expect(title.length).toBeLessThanOrEqual(60);
+    // The hub serves people comparing other tools, not people replacing AgentClash.
+    expect(title).not.toMatch(/AgentClash Alternatives/i);
+    expect(description).toMatch(/^Weighing agent eval tool alternatives\? /);
+    for (const name of REQUIRED_COMPETITORS) expect(description).toContain(name);
+    expect(compareHubMetadata.openGraph?.title).toBe(title);
+    expect(compareHubMetadata.openGraph?.description).toBe(description);
+    expect(compareHubMetadata.twitter?.title).toBe(title);
+    expect(compareHubMetadata.twitter?.description).toBe(description);
+  });
+
   it("keeps the hub metadata free of the label", () => {
     const text = `${String(compareHubMetadata.title)} ${String(compareHubMetadata.description)}`;
     expect(promptEvalLabelsIn(text)).toEqual([]);
