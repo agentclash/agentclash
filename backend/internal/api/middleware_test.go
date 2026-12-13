@@ -69,6 +69,43 @@ func TestShouldSkipTracking(t *testing.T) {
 	}
 }
 
+func TestTrackUsagePollingRequests(t *testing.T) {
+	tests := []struct {
+		name, method, path, userAgent, origin, wantEvent string
+	}{
+		{"session poll", "GET", "/v1/auth/session", "", "", ""},
+		{"user poll", "GET", "/v1/users/me", "", "", ""},
+		{"other method", "POST", "/v1/auth/session", "", "", "api.request"},
+		{"other path", "GET", "/v1/users/me/extra", "", "", "api.request"},
+		{"web poll", "GET", "/v1/users/me", "", "https://app.agentclash.dev", "web.api.request"},
+		{"cli poll", "GET", "/v1/auth/session", "agentclash-cli/1.2.3", "", "cli.command.invoked"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			spy := &recordingPostHog{}
+			handler := trackUsage(slog.New(slog.NewTextHandler(io.Discard, nil)), spy)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusNoContent)
+			}))
+			req := httptest.NewRequest(tt.method, tt.path, nil)
+			req.Header.Set("User-Agent", tt.userAgent)
+			req.Header.Set("Origin", tt.origin)
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, req)
+			if response.Code != http.StatusNoContent {
+				t.Fatalf("handler status = %d, want 204", response.Code)
+			}
+			event := spy.last()
+			if tt.wantEvent == "" {
+				if event != nil {
+					t.Fatalf("unexpected event: %s", event.EventName)
+				}
+			} else if event == nil || event.EventName != tt.wantEvent {
+				t.Fatalf("event = %v, want %s", event, tt.wantEvent)
+			}
+		})
+	}
+}
+
 func TestClassifyRequestSurface(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -313,6 +350,7 @@ func TestTrackUsageDeviceFlowEmitsNoEvents(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/v1/auth/session", nil)
 	req.Header.Set(headerUserID, "11111111-1111-1111-1111-111111111111")
+	req.Header.Set("Origin", "https://app.agentclash.dev")
 	handler.ServeHTTP(httptest.NewRecorder(), req)
 	if n := spy.count(); n != 1 {
 		t.Fatalf("protected route produced %d events, want 1", n)
