@@ -88,10 +88,10 @@ export function useWorkspaceReadiness(workspaceId: string): WorkspaceReadiness {
     },
     {
       key: "deployment",
-      label: "Deploy an agent",
-      description: "Create an agent deployment to compete in your evals.",
+      label: "Create an agent",
+      description: "Name your agent, add instructions, and choose a model. We deploy it for you.",
       href: `/workspaces/${workspaceId}/deployments`,
-      cta: "Create deployment",
+      cta: "Create agent",
       done: hasDeployment,
     },
     {

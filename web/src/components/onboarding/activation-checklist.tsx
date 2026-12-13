@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { QuickCreateAgentDialog } from "@/app/(workspace)/workspaces/[workspaceId]/builds/quick-create-agent-dialog";
 import { CheckCircle2, Circle, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
@@ -120,7 +121,21 @@ function ChecklistRow({
           </p>
         )}
       </div>
-      {isNext && (
+      {isNext && (step.key === "deployment" ? (
+        <QuickCreateAgentDialog
+            workspaceId={workspaceId}
+            setupAction={{
+              label: step.cta,
+              surface: "checklist",
+              onClick: () => trackSetupStepClick({
+                step: step.key,
+                action: "continue",
+                surface: "activation_checklist",
+                workspaceId,
+              }),
+            }}
+          />
+      ) : (
         <Link
           href={step.href}
           onClick={() =>
@@ -136,7 +151,7 @@ function ChecklistRow({
           {step.cta}
           <ArrowRight data-icon="inline-end" className="size-3.5" />
         </Link>
-      )}
+      ))}
     </li>
   );
 }
