@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
 import { useAccessToken } from "@workos-inc/authkit-nextjs/components";
 import { createApiClient } from "@/lib/api/client";
 import { useApiMutator } from "@/lib/api/swr";
@@ -39,8 +40,14 @@ const selectClass =
  */
 export function QuickCreateAgentDialog({
   workspaceId,
+  setupAction,
 }: {
   workspaceId: string;
+  setupAction?: {
+    label: string;
+    surface: "banner" | "checklist";
+    onClick: () => void;
+  };
 }) {
   const { getAccessToken } = useAccessToken();
   const { mutateMany } = useApiMutator();
@@ -175,9 +182,18 @@ export function QuickCreateAgentDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>
-        <Sparkles data-icon="inline-start" className="size-4" />
-        New agent
+      <DialogTrigger
+        render={
+          <Button
+            size={setupAction?.surface === "banner" ? "xs" : "sm"}
+            variant={setupAction?.surface === "banner" ? "outline" : "default"}
+            className={setupAction?.surface === "banner" ? "ml-auto" : "shrink-0"}
+            onClick={setupAction?.onClick}
+          />
+        }
+      >
+        {!setupAction && <Sparkles data-icon="inline-start" className="size-4" />}
+        {setupAction?.label ?? "New agent"}
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
@@ -316,6 +332,8 @@ export function QuickCreateAgentDialog({
               {needsAccount && needsProfile ? " and a" : ""}
               {needsProfile ? " runtime profile" : ""} before you can create an
               agent.
+              {needsAccount && (<> <Link className="underline" href={`/workspaces/${workspaceId}/provider-accounts`} onClick={() => setOpen(false)}>Add provider</Link>.</>)}
+              {needsProfile && (<> <Link className="underline" href={`/workspaces/${workspaceId}/runtime-profiles`} onClick={() => setOpen(false)}>Create runtime profile</Link>.</>)}
             </p>
           ) : null}
         </div>

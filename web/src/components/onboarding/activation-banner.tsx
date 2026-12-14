@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { QuickCreateAgentDialog } from "@/app/(workspace)/workspaces/[workspaceId]/builds/quick-create-agent-dialog";
 import { ArrowRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
@@ -70,7 +71,21 @@ export function ActivationBanner({ workspaceId }: { workspaceId: string }) {
         <span>
           Next: <span className="text-foreground">{nextStep.label}</span>
         </span>
-        <Link
+        {nextStep.key === "deployment" ? (
+          <QuickCreateAgentDialog
+            workspaceId={workspaceId}
+            setupAction={{
+              label: nextStep.cta,
+              surface: "banner",
+              onClick: () => trackSetupStepClick({
+                step: nextStep.key,
+                action: "continue",
+                surface: "activation_banner",
+                workspaceId,
+              }),
+            }}
+          />
+        ) : <Link
           href={nextStep.href}
           onClick={() =>
             trackSetupStepClick({
@@ -87,7 +102,7 @@ export function ActivationBanner({ workspaceId }: { workspaceId: string }) {
         >
           {nextStep.cta}
           <ArrowRight data-icon="inline-end" className="size-3" />
-        </Link>
+        </Link>}
         <button
           type="button"
           onClick={handleDismiss}
