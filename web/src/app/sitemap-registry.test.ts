@@ -14,8 +14,8 @@ import { getAllReports } from "@/lib/benchmarks";
 import { COMPETITORS } from "@/lib/comparison-data";
 import { getChangelogPeriods } from "@/lib/changelog";
 import { SEO_PAGE_REGISTRY } from "@/lib/seo-pages";
-import matter from "gray-matter";
 import { isMarkdownNegotiablePath } from "@/lib/public-http";
+import { REVIEWED_PUBLIC_PAGE_EXCLUSIONS } from "@/lib/public-route-coverage";
 
 describe("sitemap from the real registry", () => {
   it("emits unique canonical URLs on the public origin", () => {
@@ -54,16 +54,13 @@ describe("sitemap from the real registry", () => {
   });
 });
 
-// Routes that exist as files but are intentionally absent from the public
-// registry: private app surfaces, auth flows, and noindexed product pages.
+// Private and auth flows are outside the public registry.
 const EXCLUDED_STATIC_ROUTES: Record<string, string> = {
   "/auth/login": "auth flow",
   "/auth/device": "auth flow",
   "/dashboard": "private app",
   "/onboard": "private app",
   "/github/setup": "integration setup",
-  "/vibe-evals": "product app, deliberately excluded from indexing",
-  "/resources/eval-checklist/thank-you": "post-submit page, noindex",
 };
 
 function staticAppRoutes(): string[] {
@@ -89,7 +86,9 @@ describe("public route coverage", () => {
   it("registers every public static app route or excludes it with a reason", () => {
     for (const route of staticAppRoutes()) {
       if (route in EXCLUDED_STATIC_ROUTES) continue;
-      expect(resolvePublicContent(route), `${route} (exclude in EXCLUDED_STATIC_ROUTES if intentional)`).not.toBeNull();
+      // Reviewed exclusions include retired pages that still exist as source files.
+      if (REVIEWED_PUBLIC_PAGE_EXCLUSIONS.some((entry) => entry.route === route)) continue;
+      expect(resolvePublicContent(route), route).not.toBeNull();
     }
   });
 });
@@ -99,11 +98,6 @@ describe("public route coverage", () => {
 // Samples are intentionally noindex. API publications have their own paginated route tests.
 describe("provider-backed dynamic route coverage", () => {
   it("registers, negotiates and sitemaps every independently discovered public content item", () => {
-    const demosDir = path.join(process.cwd(), "..", "try-cli", "demos");
-    const demos = fs.readdirSync(demosDir).filter((name) => name.endsWith(".trycli.yml")).map((name) => {
-      const data = matter(`---\n${fs.readFileSync(path.join(demosDir, name), "utf8")}\n---`).data;
-      return `/try/${data.slug}`;
-    });
     const families = {
       docs: getAllDocPaths(),
       blog: getAllPosts().map((post) => `/blog/${post.slug}`),
@@ -111,7 +105,6 @@ describe("provider-backed dynamic route coverage", () => {
       seo: SEO_PAGE_REGISTRY.map((page) => page.path),
       competitors: COMPETITORS.map((competitor) => `/compare/${competitor.slug}`),
       changelog: getChangelogPeriods().map((period) => `/changelog/${period.id}`),
-      demos,
     };
     const registered = new Set(getAllPublicContent().filter((item) => item.indexable).map((item) => item.canonicalPath));
     const sitemapPaths = new Set(sitemap().map((item) => new URL(item.url).pathname));

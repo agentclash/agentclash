@@ -2,7 +2,7 @@
 
 Interactive README demos for developer tools **and AI coding agents** — an AgentClash platform primitive. Run Claude Code, Codex, OpenCode, Grok, bun, uv, ruff, biome, or ripgrep in a disposable cloud terminal, no install.
 
-**Live:** [agentclash.dev/try](https://www.agentclash.dev/try)
+> **Retired:** the hosted browser demos at agentclash.dev/try are turned off and redirect to [Agent Tryouts](https://www.agentclash.dev/tryouts). This code stays here for reference and self-hosting; existing README badge images at `/api/try/badge/<slug>.svg` still render.
 
 ## Monorepo layout
 
@@ -39,7 +39,7 @@ NEXT_PUBLIC_TRY_CLI_WS_URL=ws://localhost:3001 \
 pnpm dev
 ```
 
-Open http://localhost:3000/try
+The web app now redirects `/try` to `/tryouts`. To run the demo UI locally, remove the `/try` redirects from `web/next.config.ts` first.
 
 Without `E2B_API_KEY`, the service runs in **mock terminal mode** for UI development.
 

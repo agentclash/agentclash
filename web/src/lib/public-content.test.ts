@@ -54,8 +54,6 @@ describe("public content registry", () => {
       "/changelog",
       "/compare/agentclash-vs-langsmith",
       "/features/agent-replay",
-      "/try",
-      "/try/codex",
       "/tryouts",
       "/agent-opportunity",
     ]) {
@@ -95,6 +93,8 @@ describe("public content registry", () => {
     expect(index).toContain("https://example.test/openapi.yaml");
     expect(index).toContain("https://example.test/cli-schema.json");
     expect(index).not.toContain("<agent>");
+    expect(full.includes("[Try an agent](https://example.test/tryouts)")).toBe(true);
+    expect(full.match(/(?:^|[\s(])(?:https?:\/\/[^/\s)]+)?\/(?:md\/)?try(?=[/\s?#)`]|$)/gm)).toBeNull();
     expect(full).toContain("# AgentClash Pricing");
     expect(full).toContain("Monthly: $49/ month");
     expect(full).toContain("Annual billing: $39/ month");

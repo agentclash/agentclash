@@ -46,8 +46,6 @@ export const PUBLIC_PAGE_ROUTE_COVERAGE: PublicRouteCoverage[] = [
   { route: "/synthetic-data-generation-agents", adapter: "registry" },
   { route: "/team", adapter: "registry" },
   { route: "/trace-to-dataset", adapter: "registry" },
-  { route: "/try", adapter: "registry" },
-  { route: "/try/[slug]", adapter: "registry" },
   { route: "/tryouts", adapter: "registry" },
   { route: "/use-cases", adapter: "registry" },
   { route: "/use-cases/[slug]", adapter: "registry" },
@@ -55,6 +53,15 @@ export const PUBLIC_PAGE_ROUTE_COVERAGE: PublicRouteCoverage[] = [
 ];
 
 export const REVIEWED_PUBLIC_PAGE_EXCLUSIONS = [
+  // The retired Try CLI source stays in the app. Next redirects these pages to /tryouts.
+  {
+    route: "/try",
+    reason: "The retired Try CLI demo hub permanently redirects to /tryouts.",
+  },
+  {
+    route: "/try/[slug]",
+    reason: "Retired Try CLI demo pages permanently redirect to /tryouts.",
+  },
   {
     route: "/vibe-evals",
     reason: "Noindex application with private session conversations and evaluation evidence; not a public content adapter.",

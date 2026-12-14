@@ -43,8 +43,8 @@ workspace has a challenge pack and a deployment, start a real eval:
 npx agentclash@latest eval start --follow
 ```
 
-Prefer the browser? Use the interactive terminal at
-[agentclash.dev/try](https://www.agentclash.dev/try) — see [docs/deployment/try-cli.md](docs/deployment/try-cli.md).
+Prefer the browser? Try an agent at
+[agentclash.dev/tryouts](https://www.agentclash.dev/tryouts).
 
 ## Why AgentClash
 

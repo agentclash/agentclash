@@ -6,7 +6,7 @@ const PUBLIC_ORIGIN = "https://www.agentclash.dev";
 const KEY_ENTRYPOINTS = [
   "/features", "/use-cases", "/industries", "/glossary", "/benchmarks",
   "/benchmarks/methodology", "/security", "/publications", "/pricing", "/docs",
-  "/platform/agent-evaluation", "/platform/datasmith", "/agent-opportunity", "/tryouts", "/try",
+  "/platform/agent-evaluation", "/platform/datasmith", "/agent-opportunity", "/tryouts",
 ];
 // These are auth/private apps or machine representations, never discovery nodes.
 const EXCLUDED_PREFIXES = [

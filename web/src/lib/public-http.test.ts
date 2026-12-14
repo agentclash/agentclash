@@ -60,6 +60,8 @@ describe("public representation negotiation", () => {
     "/api/indexnow",
     "/ingest/capture",
     "/share/capability-token",
+    "/try",
+    "/try/codex",
     "/md/pricing",
     "/docs-md/getting-started/quickstart",
     "/openapi.yaml",
@@ -77,6 +79,7 @@ describe("public representation negotiation", () => {
     "/blog/example",
     "/compare/agentclash-vs-langsmith",
     "/publications/pub_123",
+    "/tryouts",
   ])("allows %s", (pathname) => {
     expect(isMarkdownNegotiablePath(pathname)).toBe(true);
   });
