@@ -50,7 +50,7 @@ These are the primitives the worker can run, and the policy that unlocks each (d
 
 Browser tooling exists in policy (`toolKindBrowser`)—ensure your template + worker build includes whatever browser bridge your pack expects before relying on it in production.
 
-**`terminal`** marks packs that pair with [Try CLI](/docs/concepts/try-cli) — interactive disposable terminal demos for README badges and human try-before-install flows. Eval runs still use standard primitives like `exec` inside the sandbox.
+**`terminal`** marks packs that expect an interactive terminal. The retired [Try CLI demos](/docs/concepts/try-cli) used this tool kind. Eval runs use standard primitives like `exec` inside the sandbox.
 
 ## Composed tools (`tools.custom[]`)
 

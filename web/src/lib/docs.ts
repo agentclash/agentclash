@@ -183,7 +183,7 @@ export const DOCS_NAV: DocNavSection[] = [
       {
         title: "Try CLI",
         description:
-          "Interactive disposable terminal demos for README badges — try CLIs before install.",
+          "Historical reference for the retired browser terminal demos.",
         slug: ["concepts", "try-cli"],
         href: "/docs/concepts/try-cli",
       },

@@ -272,12 +272,12 @@ export const CHANGELOG_PERIODS: ChangelogPeriod[] = [
     startDate: "2026-05-25",
     endDate: "2026-06-01",
     label: "May 25 – Jun 01, 2026",
-    headline: "Datasets, /try demos, multi-turn transcripts, and Hermes harness",
+    headline: "Datasets, Try CLI demos, multi-turn transcripts, and Hermes harness",
     summary:
-      "The datasets platform shipped end-to-end — import, generation, trace ingest, eval gates, and full workspace UI. /try CLI demos, multi-turn transcript exports, Hermes harness support, and PostHog analytics rounded out the release window.",
+      "The datasets platform shipped end-to-end — import, generation, trace ingest, eval gates, and full workspace UI. Try CLI demos, multi-turn transcript exports, Hermes harness support, and PostHog analytics rounded out the release window.",
     themes: [
       "Datasets platform",
-      "/try CLI demos",
+      "Try CLI demos",
       "Multi-turn transcripts",
       "Agent harnesses",
     ],
@@ -300,7 +300,7 @@ export const CHANGELOG_PERIODS: ChangelogPeriod[] = [
       },
       {
         category: "added",
-        text: "/try interactive terminal demos with E2B sandbox, free-trial gateway, and Kimi/Qwen/OpenCode integrations.",
+        text: "Try CLI interactive terminal demos with E2B sandbox, free-trial gateway, and Kimi/Qwen/OpenCode integrations.",
       },
       {
         category: "added",
@@ -328,7 +328,7 @@ export const CHANGELOG_PERIODS: ChangelogPeriod[] = [
       },
       {
         category: "improved",
-        text: "Landing page bar promoting /try CLI demos.",
+        text: "Landing page bar promoting Try CLI demos.",
       },
       {
         category: "fixed",

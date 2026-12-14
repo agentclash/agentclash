@@ -52,7 +52,6 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/synthetic-data-generation-agents",
   "/team",
   "/trace-to-dataset",
-  "/try",
   "/tryouts",
   "/use-cases",
   "/why",
@@ -68,7 +67,6 @@ const PUBLIC_ROUTE_PREFIXES = [
   "/glossary/",
   "/industries/",
   "/publications/",
-  "/try/",
   "/use-cases/",
 ] as const;
 
