@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        has: [{ type: "host", value: "try.agentclash.dev" }],
+        has: [{ type: "host", value: "try\\.agentclash\\.dev" }],
         destination: "https://www.agentclash.dev/tryouts",
         permanent: true,
       },

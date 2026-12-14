@@ -18,7 +18,7 @@ describe("retired Try CLI redirects", () => {
       { source: "/try/:path*", destination: "/tryouts", permanent: true },
       {
         source: "/:path*",
-        has: [{ type: "host", value: "try.agentclash.dev" }],
+        has: [{ type: "host", value: "try\\.agentclash\\.dev" }],
         destination: `${PUBLIC_ORIGIN}/tryouts`,
         permanent: true,
       },
@@ -67,6 +67,13 @@ describe("retired Try CLI redirects", () => {
 
     expect(response.status).toBe(308);
     expect(response.headers.get("location")).toBe(`${PUBLIC_ORIGIN}/tryouts`);
+  });
+
+  // The host matcher is a regex, so the dots must be escaped.
+  it.each(["https://try-agentclash.dev/codex", "https://tryxagentclash.dev/"])("does not redirect lookalike host %s", async (url) => {
+    const response = await unstable_getResponseFromNextConfig({ url, nextConfig });
+
+    expect(response.headers.get("location")).toBeNull();
   });
 
   it("removes the legacy host rewrite", async () => {
