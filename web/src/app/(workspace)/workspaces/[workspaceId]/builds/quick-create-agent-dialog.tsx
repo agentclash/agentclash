@@ -332,8 +332,8 @@ export function QuickCreateAgentDialog({
               {needsAccount && needsProfile ? " and a" : ""}
               {needsProfile ? " runtime profile" : ""} before you can create an
               agent.
-              {needsAccount && (<> <Link className="underline" href={`/workspaces/${workspaceId}/provider-accounts`}>Add provider</Link>.</>)}
-              {needsProfile && (<> <Link className="underline" href={`/workspaces/${workspaceId}/runtime-profiles`}>Create runtime profile</Link>.</>)}
+              {needsAccount && (<> <Link className="underline" href={`/workspaces/${workspaceId}/provider-accounts`} onClick={() => setOpen(false)}>Add provider</Link>.</>)}
+              {needsProfile && (<> <Link className="underline" href={`/workspaces/${workspaceId}/runtime-profiles`} onClick={() => setOpen(false)}>Create runtime profile</Link>.</>)}
             </p>
           ) : null}
         </div>
