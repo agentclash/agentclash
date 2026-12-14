@@ -377,6 +377,10 @@ func trackUsage(logger *slog.Logger, hog posthog.Client) func(http.Handler) http
 			case surface == surfaceWeb:
 				eventName = "web.api.request"
 			}
+			if eventName == "api.request" && r.Method == http.MethodGet &&
+				(r.URL.Path == "/v1/auth/session" || r.URL.Path == "/v1/users/me") {
+				return
+			}
 
 			hog.Capture(posthog.Event{
 				DistinctID: distinctID,
