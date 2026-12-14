@@ -1093,7 +1093,7 @@ function getGeneratedDocBySlug(slug: string[]) {
       return createDocPage(
         slug,
         "Agent Skills",
-        "Copyable AgentClash skills for coding agents, exposed as docs pages and markdown exports.",
+        "Copyable AgentClash skills for Claude Code, Codex, and Cursor, published as docs pages and Markdown exports so coding agents can author packs and run evals.",
         renderAgentSkillsIndex(),
         "Agent Skills",
       );

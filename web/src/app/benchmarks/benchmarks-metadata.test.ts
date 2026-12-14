@@ -19,6 +19,19 @@ vi.mock("@/lib/benchmarks", () => ({
   getReportBySlug: getReportBySlugMock,
 }));
 
+describe("benchmarks hub description", () => {
+  it("is 150-160 characters and shared with Open Graph and Twitter", () => {
+    const metadata = benchmarksIndexMetadata();
+    const description = metadata.description ?? "";
+    expect(description.length).toBeGreaterThanOrEqual(150);
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(description).not.toMatch(/replay/i);
+    expect(description).not.toMatch(/prompt[- ](?:level[- ])?eval/i);
+    expect(metadata.openGraph?.description).toBe(description);
+    expect(metadata.twitter?.description).toBe(description);
+  });
+});
+
 describe("benchmarks RSS autodiscovery metadata", () => {
   it("links the benchmarks RSS feed from the index metadata", () => {
     expect(benchmarksIndexMetadata().alternates).toMatchObject({
