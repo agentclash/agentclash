@@ -56,7 +56,7 @@ describe("meta descriptions flagged as too short", () => {
       getPostBySlug("why-we-built-agentclash")!.description,
     ];
     for (const text of texts) {
-      expect(text).not.toMatch(/prompt[- ]eval/i);
+      expect(text).not.toMatch(/prompt[- ](?:level[- ])?eval/i);
     }
   });
 });

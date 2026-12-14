@@ -9,7 +9,7 @@ import { benchmarkRssAlternate, markdownAlternate, ogImageUrl } from "@/lib/seo"
 
 const PAGE_TITLE = "AI Agent Benchmarks Hub | AgentClash";
 const PAGE_DESCRIPTION =
-  "AI agent benchmark reports from AgentClash: models raced on a real coding task, scored on correctness, reliability, and token cost, with configs and limits.";
+  "AI agent benchmark reports from AgentClash: models raced on a real coding task, compared on correctness, completion, and token efficiency, with configs.";
 const SOCIAL_IMAGE = ogImageUrl({
   title: "AI Agent Benchmarks",
   subtitle: "Reported results and methodology",

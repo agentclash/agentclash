@@ -26,6 +26,7 @@ describe("benchmarks hub description", () => {
     expect(description.length).toBeGreaterThanOrEqual(150);
     expect(description.length).toBeLessThanOrEqual(160);
     expect(description).not.toMatch(/replay/i);
+    expect(description).not.toMatch(/prompt[- ](?:level[- ])?eval/i);
     expect(metadata.openGraph?.description).toBe(description);
     expect(metadata.twitter?.description).toBe(description);
   });
