@@ -39,6 +39,12 @@ const nextConfig: NextConfig = {
         destination: "https://www.agentclash.dev/tryouts",
         permanent: true,
       },
+      { source: "/alternatives", destination: "/compare", statusCode: 301 },
+      ...["braintrust", "langsmith", "promptfoo", "langfuse", "arize-phoenix", "openai-evals", "deepeval", "galileo", "patronus-ai", "ragas", "maxim-ai", "mlflow", "inspect-ai", "harbor", "confident-ai"].map((slug) => ({
+        source: `/vs/${slug}`,
+        destination: `/compare/agentclash-vs-${slug}`,
+        statusCode: 301 as const,
+      })),
       {
         source: "/try",
         destination: "/tryouts",
