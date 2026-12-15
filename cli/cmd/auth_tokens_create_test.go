@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 )
 
-const testCreatedToken = "clitok_AbCdEf0123456789-_xyz"
+const testCreatedToken = "clitok_Test-token-placeholder_123"
 
 func tokenCreateFixture(token string) map[string]any {
 	return map[string]any{
