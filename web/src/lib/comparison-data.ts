@@ -49,27 +49,27 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
   {
     label: "Multi-turn agent loops",
     sub: "Think → tool → observe → repeat, for minutes, with a fresh environment. Not one prompt → one response.",
-    cells: ["yes", "partial", "partial", "no", "partial", "partial", "partial"],
+    cells: ["yes", "partial", "partial", "partial", "partial", "partial", "partial"],
   },
   {
     label: "Sandboxed tool execution",
     sub: "A fresh sandbox per agent: E2B microVMs on the hosted service, Docker or Kubernetes when self-hosted. Real files, real shell, real side effects.",
     // Braintrust: sandbox evals on Lambda/Modal (public preview) and a Harbor
     // plugin. LangSmith: GA microVM sandboxes, separate from experiments.
-    cells: ["yes", "partial", "partial", "no", "no", "no", "no"],
+    cells: ["yes", "partial", "partial", "partial", "no", "no", "no"],
   },
   {
     label: "Same-task concurrent eval",
     sub: "Every model in a run gets the same task, tools, and limits, and the agents run in parallel.",
     // Braintrust: parallel playground matrix (prompt chaining only). Langfuse:
     // parallel experiments on one dataset, one version each.
-    cells: ["yes", "partial", "no", "no", "partial", "no", "no"],
+    cells: ["yes", "partial", "no", "partial", "partial", "no", "no"],
   },
   {
     label: "Trajectory scoring",
     sub: "Judges the path as well as the final answer: tool-choice efficiency, recovery from error, scope discipline.",
     // LangSmith documents trajectory, tool-selection and argument checks.
-    cells: ["yes", "partial", "yes", "no", "partial", "partial", "no"],
+    cells: ["yes", "partial", "yes", "partial", "partial", "partial", "no"],
   },
   {
     label: "Cross-provider tool-call normalisation",
