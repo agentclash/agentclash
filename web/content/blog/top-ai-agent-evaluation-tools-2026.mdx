@@ -1,92 +1,126 @@
 ---
-title: "Top AI Agent Evaluation Tools in 2026: Harnesses, Observability Platforms, and Release Gates"
+title: "Best AI Agent Evaluation Tools in 2026: 14 Tools Compared"
 date: "2026-07-09"
-dateModified: "2026-12-07"
-description: "A 2026 buyer guide to AI agent evaluation tools. What LangSmith, Braintrust, Langfuse, Maxim, MLflow, DeepEval, Inspect AI, Harbor and AgentClash are each built for, with sourced comparisons and where each one is the better choice."
+dateModified: "2026-12-15"
+description: "Compare 14 AI agent evaluation tools by production tracing, same-task model runs, CI gates, license, self-hosting and entry price. Includes a release-gate checklist."
 author: "Atharva"
 ---
 
-"Top AI agent evaluation tools" lists in 2026 mix three different jobs: tracing and scoring a production app, running agents on benchmark or research tasks, and gating releases of your own agent. Most tools do more than one of these, so it helps to decide which job you are buying for first.
+AI agent evaluation tools test what an agent does, score its results, trace the steps it took, and help decide whether a change can ship. Choose a tracing platform to evaluate live traffic, a task runner to compare several agents head-to-head on your own work, or a CI gate to block a release when a candidate regresses.
 
-This guide sorts the tools by the job they are built for and links a sourced comparison for each one. Facts about other tools were last checked on 2026-12-07 (UTC). Check the linked pages before you rely on a price or a feature.
+**Updated December 15, 2026.** Facts about other tools were checked on 2026-12-15.
 
-## The three jobs people call "agent eval"
+## Three jobs an agent evaluation tool can do
 
-1. **Tracing and online evaluation.** Record what your running app does, score live traffic, and turn bad traces into datasets.
-2. **Running agents on tasks.** Put agents and models on benchmark or research tasks in sandboxes, in parallel, and score the results.
-3. **Release gates.** Rerun your own tasks on a candidate under the same tools and limits, compare it with a baseline, and block the pull request when it regresses.
+1. **Explain a production failure.** If a support agent refunded the wrong order, start with its trace. Inspect the tool arguments, then score sampled conversations to see where else the same mistake occurs. Braintrust, LangSmith and Langfuse support this workflow.
+2. **Choose a model or agent.** Give each candidate the same starting state, tools and budget. Harbor can run several coding agents against the same benchmark tasks. Inspect AI can run several models in one Python eval set.
+3. **Decide whether to merge.** Rerun a saved failure against a candidate and a known baseline. Agnost can enforce a pass bar on conversation evals. AgentClash compares sandboxed runs against a baseline and returns a CI verdict.
 
-## Observability and eval platforms
+## Which tools can trace, compare and gate agents?
 
-| Tool | Built for | Less suited to |
+The table starts with production observability, moves to application testing, and ends with sandboxed task runners. The order is not a ranking.
+
+“Head-to-head” means one run can give several candidates the same task. Where a tool compares separate experiments or supports only a playground comparison, the cell describes that workflow. Cells marked “not stated” identify details we could not verify in the December fact check.
+
+| Tool | License / open source | Self-host | Head-to-head runs of several models on one task | CI gate | Production tracing |
+| --- | --- | --- | --- | --- | --- |
+| [Braintrust](/compare/agentclash-vs-braintrust) | Apache-2.0 JS SDK | Enterprise data plane | Parallel playground chains | Custom reporter for score thresholds | Yes |
+| [LangSmith](/compare/agentclash-vs-langsmith) | Commercial platform | Enterprise add-on | Compare separate experiments | pytest or Vitest assertions | Yes |
+| [Langfuse](/compare/agentclash-vs-langfuse) | MIT-style core, separate enterprise license | Yes | Compare separate experiments | GitHub Action with your threshold | Yes |
+| [Arize Phoenix](/compare/agentclash-vs-arize-phoenix) | Elastic License 2.0, source-available | Yes | No | not stated | Yes |
+| [Maxim AI](/compare/agentclash-vs-maxim-ai) | not stated | not stated | No | not stated | Yes |
+| [Galileo](/compare/agentclash-vs-galileo) (now Splunk Agent Observability) | not stated | not stated | No | not stated | Yes |
+| Agnost | Managed cloud, not stated as open source | Enterprise VPC option | not stated | GitHub Actions pass bar | Yes |
+| Opik | Apache-2.0, including backend | Yes | not stated | pytest on each commit | Yes |
+| W&B Weave | Apache-2.0 repository | not stated | not stated | not stated | Yes |
+| [DeepEval](/compare/agentclash-vs-deepeval) / [Confident AI](/compare/agentclash-vs-confident-ai) | Apache-2.0 framework | Local framework, hosted platform | No | pytest metrics | Yes, hosted platform |
+| [Promptfoo](/compare/agentclash-vs-promptfoo) | MIT | Yes | Provider matrix | CLI threshold checks | not stated |
+| [Inspect AI](/compare/agentclash-vs-inspect-ai) | MIT | Local Python runner | Yes, one eval set | not stated | No |
+| [Harbor](/compare/agentclash-vs-harbor) | Apache-2.0 | Local runner and API | Yes, one job | not stated | No |
+| [AgentClash](/platform/agent-evaluation) | MIT | Yes | Yes, isolated attempt per agent | Baseline gate with four exit codes | No production tracing |
+
+## Entry price and when to pick each tool
+
+Prices are monthly where a plan charges by the month. A seat, a trace and an eval run measure different things. For a realistic estimate, price your expected usage and include any model calls or sandboxes you pay for separately.
+
+| Tool | Entry price | Pick it if |
 | --- | --- | --- |
-| [LangSmith](/compare/agentclash-vs-langsmith) | Tracing, online evaluations, annotation queues, and experiments, native to LangChain and LangGraph | One run that puts several agents on the same task; self-hosting needs the Enterprise plan |
-| [Braintrust](/compare/agentclash-vs-braintrust) | Production tracing across six SDKs, online scoring, versioned datasets, and code-first evals | Sandboxed agent runs: its own sandbox evals are in public preview (Pro and Enterprise), and a Harbor plugin is the other route |
-| [Langfuse](/compare/agentclash-vs-langfuse) | Open-source tracing, prompt management, LLM-as-a-judge, and experiments, free to self-host | Running agents in sandboxes, which its docs do not cover |
-| [Arize Phoenix](/compare/agentclash-vs-arize-phoenix) | Open-source LLM observability and evaluation | Sandboxed agent release gates |
-| [Maxim AI](/compare/agentclash-vs-maxim-ai) | Hosted simulation, evaluation, and observability | Open-source self-hosting |
-| [MLflow](/compare/agentclash-vs-mlflow) | Experiment tracking with tracing and pluggable scorers | Sandboxed agent runs |
-| [DeepEval](/compare/agentclash-vs-deepeval) | Pytest-style metric libraries | Sandboxed agent runs |
-| [Promptfoo](/compare/agentclash-vs-promptfoo) | Config-first LLM testing and red-teaming | Long-running tool trajectories |
+| Braintrust | Free, Pro $249/month | You want to score sampled live traces and save failures to a versioned dataset. |
+| LangSmith | Free Developer seat, Plus $39/seat/month | You review LangChain or LangGraph traces and send examples to human annotators. |
+| Langfuse | Hobby free, Core $29/month | You need to see which prompt version produced a failing trace in your own deployment. |
+| Arize Phoenix | not stated | You need to inspect retrieval steps in a RAG application. |
+| Maxim AI | not stated | You want one hosted service for simulation, evaluation and production monitoring. |
+| Galileo / Splunk Agent Observability | not stated | You need live guardrails and metrics for tool selection and session success. |
+| Agnost | Free, Pro $499/month | You want to turn production chat or voice transcripts into baseline tests. |
+| Opik | Open Source $0, hosted Pro $19/month | You want to self-host the backend and test a pipeline on every commit with pytest. |
+| W&B Weave | Free, paid plans from $60/month | Your team wants evaluation tooling in its existing W&B workflow. |
+| DeepEval / Confident AI | Hosted free, first paid tier $200/month | You want to assert tool correctness in Python and optionally review traces in a hosted dashboard. |
+| Promptfoo | Community free | You want YAML tests across providers, including assertions about which tools a coding agent called. |
+| Inspect AI | Free framework | You write research evals in Python and want per-sample sandboxes and reusable scorers. |
+| Harbor | Free framework, Hub from $0 plus usage | You run Terminal-Bench or need file diffs and trajectories from coding-agent trials. |
+| AgentClash | Free, Pro $49/month, Team $100/month | You want head-to-head runs on private tasks, replay of tool calls and a pull-request gate. |
 
-These tools do their main job well. AgentClash does not trace production traffic, so if that is your gap, start here. See the full matrix on [Compare](/compare).
+Promptfoo is now part of OpenAI and remains open source under the MIT license, according to its [GitHub README](https://github.com/promptfoo/promptfoo). For coding-agent tests, Promptfoo recommends containers when the agent needs isolation from the host. [Promptfoo coding-agent guide](https://www.promptfoo.dev/docs/guides/evaluate-coding-agents/)
 
-## Agent harnesses and eval frameworks: Harbor and Inspect AI
+Braintrust offers sandbox evals in public preview on Pro and Enterprise. LangSmith offers sandboxes as a separate runtime. For execution details and plan restrictions, see the [tool comparisons](/compare).
 
-These tools run agents in real sandboxes and can run several models on the same tasks.
+## What a release gate needs
 
-| Tool | Built for | Less suited to |
-| --- | --- | --- |
-| [Harbor](/compare/agentclash-vs-harbor) | Open-source (Apache-2.0) harness from the Terminal-Bench creators and the official Terminal-Bench-2.0 harness. Runs existing agents such as Claude Code, OpenHands and Codex CLI on Docker or about 30 remote sandbox providers, and generates RL rollouts. Harbor Hub is the hosted version. | Its docs do not document a CI or release-gate feature |
-| [Inspect AI](/compare/agentclash-vs-inspect-ai) | Open-source (MIT) Python framework from the UK AI Security Institute and Meridian Labs, with over 200 ready-made evals and per-sample sandboxes (Docker built in; Kubernetes, Daytona, Modal, Proxmox and others as extensions) | No hosted service was found, and no baseline or regression gate is documented |
+A release gate needs a repeatable task, a baseline, a scoring rule and a verdict CI can enforce. For an agent that changes files or calls tools, reset the working environment between attempts. Keep the tool calls and resulting artifacts so a reviewer can locate the first step where the candidate went wrong.
 
-Both are strong choices for benchmarks and research. Harbor has the wider sandbox choice and the Terminal-Bench standing. Inspect has the larger eval library and an AI-safety-institute publisher. AgentClash fits when you want to author private tasks as YAML packs, share replay and scorecards in a workspace, and gate pull requests on a baseline comparison.
+For example, a coding agent might report a fix after deleting a failing test. A useful gate checks that the original test still exists and passes, and keeps the diff alongside the score.
 
-## What a release gate for agents needs
+### Minimal release-gate checklist
 
-1. **Same task, same constraints.** Every candidate gets the same tools, limits, and inputs.
-2. **A fresh sandbox per attempt** for tool-using tasks. No leftover files or shared state between runs. On the AgentClash hosted service that is an E2B microVM per agent; self-hosted installs can use Docker or Kubernetes sandboxes instead.
-3. **Trajectory evidence.** Tool calls, artifacts, cost, latency, and recovery, as well as the final output.
-4. **Regression promotion.** Escaped failures become permanent cases that gate future pull requests.
+1. Turn one real failure into a versioned task. Pin its inputs, allowed tools, budget and acceptance checks.
+2. Record a baseline. Run the candidate on the same task in a fresh sandbox and retain both scorecards.
+3. Make the comparison a required pull-request check. In AgentClash, run `agentclash compare gate --baseline <run> --candidate <run>`.
+4. Map each exit code to its verdict (**0 pass**, **1 fail**, **2 warn**, **3 insufficient evidence**). Block on failure or insufficient evidence and decide explicitly whether a warning should block the merge.
+5. Add each newly discovered failure to the suite so the next release reruns it.
 
-That is the [AI agent evaluation platform](/platform/agent-evaluation) shape AgentClash is built for: open-source (MIT), self-hostable, bring your own keys, with [CI regression gates](/platform/agent-regression-testing).
+For AgentClash, install the CLI with `npm i -g agentclash` and record your first run with the [quickstart](/docs/getting-started/quickstart). The [CI gate guide](/docs/guides/ci-cd-agent-gates) covers workflow setup. See [agent regression testing](/platform/agent-regression-testing) and the [documentation](/docs) for the wider release workflow.
 
-## How to choose
+## How we chose and checked these tools
 
-Pick LangSmith, Braintrust, or Langfuse when tracing and scoring a production app is the job. Pick DeepEval or MLflow when you want code-first scorers inside an existing test or MLOps stack. Pick Harbor or Inspect AI when you want to run benchmarks or research evals on agents and models, in code. Add AgentClash when you need to run several agents on your own tasks in sandboxes and fail a pull request on a regression without writing a harness.
+We selected tools that evaluate agent behavior, have public documentation, and appear in AI answers or published comparison lists. We checked vendor pricing pages, READMEs, license files and evaluation guides on 2026-12-15. AgentClash is our product. To report a correction, include the table row and a primary source in the [AgentClash issue tracker](https://github.com/agentclash/agentclash/issues).
 
-## A minimal release-gate checklist
+## Sources
 
-1. Freeze one challenge pack from a real failure.
-2. Record a baseline run and bookmark it with `agentclash baseline set`.
-3. Run the candidate on the same pack in CI.
-4. Fail the pull request with `agentclash compare gate --baseline <run> --candidate <run>`, which exits nonzero when the candidate regresses past the gate policy's thresholds or evidence is missing.
-5. Promote every new production miss into the pack.
-
-To try it: install the CLI (`npm i -g agentclash`), follow the [quickstart](/docs/getting-started/quickstart), and wire [CI/CD agent gates](/docs/guides/ci-cd-agent-gates).
+- Braintrust · [pricing](https://www.braintrust.dev/pricing) and [CI score reporting](https://docs.braintrust.dev/evaluate/run-in-ci).
+- LangSmith · [pricing](https://www.langchain.com/pricing) and [evaluation documentation](https://docs.langchain.com/langsmith/evaluation-concepts).
+- Langfuse · [license](https://github.com/langfuse/langfuse/blob/main/LICENSE) and [cloud and self-hosted pricing](https://langfuse.com/pricing).
+- [Arize Phoenix README and license](https://github.com/Arize-ai/phoenix), [Maxim AI platform](https://www.getmaxim.ai/) and [Splunk on Galileo](https://www.splunk.com/en_us/blog/leadership/splunk-observability-galileo.html).
+- Agnost · [platform and plans](https://agnost.ai/) and [vendor comparison](https://agnost.ai/blog/best-ai-agent-evaluation-tools).
+- Opik · [README](https://github.com/comet-ml/opik) and [Comet pricing](https://www.comet.com/site/pricing/).
+- W&B Weave · [repository and license](https://github.com/wandb/weave) and [pricing](https://wandb.ai/site/pricing/).
+- [DeepEval README](https://github.com/confident-ai/deepeval) and [Confident AI pricing](https://www.confident-ai.com/pricing).
+- Promptfoo · [Community plan](https://www.promptfoo.dev/pricing/) and [CI integration](https://www.promptfoo.dev/docs/integrations/ci-cd/).
+- Inspect AI · [README](https://github.com/UKGovernmentBEIS/inspect_ai) and [multi-model eval sets](https://inspect.aisi.org.uk/eval-sets.html).
+- Harbor · [README](https://github.com/harbor-framework/harbor), [job configuration](https://docs.harborframework.com/jobs/configs) and [Hub pricing](https://hub.harborframework.com/pricing).
+- AgentClash · [repository and license](https://github.com/agentclash/agentclash) and [pricing](/pricing).
 
 ## FAQ
 
-### What is the best open source AI agent evaluation tool in 2026?
+### Which open-source tools should I use to benchmark AI agents?
 
-It depends on the job. Langfuse and Arize Phoenix are open-source observability platforms. Inspect AI (MIT) and Harbor (Apache-2.0) are open-source frameworks for running agents on tasks in sandboxes. DeepEval and MLflow are strong for metric libraries and experiment tracking. AgentClash (MIT) is the open-source option built around sandboxed same-task agent runs, replay, and pull-request gates.
+Use Harbor for Terminal-Bench workloads or Inspect AI for research tasks you define in Python. Harbor supports Docker and about 30 remote sandbox providers. Inspect AI offers more than 200 ready-made evaluations in its companion library. AgentClash fits private YAML challenge packs when you also want shared replay and a release gate.
 
-### Is LangSmith enough for agent evaluation?
+### How do I block a pull request when an agent regresses?
 
-For tracing, online evaluation, and experiments on an app you already run, often yes. LangSmith also evaluates agent trajectories and has its own sandboxes. Its docs do not describe one run that puts several agents on the same task, and its CI path is pytest or Vitest assertions you write.
+Make a baseline comparison a required CI check and have the job fail when the candidate crosses a threshold you set before testing. AgentClash returns separate exit codes for failure, warning and insufficient evidence. Braintrust can post results to a pull request, but blocking on a score takes a custom reporter.
 
-### How is AgentClash different from Maxim AI or MLflow?
+### How do I compare several models on the same agent task?
 
-Maxim is a hosted lifecycle suite. MLflow is an MLOps platform with tracing and pluggable scorers. AgentClash focuses on MIT-licensed agent evaluation with your own keys: real tasks in a fresh sandbox, trajectory scorecards, and CI gates.
+Hold the agent code, starting files, tools, scoring rule and budget fixed, then run each model in its own clean environment. Inspect AI accepts several models in an eval set, Harbor accepts several candidates in a job, and AgentClash runs them against the same challenge pack. Compare task success first, then inspect tool calls, cost and latency to explain differences.
 
-### Is Inspect AI enough for agent evaluation?
+### How do I run evals for coding agents?
 
-Often, yes. Inspect AI runs tool-using agents in per-sample sandboxes, runs several models in one eval set, and has over 200 ready-made evals in the separate inspect_evals repository. It is the better choice for research evals written in Python. Teams add AgentClash when they want a hosted or self-hosted product with YAML packs, shared replay, and a CI exit code on regressions.
+Start each coding agent from the same repository revision and score the patch by running acceptance tests in a fresh sandbox. Harbor records trajectories and file diffs for benchmark trials. Promptfoo supports assertions about tool use and call order when those are part of the task.
 
-### How is AgentClash different from Harbor?
+### When should I use offline versus online agent evals?
 
-Harbor runs existing agents such as Claude Code, OpenHands and Codex CLI on benchmark tasks across many sandbox providers and records ATIF trajectories for evaluation and RL. AgentClash is built for release gates on your own tasks: challenge packs, baseline comparisons, and `agentclash compare gate` in CI. Harbor's docs do not document a CI gate, and AgentClash does not import Harbor tasks today.
+Use offline evals to test a proposed change on fixed examples before release, and online evals to score what the deployed agent does on live traffic. A sampled trace can reveal an order-refund mistake your suite never covered. Save that example as an offline test and rerun it before the next release.
 
-### What is the best sandboxed agent evaluation tool in 2026?
+### Which AI agent evaluation tools can I self-host?
 
-Harbor, Inspect AI, and AgentClash all run agents in sandboxes. Harbor has the widest sandbox choice, Inspect has the largest eval library, and AgentClash adds a workspace web app, replay and scorecards, and CI release gates. LangSmith and Braintrust also offer sandboxes now, as a separate runtime and a public preview respectively.
+Langfuse, Opik and AgentClash support self-hosting, while Harbor and Inspect AI run on infrastructure you control. For commercial deployments, LangSmith offers an Enterprise self-hosting add-on. Braintrust Enterprise places the data plane in your cloud while Braintrust operates the control plane.

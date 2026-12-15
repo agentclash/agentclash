@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SITE_URL } from "@/components/marketing/json-ld";
+import { getPostBySlug } from "@/lib/blog";
 import BlogPostPage, { generateMetadata } from "./[slug]/page";
 
 vi.mock("@/components/marketing/marketing-shell", () => ({
@@ -65,6 +66,7 @@ describe("blog post structured data", () => {
 
     render(page);
 
+    expect(container?.querySelector("header")?.textContent).toContain("Updated 2026-06-01");
     const script = container?.querySelector<HTMLScriptElement>(
       "#agentclash-blog-fixture-post-schema",
     );
@@ -127,6 +129,28 @@ describe("blog post structured data", () => {
         "@type": "Organization",
         name: "AgentClash",
       },
+    });
+  });
+
+  it.each([undefined, "2026-05-08"])("omits a redundant update and extracts only visible FAQ answers (modified %s)", async (dateModified) => {
+    const fixture = getPostBySlug("fixture-post")!;
+    vi.mocked(getPostBySlug).mockReturnValueOnce({
+      ...fixture,
+      dateModified,
+      content: [
+        "## FAQ", "### First question?", "Read the [guide](/docs).", "Another paragraph.",
+        "### Second question?", "Run `eval`.", "## Sources", "Excluded from the answer.",
+      ].join("\n\n"),
+    });
+    render(await BlogPostPage({ params: Promise.resolve({ slug: fixture.slug }) }));
+
+    expect(container?.querySelector("header")?.textContent).not.toContain("Updated");
+    const schemas = JSON.parse(container!.querySelector("script")!.textContent!);
+    expect(schemas.find((schema: Record<string, unknown>) => schema["@type"] === "FAQPage")).toMatchObject({
+      mainEntity: [
+        { name: "First question?", acceptedAnswer: { text: "Read the guide. Another paragraph." } },
+        { name: "Second question?", acceptedAnswer: { text: "Run eval." } },
+      ],
     });
   });
 });
