@@ -180,11 +180,11 @@
       "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/readline-8.3.3-r1.apk",
       "version": "8.3.3-r1"
     },
-    "sqlite-libs-3.53.4-r0.apk": {
+    "sqlite-libs-3.54.1-r0.apk": {
       "name": "sqlite-libs",
-      "sha256": "a8a216e53d22faa3f04d2e3650c1991af66f8d0b42fadff5afcdb9afb60b19e5",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/sqlite-libs-3.53.4-r0.apk",
-      "version": "3.53.4-r0"
+      "sha256": "af2609a06b57442f410b6e49d8037243d6fd4a5d9810449ba29f7f00383217a9",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/sqlite-libs-3.54.1-r0.apk",
+      "version": "3.54.1-r0"
     },
     "xz-libs-5.8.5-r0.apk": {
       "name": "xz-libs",

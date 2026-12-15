@@ -514,6 +514,13 @@ def build_compose(root, directory, run, builder):
         shutil.copyfile(recipe / "compose" / name, context / "source" / name)
     shutil.copyfile(recipe / "licenses.sh", context / "licenses.sh")
     normalize_context(context)
+    # Docker's local context cache can reuse stale same-size files when every
+    # input has the same normalized mtime. Keep timestamps deterministic while
+    # making changed module pins visible to the context transfer.
+    for name in ("go.mod", "go.sum"):
+        path = context / "source" / name
+        stamp = 1 + int(hashlib.sha256(path.read_bytes()).hexdigest()[:7], 16)
+        os.utime(path, (stamp, stamp))
     run(
         [
             "docker",
