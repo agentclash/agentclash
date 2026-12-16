@@ -2,7 +2,7 @@
 
 # AgentClash
 
-Open-source AI-agent evaluation for real tasks. AgentClash helps teams find where agents break, replay the evidence, score the outcome, and turn failures into regression gates before release.
+AgentClash is an open-source AI agent evaluation and benchmarking platform that runs the same task head-to-head across models and agents. It includes a CLI and a CI release gate.
 
 [Website](https://www.agentclash.dev) | [Docs](https://www.agentclash.dev/docs) | [Quickstart](https://www.agentclash.dev/docs/getting-started/quickstart) | [Challenge Packs](https://www.agentclash.dev/docs/challenge-packs) | [CI Gates](https://www.agentclash.dev/docs/guides/ci-cd-agent-gates) | [Changelog](https://www.agentclash.dev/changelog)
 
@@ -15,20 +15,9 @@ Latest CLI release: [v3.1.1](https://github.com/agentclash/agentclash/releases/l
 
 **Community:** [Website](https://www.agentclash.dev) · [Discussions](https://github.com/agentclash/agentclash/discussions) · [@AgentClashDev](https://x.com/AgentClashDev)
 
-AgentClash is built for teams shipping agents, not leaderboard demos. It runs agents against the same workload with the same tools and constraints, then preserves the transcript, artifacts, replay, scorecard, and failure taxonomy that explain why an agent passed or failed.
+## Quickstart
 
-<img width="1774" height="887" alt="AgentClash scorecard with overall score, comparison ranking, dimensions, and validators" src="https://github.com/user-attachments/assets/a8578daa-6a1e-4268-b1c9-5fef542d8ad7" />
-
-<!-- TODO(demo): record an asciinema cast of `agentclash eval start --follow` and embed it here (see docs/maintainers/growth-checklist.md). -->
-
-**Two words you'll see everywhere:**
-
-- **Challenge pack.** A YAML file that describes a task and how to score it — prompt, tools, sandbox, input cases, and validators.
-- **Replay.** The step-by-step recording of what an agent did during a run — every model call, tool call, sandbox command, and artifact.
-
-## Try in 60 seconds
-
-No clone, no local backend — run the CLI straight from npm against the hosted API:
+Run the CLI from npm against the hosted API. Log in by opening the verification link on your workstation, then select a workspace and check its setup:
 
 ```bash
 npx agentclash@latest auth login --device
@@ -36,59 +25,10 @@ npx agentclash@latest link
 npx agentclash@latest doctor
 ```
 
-Released binaries default to the hosted API (`https://api.agentclash.dev`). Once a
-workspace has a challenge pack and a deployment, start a real eval:
+Once the workspace has a challenge pack and a deployment, start an eval and follow its progress:
 
 ```bash
 npx agentclash@latest eval start --follow
-```
-
-Prefer the browser? Try an agent at
-[agentclash.dev/tryouts](https://www.agentclash.dev/tryouts).
-
-## Why AgentClash
-
-- **Apples-to-apples by construction.** Candidates share one workload, toolset,
-  sandbox, and budget, so the difference you measure is the agent — not the setup.
-- **Evidence, not just a number.** Each run preserves the transcript, model and
-  tool calls, sandbox commands, artifacts, replay, scorecard, and failure taxonomy.
-- **Regression gates, not one-off scores.** Promote escaped failures into permanent
-  checks and fail CI when an agent regresses.
-- **Real agents in real sandboxes.** Each candidate runs in its own isolated
-  Firecracker microVM (via E2B) with real files, shell, and network, so you can race
-  Claude Code, Codex, and other harnesses as first-class candidates.
-- **Open source and self-hostable.** MIT-licensed, and it runs locally with zero API keys.
-
-## Start Here
-
-| Goal | Best first step | Docs |
-| --- | --- | --- |
-| Run an eval | `agentclash eval start --follow` | [Quickstart](https://www.agentclash.dev/docs/getting-started/quickstart) |
-| Author a workload | `agentclash challenge-pack init support-eval.yaml` | [Write a challenge pack](https://www.agentclash.dev/docs/guides/write-a-challenge-pack) |
-| Gate CI | `agentclash ci init .agentclash/ci.yaml` | [CI/CD agent gates](https://www.agentclash.dev/docs/guides/ci-cd-agent-gates) |
-| Use from an AI coding tool | `agentclash integration codex install` | [Use with AI tools](https://www.agentclash.dev/docs/guides/use-with-ai-tools) |
-| Hack on the stack | `make setup && make start` | [Self-host](https://www.agentclash.dev/docs/getting-started/self-host) |
-
-## Quickstart
-
-Install the CLI and connect a workspace:
-
-```bash
-npm i -g agentclash
-
-export AGENTCLASH_API_URL="https://api.agentclash.dev"
-agentclash auth login --device
-agentclash link
-agentclash doctor
-```
-
-Released npm binaries default to the hosted API. Keep the `AGENTCLASH_API_URL` export when you want to be explicit or switch between hosted and self-hosted environments.
-
-If the workspace already has challenge packs and deployments, start an eval:
-
-```bash
-agentclash eval start --follow
-agentclash eval scorecard
 ```
 
 If the workspace is empty, scaffold and publish a pack first:
@@ -106,23 +46,31 @@ Or start from a ready-made pack in [`examples/challenge-packs/`](examples/challe
 agentclash challenge-pack validate examples/challenge-packs/fibonacci-e2e-showcase.yaml
 ```
 
-For a specific completed run, use the run-first scorecard command:
+Released binaries default to `https://api.agentclash.dev`. For an empty workspace, follow the [hosted quickstart](https://www.agentclash.dev/docs/getting-started/quickstart) to configure a provider, deployment, and pack. You can also [try an agent in the browser](https://www.agentclash.dev/tryouts).
 
-```bash
-agentclash eval scorecard <run-id> --agent <agent-label-or-run-agent-id>
-```
+## Features
 
-`agentclash run scorecard` is lower-level and expects a run-agent ID. Use `agentclash run agents <run-id>` when you need that ID directly.
+- **Head-to-head evaluations:** Run models and agent harnesses on the same task with shared tools and constraints.
+- **Challenge packs:** Define tasks, inputs, sandboxes, validators, and scoring in YAML. [Write a pack](https://www.agentclash.dev/docs/guides/write-a-challenge-pack) or explore [example packs](examples/challenge-packs/).
+- **Replay and scorecards:** Inspect model and tool calls, artifacts, scores, and failure evidence. [Interpret results](https://www.agentclash.dev/docs/guides/interpret-results).
+- **CI release gates:** Compare candidate runs with baselines and catch regressions before release. See [CI/CD agent gates](https://www.agentclash.dev/docs/guides/ci-cd-agent-gates) and [dataset CI gates](https://www.agentclash.dev/docs/guides/dataset-ci-gates).
+- **Datasets and regression suites:** Curate examples and turn failures into repeatable checks. See the [datasets overview](https://www.agentclash.dev/docs/guides/datasets-overview).
+- **Multi-turn and security evaluations:** Test conversations, prompt injection, and sandbox boundaries. See [multi-turn packs](https://www.agentclash.dev/docs/challenge-packs/multi-turn) and [security evaluation](https://www.agentclash.dev/docs/guides/security-evaluation).
+- **Open source and self-hostable:** Use the MIT-licensed platform with the hosted API or [self-host it](https://www.agentclash.dev/docs/getting-started/self-host). [Agent Skills](https://www.agentclash.dev/docs/guides/use-with-ai-tools) help coding agents use the CLI.
 
-## What You Can Evaluate
+<img width="1774" height="887" alt="AgentClash scorecard with overall score, comparison ranking, dimensions, and validators" src="https://github.com/user-attachments/assets/a8578daa-6a1e-4268-b1c9-5fef542d8ad7" />
 
-- **Challenge packs** package prompts, tools, sandboxes, input sets, validators, judges, expected artifacts, and scoring rules. Start with the [challenge pack reference](https://www.agentclash.dev/docs/challenge-packs).
-- **Replay and scorecards** preserve the full trajectory: model calls, tool calls, sandbox commands, artifacts, verdicts, latency, cost, and failure evidence. See [interpreting results](https://www.agentclash.dev/docs/guides/interpret-results).
-- **Regression suites** promote escaped failures into permanent checks so the same mistake is tested before future releases.
-- **Datasets** import or curate pinned examples, run real agent evals, record baselines, sync regression suites, and gate CI. See [datasets overview](https://www.agentclash.dev/docs/guides/datasets-overview).
-- **Multi-turn packs** support scripted, LLM-driven, and human user simulators with takeover commands for operator input. See [multi-turn packs](https://www.agentclash.dev/docs/challenge-packs/multi-turn).
-- **Security evals** test prompt injection, secret hygiene, and sandbox or vault boundaries without copying real secrets into docs. See [security evaluation](https://www.agentclash.dev/docs/guides/security-evaluation).
-- **Agent harnesses** run external coding agents such as Claude Code, Codex, OpenClaw, and Hermes as first-class eval candidates in sandboxes.
+<!-- TODO(demo): record an asciinema cast of `agentclash eval start --follow` and embed it here (see docs/maintainers/growth-checklist.md). -->
+
+## AgentClash vs Braintrust / LangSmith / Promptfoo / Langfuse
+
+Compare the tools by evaluation workflow, observability, sandboxes, and CI gates:
+
+- [AgentClash vs Braintrust](https://www.agentclash.dev/compare/agentclash-vs-braintrust)
+- [AgentClash vs LangSmith](https://www.agentclash.dev/compare/agentclash-vs-langsmith)
+- [AgentClash vs Promptfoo](https://www.agentclash.dev/compare/agentclash-vs-promptfoo)
+- [AgentClash vs Langfuse](https://www.agentclash.dev/compare/agentclash-vs-langfuse)
+- [All comparisons](https://www.agentclash.dev/compare)
 
 ## CI And Release Gates
 
@@ -155,6 +103,8 @@ API URL resolution order is:
 ```text
 --api-url > AGENTCLASH_API_URL > saved user config > default
 ```
+
+For a one-off baseline-versus-candidate check, `agentclash compare gate --baseline <run-id> --candidate <run-id>` exits 0 on pass, 1 on fail, 2 on warn, and 3 on insufficient evidence.
 
 Manifest gates, dataset gates, and release-gate policies are covered in [CI/CD agent gates](https://www.agentclash.dev/docs/guides/ci-cd-agent-gates) and [dataset CI gates](https://www.agentclash.dev/docs/guides/dataset-ci-gates).
 
