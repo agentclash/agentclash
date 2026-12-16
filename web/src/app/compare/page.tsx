@@ -23,7 +23,7 @@ const PAGE_PATH = "/compare";
 const PAGE_TITLE =
   "AI Agent Eval Tool Alternatives Compared | AgentClash";
 const PAGE_DESCRIPTION =
-  "Weighing agent eval tool alternatives? Each sourced comparison says where the other tool is the better choice. Covers Harbor, Inspect AI, Braintrust, LangSmith, and Langfuse.";
+  "Weighing agent eval tool alternatives? Each sourced comparison says where the other tool is the better choice. Covers Harbor, Inspect AI, Braintrust, LangSmith, Langfuse, and Promptfoo.";
 const SOCIAL_IMAGE = ogImageUrl({
   title: "AgentClash compared",
   subtitle: "Harnesses, eval frameworks, and observability platforms",

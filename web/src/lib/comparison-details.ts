@@ -58,6 +58,8 @@ export type DetailedComparison = {
   name: string;
   // Neutral category used in metadata and the page eyebrow.
   category: string;
+  lastChecked?: string;
+  intro?: { answer: string; competitor: string; agentclash: string };
   metaTitle: string;
   metaDescription: string;
   summary: {
@@ -118,7 +120,7 @@ export const AGENTCLASH_CRITERIA: Record<CriterionKey, ComparisonCell> = {
     sources: [AC_SOURCES.replay, AC_SOURCES.pricing],
   },
   ciGating: {
-    text: "Built in. `agentclash compare gate` exits nonzero on a regression or missing evidence, and `agentclash ci init` writes a CI manifest for pull-request runs.",
+    text: "Built in. `agentclash compare gate --baseline <run-id> --candidate <run-id>` exits 0 for pass, 1 for fail, 2 for warning, and 3 for insufficient evidence. `agentclash ci init .agentclash/ci.yaml` writes a sample manifest; fill in workspace IDs and use it in CI.",
     sources: [AC_SOURCES.gates, AC_SOURCES.ciGuide],
   },
   selfHost: {
@@ -146,7 +148,7 @@ const AGENTCLASH_SUMMARY: SourcedPoint = {
 
 const AC_POINTS = {
   ciGate: (competitorNote: string, sources: SourceLink[]): SourcedPoint => ({
-    text: `Release gating is a built-in command. \`agentclash compare gate\` exits nonzero on a regression or missing evidence, and \`agentclash ci init\` writes a CI manifest. ${competitorNote}`,
+    text: `Release gating is built in. \`agentclash compare gate --baseline <run-id> --candidate <run-id>\` exits 0 for pass, 1 for fail, 2 for warning, and 3 for insufficient evidence. \`agentclash ci init .agentclash/ci.yaml\` writes a sample manifest; fill in workspace IDs and use it in CI. ${competitorNote}`,
     sources: [AC_SOURCES.gates, AC_SOURCES.ciGuide, ...sources],
   }),
   multiTurn: {
@@ -253,6 +255,7 @@ const BRAINTRUST = {
 
 const LANGSMITH = {
   home: { label: "LangSmith docs", href: "https://docs.langchain.com/langsmith/home" },
+  evaluation: { label: "LangSmith evaluation", href: "https://www.langchain.com/langsmith/evaluation" },
   sandboxes: { label: "LangSmith Sandboxes", href: "https://docs.langchain.com/langsmith/sandboxes" },
   sandboxesGa: {
     label: "LangSmith Sandboxes GA post",
@@ -317,11 +320,64 @@ const LANGFUSE = {
   },
 } satisfies Record<string, SourceLink>;
 
+const PROMPTFOO = {
+  readme: { label: "Promptfoo README", href: "https://github.com/promptfoo/promptfoo#readme" },
+  home: { label: "Promptfoo", href: "https://www.promptfoo.dev/" },
+  pricing: { label: "Promptfoo pricing", href: "https://www.promptfoo.dev/pricing/" },
+  agents: { label: "Evaluate coding agents", href: "https://www.promptfoo.dev/docs/guides/evaluate-coding-agents/" },
+  ci: { label: "Promptfoo CI/CD", href: "https://www.promptfoo.dev/docs/integrations/ci-cd/" },
+} satisfies Record<string, SourceLink>;
+
 // ---------------------------------------------------------------------------
 // Comparisons
 // ---------------------------------------------------------------------------
 
 export const DETAILED_COMPARISONS: DetailedComparison[] = [
+  {
+    name: "Promptfoo",
+    lastChecked: "2026-12-14",
+    category: "open-source LLM evaluation and security testing",
+    intro: {
+      answer: "Promptfoo is an MIT-licensed, config-first CLI and library for evaluating and red-teaming LLM apps and agents. AgentClash runs tool-using agents on the same task in isolated sandboxes, with trajectory scoring, replay and CI gates.",
+      competitor: "you want YAML-configured evaluations across providers, red teaming, vulnerability scanning or CI checks on model outputs.",
+      agentclash: "you need a fresh sandbox per tool-using agent, same-task comparisons, replay and a baseline-versus-candidate CI gate.",
+    },
+    metaTitle: "AgentClash vs Promptfoo: Agent Evals in Sandboxes vs Config-First LLM Testing",
+    metaDescription: "Promptfoo is an open-source CLI for LLM evals and red teaming; AgentClash runs tool-using agents on the same task in sandboxes with replay and CI gates. Where each wins, with sources.",
+    summary: {
+      competitor: { text: "Promptfoo is a CLI and library for LLM evaluations and red teaming, including coding-agent evaluation and security testing. Its README says Promptfoo is now part of OpenAI and remains open source and MIT licensed.", sources: [PROMPTFOO.readme, PROMPTFOO.home, PROMPTFOO.agents] },
+      agentclash: AGENTCLASH_SUMMARY,
+    },
+    competitorBetter: [
+      { text: "Config-first evaluation and assertions across model providers, plus red teaming and vulnerability scanning. Red teaming probes an application for unsafe or vulnerable behavior.", sources: [PROMPTFOO.readme, PROMPTFOO.home] },
+      { text: "Community is free, with LLM evaluation features, providers, local or self-hosted use and up to 10,000 red-team probes per month.", sources: [PROMPTFOO.pricing] },
+      { text: "Coding-agent providers and trajectory assertions can check which tools were used and their sequence. A trajectory assertion checks actions taken during a run.", sources: [PROMPTFOO.agents] },
+      { text: "CI integration supports failure on errors and threshold checks.", sources: [PROMPTFOO.ci] },
+    ],
+    agentclashBetter: [
+      { text: "Tool-using packs run each agent in a fresh sandbox by default, using E2B on hosted runs or Docker or Kubernetes when self-hosted. One run compares several agents on the same task.", sources: [AC_SOURCES.sandbox, AC_SOURCES.runs] },
+      { text: "The web app offers per-agent replay timelines and scorecards.", sources: [AC_SOURCES.replay] },
+      AC_POINTS.ciGate("Promptfoo also supports CI failure and threshold checks.", [PROMPTFOO.ci]),
+      AC_POINTS.multiTurn,
+    ],
+    criteria: {
+      sandbox: { text: "Coding-agent workspaces are not sandboxes. The guide recommends container isolation for untrusted agents and describes sandbox options.", sources: [PROMPTFOO.agents] },
+      concurrency: { text: "Config-based evaluations compare providers and test cases; the coding-agent guide covers agent providers and isolation setup.", sources: [PROMPTFOO.readme, PROMPTFOO.agents] },
+      replay: { text: "Coding-agent evaluations can inspect outputs and tool-use trajectories.", sources: [PROMPTFOO.agents] },
+      ciGating: { text: "CI integrations support error failure and threshold checks.", sources: [PROMPTFOO.ci] },
+      selfHost: { text: "The Community tool can run locally or be self-hosted; on-premise plans are available.", sources: [PROMPTFOO.pricing] },
+      license: { text: "Open source and MIT licensed; Promptfoo is now part of OpenAI, according to its README.", sources: [PROMPTFOO.readme] },
+      price: { text: "Community is free; Enterprise and On-Premise pricing is custom.", sources: [PROMPTFOO.pricing] },
+      tracing: { text: "Coding-agent evaluations support trajectory assertions, including tool use and sequence; Promptfoo also offers red teaming and security testing.", sources: [PROMPTFOO.agents, PROMPTFOO.home] },
+    },
+    faq: [
+      { question: "Is AgentClash a Promptfoo alternative?", answer: "They overlap in evaluations and CI, but fit different jobs. Promptfoo emphasizes configurable LLM tests and security; AgentClash focuses on same-task sandboxed agent runs and release gates." },
+      { question: "What is the difference between Promptfoo and AgentClash?", answer: "Promptfoo runs config-first evaluations and red teaming. AgentClash runs tool-using agents in isolated sandboxes, compares scorecards and provides replay and baseline gates." },
+      { question: "Can I use Promptfoo and AgentClash together?", answer: "Yes. Use Promptfoo for prompt and security tests and AgentClash for sandboxed agent runs and release gates." },
+      { question: "Is Promptfoo open source?", answer: "Yes. Its README says Promptfoo is now part of OpenAI and remains open source and MIT licensed." },
+      { question: "Does Promptfoo evaluate agents?", answer: "Yes. Its coding-agent guide covers agent providers and tool-use trajectory assertions. Its workspaces are not sandboxes, and the guide recommends container isolation for untrusted agents." },
+    ],
+  },
   {
     name: "Harbor",
     category: "open-source agent evaluation harness",
@@ -566,10 +622,12 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
   },
   {
     name: "Braintrust",
+    lastChecked: "2026-12-14",
+    intro: { answer: "Braintrust is an observability and evals platform for production AI apps and agents. AgentClash runs tool-using agents on the same task in sandboxes before release and gates CI on regressions; the tools can run together.", competitor: "you need production tracing, online scoring, versioned datasets, a playground or eval feedback on pull requests.", agentclash: "you need several agents on the same task in isolated sandboxes, replay evidence, a built-in CI gate or full MIT self-hosting." },
     category: "AI observability and evals platform",
-    metaTitle: "AgentClash vs Braintrust: Observability and Evals vs Sandboxed Agent Runs",
+    metaTitle: "AgentClash vs Braintrust: Production Tracing vs Sandboxed Agent Runs",
     metaDescription:
-      "A sourced comparison of AgentClash and Braintrust: sandboxes, running several models on one task, tracing, CI gating, self-host, license and price, with where each tool is the better choice.",
+      "Braintrust traces and scores production AI apps; AgentClash runs agents on the same task in sandboxes and gates CI on regressions. Where each wins, with sources and pricing.",
     summary: {
       competitor: {
         text: "Braintrust describes itself as an observability platform for AI agents, built on its Brainstore database. Its main areas are tracing, online scoring of production traffic, evals written in code, versioned datasets, a playground, and Loop, an AI assistant for datasets, scorers and monitoring.",
@@ -630,7 +688,7 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
       ),
       AC_POINTS.multiTurn,
       {
-        text: "Lower entry price for paid plans: Pro $49/month and Team $100/month, against Braintrust Pro at $249/month. The plans meter different units, so compare them on your own volume.",
+        text: "Lower entry price for paid plans: Pro $49/month and Team $100/month, against Braintrust Pro at $249/month. AgentClash meters eval runs per workspace; Braintrust meters processed data, scores and credits. Compare plans on your own volume.",
         sources: [AC_SOURCES.pricing, BRAINTRUST.pricing],
       },
       AC_POINTS.traceImport("Braintrust"),
@@ -685,14 +743,18 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
         answer:
           "It can. Braintrust has sandbox evals on AWS Lambda or Modal (public preview, Pro or Enterprise), remote evals that run your agent on your own infrastructure, and a Harbor plugin for Docker-sandboxed agent evals. In AgentClash a sandbox per agent is the default execution model.",
       },
+      { question: "How much does each cost?", answer: "AgentClash Pro is $49/month and Team is $100/month; Braintrust Pro is $249/month. AgentClash meters eval runs per workspace, while Braintrust meters processed data, scores and credits. Compare costs at your own volume." },
+      { question: "Which is open source?", answer: "The entire AgentClash repository is MIT licensed. Braintrust has open-source SDKs and an MIT-licensed autoevals library; its platform is commercial." },
     ],
   },
   {
     name: "LangSmith",
+    lastChecked: "2026-12-14",
+    intro: { answer: "LangSmith traces, monitors and evaluates LLM apps and agents, including online production evaluations. AgentClash runs several agents on the same task in sandboxes before release and gates CI on regressions; the tools can run together.", competitor: "you need production tracing, dashboards, alerts, online evals, human review or prompt tooling.", agentclash: "you need same-task runs in isolated sandboxes, replay evidence, a built-in CI gate or full MIT self-hosting." },
     category: "LLM observability and evals platform",
     metaTitle: "AgentClash vs LangSmith: Tracing and Evals vs Same-Task Agent Runs",
     metaDescription:
-      "A sourced comparison of AgentClash and LangSmith: sandboxes, running several models on one task, tracing, CI gating, self-host, license and price, with where each tool is the better choice.",
+      "LangSmith traces, monitors and evaluates LLM apps in production; AgentClash runs several agents on the same task in sandboxes and gates CI on regressions. Where each wins, with sources.",
     summary: {
       competitor: {
         text: "LangSmith is LangChain's hosted platform for tracing, monitoring and evaluating LLM applications and agents. It covers observability (traces, dashboards, alerts), online evaluations, annotation queues, prompt engineering and deployment, and works with OpenAI, Anthropic, CrewAI, the Vercel AI SDK and Pydantic AI as well as LangChain.",
@@ -748,12 +810,12 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
         [LANGSMITH.selfHost],
       ),
       AC_POINTS.ciGate(
-        "LangSmith's CI path is pytest or Vitest/Jest assertions that you write.",
-        [LANGSMITH.pytest],
+        "LangSmith supports CI through test integrations and evaluation thresholds that can fail pipelines when scores drop.",
+        [LANGSMITH.pytest, LANGSMITH.evaluation],
       ),
       AC_POINTS.multiTurn,
       {
-        text: "Flat plan prices with no per-seat charge listed: Pro $49/month and Team $100/month, against LangSmith Plus at $39 per seat per month.",
+        text: "Flat plan prices, no per-seat charge: Pro $49/month and Team $100/month, against LangSmith Plus at $39 per seat per month. Pro is cheaper for teams with more than one Plus seat; Team costs less than three Plus seats. AgentClash meters eval runs per workspace; LangSmith charges per seat and for traces beyond its allowance. Compare your own usage.",
         sources: [AC_SOURCES.pricing, LANGSMITH.pricing],
       },
       AC_POINTS.traceImport("LangSmith"),
@@ -808,6 +870,8 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
         answer:
           "Yes. LangSmith's agent evaluation can check the trajectory, tool selection and argument formatting, and online evaluators can run on multi-turn threads.",
       },
+      { question: "How much does each cost?", answer: "AgentClash Pro is $49/month and Team is $100/month with no per-seat charge. LangSmith Plus is $39 per seat per month, with usage charges beyond included traces. Pro costs less than two Plus seats; Team costs less than three." },
+      { question: "Which is open source?", answer: "The entire AgentClash repository is MIT licensed and can be self-hosted. LangSmith is a commercial platform with an open-source SDK and Enterprise self-hosting options." },
     ],
   },
   {
