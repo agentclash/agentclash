@@ -9,6 +9,7 @@
   "env": {
     "NEXT_PUBLIC_TRY_CLI_API_URL": "/api/try",
     "NEXT_PUBLIC_TRY_CLI_PUBLIC_URL": "https://www.agentclash.dev/try",
+    "NEXT_PUBLIC_VIBE_EVALS_ENABLED": "true",
     "WORKOS_COOKIE_DOMAIN": ".agentclash.dev"
   },
   "headers": [

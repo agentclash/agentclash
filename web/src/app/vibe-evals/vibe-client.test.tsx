@@ -4146,7 +4146,7 @@ it("renders three paths with short accessible names and no prices or steps on th
   // Steps, prices and times belong to the screen of each path.
   expect(paths.querySelector("ol")).toBeNull();
   expect(paths.textContent).not.toMatch(/\$\d|min\b/);
-  expect(paths.querySelector("#vibe-path-work")?.textContent).toContain("hello@tryagentclash.com");
+  expect(paths.querySelector("#vibe-path-work")?.textContent).toContain("hello@agentclash.dev");
 });
 
 

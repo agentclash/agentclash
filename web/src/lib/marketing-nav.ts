@@ -5,7 +5,7 @@ export type MarketingNavLink = {
 };
 
 export const DEFAULT_MARKETING_NAV: MarketingNavLink[] = [
-  ...(process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED === "true" ? [{ href: "/vibe-evals", label: "Try Vibe Evals" }] : []),
+  ...(process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED !== "false" ? [{ href: "/vibe-evals", label: "Try Vibe Evals" }] : []),
   { href: "/features", label: "Features" },
   { href: "/enterprise", label: "Enterprise" },
   { href: "/pricing", label: "Pricing" },
@@ -16,7 +16,7 @@ export const DEFAULT_MARKETING_NAV: MarketingNavLink[] = [
   { href: "/changelog", label: "Changelog" },
 ];
 
-const VIBE_ENTRY: MarketingNavLink[] = process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED === "true" ? [{ href: "/vibe-evals", label: "Try Vibe Evals" }] : [];
+const VIBE_ENTRY: MarketingNavLink[] = process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED !== "false" ? [{ href: "/vibe-evals", label: "Try Vibe Evals" }] : [];
 
 // The homepage keeps its own sections and the only crawl link to /why.
 export const LANDING_MARKETING_NAV: MarketingNavLink[] = [
