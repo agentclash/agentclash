@@ -5,6 +5,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import {
   JsonLd,
   articleSchema,
+  faqSchema,
   breadcrumbSchema,
 } from "@/components/marketing/json-ld";
 import { BlogRelatedResources } from "@/components/marketing/blog-related-resources";
@@ -13,6 +14,7 @@ import { ResearchAudienceCTA } from "@/components/marketing/research-audience-ct
 import { ResourcePackCTA } from "@/components/marketing/resource-pack-cta";
 import { getBlogRelatedResources } from "@/lib/blog-related-resources";
 import { getAllSlugs, getPostBySlug } from "@/lib/blog";
+import { extractBlogFaq } from "@/lib/blog-faq";
 import { mdxRemoteOptions } from "@/lib/mdx-options";
 import { blogRssAlternate, markdownAlternate, ogImageUrl } from "@/lib/seo";
 
@@ -80,6 +82,7 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) notFound();
+  const faq = extractBlogFaq(post.content);
   const relatedResources = getBlogRelatedResources(slug);
 
   return (
@@ -100,6 +103,7 @@ export default async function BlogPostPage({ params }: Props) {
             dateModified: post.dateModified,
             authorName: post.author,
           }),
+          ...(faq.length ? [faqSchema(faq)] : []),
         ]}
       />
       <article className="mx-auto w-full max-w-3xl px-6 py-16">
@@ -112,15 +116,25 @@ export default async function BlogPostPage({ params }: Props) {
 
         <header className="mt-6 mb-8">
           <p className="font-[family-name:var(--font-mono)] text-2xs text-white/40">
-            {post.date} &middot; {post.author}
+            <time dateTime={post.date}>{post.date}</time>
+            {post.dateModified && post.dateModified !== post.date && (
+              <> &middot; Updated <time dateTime={post.dateModified}>{post.dateModified}</time></>
+            )}
+            {" "}&middot; {post.author}
           </p>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl tracking-[-0.02em] leading-[1.15] sm:text-4xl">
+          <h1 className="mt-3 font-sans text-3xl font-semibold tracking-[-0.02em] leading-[1.15] sm:text-4xl">
             {post.title}
           </h1>
         </header>
 
         <div className="prose-agentclash">
-          <MDXRemote source={post.content} options={mdxRemoteOptions} />
+          <MDXRemote
+            source={post.content}
+            options={mdxRemoteOptions}
+            components={{
+              table: (props) => <div className="overflow-x-auto"><table {...props} /></div>,
+            }}
+          />
         </div>
 
         <ResourcePackCTA className="mt-12" />
