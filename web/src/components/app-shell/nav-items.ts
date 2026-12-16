@@ -34,7 +34,7 @@ export const navSections: NavSection[] = [
   {
     title: "Agents",
     items: [
-      ...(process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED === "true" ? [{ label: "Vibe Evals", href: (id: string) => `/vibe-evals?workspace=${id}`, icon: Bot }] : []),
+      ...(process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED !== "false" ? [{ label: "Vibe Evals", href: (id: string) => `/vibe-evals?workspace=${id}`, icon: Bot }] : []),
       {
         label: "Builds",
         href: (id) => `/workspaces/${id}/builds`,
@@ -85,7 +85,7 @@ export const navSections: NavSection[] = [
   {
     title: "Insights",
     items: [
-      ...(process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED === "true" ? [{ label: "Workspace reports", href: (id: string) => `/workspaces/${id}/reports`, icon: ClipboardCheck }] : []),
+      ...(process.env.NEXT_PUBLIC_VIBE_EVALS_ENABLED !== "false" ? [{ label: "Workspace reports", href: (id: string) => `/workspaces/${id}/reports`, icon: ClipboardCheck }] : []),
       {
         label: "Comparisons",
         href: (id) => `/workspaces/${id}/comparisons`,

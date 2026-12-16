@@ -9,7 +9,7 @@ let node: HTMLDivElement, root: Root;
 const onOpenChange = vi.fn();
 beforeEach(() => { vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); onOpenChange.mockReset(); node = document.createElement("div"); document.body.append(node); root = createRoot(node); });
 afterEach(async () => { await act(async () => root.unmount()); node.remove(); vi.unstubAllGlobals(); });
-async function render(email = "hello@tryagentclash.com") {
+async function render(email = "hello@agentclash.dev") {
   await act(async () => root.render(<TalkToUs open onOpenChange={onOpenChange} email={email} />));
 }
 const popup = () => document.querySelector('[role="dialog"]') as HTMLElement;
@@ -24,19 +24,19 @@ async function type(label: string, value: string) {
 it("asks one question and writes the email in the visitor's own mail app", async () => {
   await render();
   expect(popup().querySelector("h2")?.textContent).toBe("What takes your team the most time?");
-  expect(send().getAttribute("href")).toBe("mailto:hello%40tryagentclash.com?subject=Agents%20for%20our%20team");
+  expect(send().getAttribute("href")).toBe("mailto:hello%40agentclash.dev?subject=Agents%20for%20our%20team");
   await type("What work should agents take on?", "We answer 200 return emails a day.");
   await type("Company (optional)", "Northwind");
-  expect(send().getAttribute("href")).toBe("mailto:hello%40tryagentclash.com?subject=Agents%20for%20our%20team&body=We%20answer%20200%20return%20emails%20a%20day.%0A%0ACompany%3A%20Northwind");
+  expect(send().getAttribute("href")).toBe("mailto:hello%40agentclash.dev?subject=Agents%20for%20our%20team&body=We%20answer%20200%20return%20emails%20a%20day.%0A%0ACompany%3A%20Northwind");
   expect(popup().textContent).toContain("Opens your email app with this text. You choose when to send it.");
   // The address stays in view as a plain link too.
-  expect([...popup().querySelectorAll("a")].some(a => a.getAttribute("href") === "mailto:hello@tryagentclash.com" && a.textContent === "hello@tryagentclash.com")).toBe(true);
+  expect([...popup().querySelectorAll("a")].some(a => a.getAttribute("href") === "mailto:hello@agentclash.dev" && a.textContent === "hello@agentclash.dev")).toBe(true);
 });
 
 it("keeps a working link and offers to copy the text when the text is too long for a mail link", async () => {
   await render();
   await type("What work should agents take on?", "x".repeat(1990));
-  expect(send().getAttribute("href")).toBe("mailto:hello%40tryagentclash.com?subject=Agents%20for%20our%20team");
+  expect(send().getAttribute("href")).toBe("mailto:hello%40agentclash.dev?subject=Agents%20for%20our%20team");
   expect(popup().textContent).toContain("Your text is too long for an email link.");
   expect([...popup().querySelectorAll("button")].some(b => b.textContent === "Copy your text")).toBe(true);
 });

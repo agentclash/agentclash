@@ -61,7 +61,7 @@ test("unconfigured and direct-email modes do not collect contact details or send
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
     // Without an API address, the team address (lib/vibe-contact) keeps the contact available.
-    const address = mode === "unconfigured" ? "hello@tryagentclash.com" : "fixture@example.test";
+    const address = mode === "unconfigured" ? "hello@agentclash.dev" : "fixture@example.test";
     await expect(page.locator(".vibe-work-with-us-email").getByRole("link", { name: address, exact: true })).toHaveAttribute("href", `mailto:${address}`);
     expect(posts).toHaveLength(0);
     await page.unrouteAll();

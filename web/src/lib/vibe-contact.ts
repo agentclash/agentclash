@@ -1,6 +1,6 @@
 // The AgentClash team address. The API can set another address (VIBE_ENQUIRY_EMAIL). Without
 // one, people can still email the team, so the contact call to action never disappears.
-export const VIBE_CONTACT_EMAIL = "hello@tryagentclash.com";
+export const VIBE_CONTACT_EMAIL = "hello@agentclash.dev";
 
 export type VibeContact = { email: string; available: boolean; direct: boolean };
 
