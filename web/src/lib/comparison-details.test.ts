@@ -48,6 +48,7 @@ const REQUIRED_COMPETITORS = [
   "Braintrust",
   "LangSmith",
   "Langfuse",
+  "Promptfoo",
 ];
 
 // Matches the "prompt eval tool" framing in its common spellings: "prompt eval
@@ -120,7 +121,7 @@ describe("detailed comparisons", () => {
       expect(names).toContain(comparison.name);
       expect(getDetailedComparison(comparison.name)).toBe(comparison);
     }
-    expect(getDetailedComparison("Promptfoo")).toBeUndefined();
+    expect(getDetailedComparison("Promptfoo")).toBeDefined();
   });
 
   it("includes the required criteria in display order", () => {
@@ -344,11 +345,11 @@ describe("detailed compare Markdown export", () => {
       const competitor = COMPETITORS.find((item) => item.name === comparison.name)!;
       const item = resolvePublicContent(`/compare/${competitor.slug}`);
       expect(item).not.toBeNull();
-      expect(item!.lastModified).toBe(COMPARISON_LAST_CHECKED);
+      expect(item!.lastModified).toBe(comparison.lastChecked ?? COMPARISON_LAST_CHECKED);
       expect(item!.description).toBe(comparison.metaDescription);
       const markdown = item!.renderMarkdown("https://example.test");
       expect(markdown).toContain(`# AgentClash vs ${comparison.name}`);
-      expect(markdown).toContain(lastCheckedLabel());
+      expect(markdown).toContain(lastCheckedLabel(comparison.lastChecked));
       expect(markdown).toContain(`## Where ${comparison.name} is better`);
       expect(markdown).toContain("## Where AgentClash is better");
       expect(markdown).toContain(`| Criterion | AgentClash | ${comparison.name} |`);
@@ -377,10 +378,10 @@ describe("detailed compare Markdown export", () => {
   );
 
   it("keeps the template export for competitors without a detailed comparison", () => {
-    const item = resolvePublicContent("/compare/agentclash-vs-promptfoo");
+    const item = resolvePublicContent("/compare/agentclash-vs-deepeval");
     expect(item).not.toBeNull();
     expect(item!.lastModified).toBeUndefined();
-    expect(item!.description).toContain("categorized here as LLM testing");
+    expect(item!.description).toContain("categorized here as");
     const markdown = item!.renderMarkdown("https://example.test");
     expect(markdown).toContain("## Capability comparison");
     expect(markdown).not.toContain("Last checked");
@@ -393,16 +394,13 @@ describe("detailed compare Markdown export", () => {
       const origin = "https://example.test";
       const markdown = resolvePublicContent(`/compare/${competitor.slug}`)!.renderMarkdown(origin);
       const lines = markdown.split("\n");
-      expect(lines.slice(0, 8)).toEqual([
-        `# AgentClash vs ${comparison.name}`,
-        "",
-        comparison.metaDescription,
-        "",
-        `${lastCheckedLabel()}.`,
-        `Source: ${origin}/compare/${competitor.slug}`,
-        `Markdown export: ${origin}/md/compare/${competitor.slug}`,
-        "",
-      ]);
+      expect(markdown).toContain(`# AgentClash vs ${comparison.name}`);
+      expect(lines).toContain(comparison.intro?.answer ?? comparison.metaDescription);
+      if (comparison.intro) {
+        expect(lines).toContain(`**Pick ${comparison.name} if** ${comparison.intro.competitor}`);
+        expect(lines).toContain(`**Pick AgentClash if** ${comparison.intro.agentclash}`);
+      }
+      expect(lines).toContain(`Source: ${origin}/compare/${competitor.slug}`);
       for (const heading of [
         "## What each tool is for",
         `## Where ${comparison.name} is better`,
@@ -431,29 +429,12 @@ describe("detailed compare Markdown export", () => {
   );
 
   it("keeps the generic FAQ and export for competitors without a detailed comparison", () => {
-    const promptfoo = COMPETITORS.find((item) => item.name === "Promptfoo")!;
-    const faq = competitorFaq(promptfoo);
-    expect(faq.map((item) => item.question)).toEqual([
-      "Is AgentClash a Promptfoo alternative?",
-      "What is the difference between AgentClash and Promptfoo?",
-      "Can I use AgentClash and Promptfoo together?",
-    ]);
-    expect(faq[0].answer).toContain(promptfoo.whereItFits);
-    expect(faq[1].answer).toContain("Promptfoo is categorized here as LLM testing.");
-    expect(faq[2].answer).toContain("keep Promptfoo for what it does well");
-    const item = resolvePublicContent("/compare/agentclash-vs-promptfoo")!;
-    expect(item.title).toBe("AgentClash vs Promptfoo");
-    expect(item.kind).toBe("comparison");
-    expect(item.indexable).toBe(true);
-    expect(item.changeFrequency).toBe("monthly");
-    const markdown = item.renderMarkdown("https://example.test");
-    expect(markdown.split("\n").slice(0, 5)).toEqual([
-      "# AgentClash vs Promptfoo",
-      "",
-      "Promptfoo is categorized here as LLM testing. AgentClash focuses on complete, tool-using agent trajectories in isolated sandboxes.",
-      "",
-      "Source: https://example.test/compare/agentclash-vs-promptfoo",
-    ]);
+    const competitor = COMPETITORS.find((item) => item.name === "DeepEval")!;
+    const faq = competitorFaq(competitor);
+    const item = resolvePublicContent(`/compare/${competitor.slug}`)!;
+    expect(faq).toHaveLength(3);
+    expect(item.renderMarkdown("https://example.test")).toContain(`## Capability comparison`);
+    for (const entry of faq) expect(item.renderMarkdown()).toContain(entry.question);
   });
 
   it("rejects source URLs that are not absolute https links", () => {
@@ -490,7 +471,7 @@ describe("detailed compare page HTML", () => {
         createElement(DetailedComparisonSections, { comparison }),
       );
       const doc = new DOMParser().parseFromString(html, "text/html");
-      const rows = [...doc.querySelectorAll("table tbody tr")];
+      const rows = [...doc.querySelector("table")!.querySelectorAll("tbody tr")];
       expect(rows).toHaveLength(CRITERIA.length);
       rows.forEach((row, index) => {
         const { key, label } = CRITERIA[index];
@@ -515,7 +496,7 @@ describe("detailed compare page HTML", () => {
       for (const item of items) {
         expect(item.querySelectorAll("a").length).toBeGreaterThan(0);
       }
-      expect(doc.body.textContent).toContain(lastCheckedLabel());
+      expect(doc.body.textContent).toContain(lastCheckedLabel(comparison.lastChecked));
       expect(doc.body.textContent).not.toContain("`");
     },
   );

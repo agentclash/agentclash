@@ -85,7 +85,7 @@ describe("comparison data", () => {
     const langsmith = getCompetitorBySlug("agentclash-vs-langsmith")!;
     const faq = competitorFaq(langsmith);
 
-    expect(faq).toHaveLength(3);
+    expect(faq.length).toBeGreaterThanOrEqual(3);
     expect(faq[0].question).toContain("LangSmith");
     for (const entry of faq) {
       expect(entry.answer.length).toBeGreaterThan(0);

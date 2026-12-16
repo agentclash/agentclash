@@ -120,7 +120,7 @@ export default async function CompareCompetitorPage({ params }: Props) {
                   name: detailed.metaTitle,
                   description: detailed.metaDescription,
                   url: `${SITE_URL}${path}`,
-                  dateModified: COMPARISON_LAST_CHECKED,
+                  dateModified: detailed.lastChecked ?? COMPARISON_LAST_CHECKED,
                 },
               ]
             : []),
@@ -146,21 +146,25 @@ export default async function CompareCompetitorPage({ params }: Props) {
             <p className="mt-10 font-[family-name:var(--font-mono)] text-2xs uppercase tracking-normal text-cyan-200/70">
               {competitor.name}: {detailed?.category ?? competitor.tag}
             </p>
-            <h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl font-normal leading-[1.05] tracking-tight text-white sm:text-6xl">
+            <h1 className="mt-5 font-sans text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
               AgentClash vs {competitor.name}
             </h1>
             {detailed ? (
               <>
-                <p className="mt-8 max-w-[64ch] text-base leading-8 text-white/62 sm:text-lg">
-                  What {competitor.name} and AgentClash are each built for,
-                  where each one is the better choice, and how they differ on
-                  sandbox type, running several models on one task, replay, CI
-                  gating, self-hosting, license, and price. Every {competitor.name}{" "}
-                  claim links its source.
-                </p>
+                {detailed.intro ? (
+                  <div className="mt-8 max-w-[76ch] text-base leading-8 text-white/70 sm:text-lg">
+                    <p>{detailed.intro.answer}</p>
+                    <p className="mt-4"><strong className="text-white">Pick {competitor.name} if</strong> {detailed.intro.competitor}</p>
+                    <p className="mt-2"><strong className="text-white">Pick AgentClash if</strong> {detailed.intro.agentclash}</p>
+                  </div>
+                ) : (
+                  <p className="mt-8 max-w-[64ch] text-base leading-8 text-white/62 sm:text-lg">
+                    Compare what each tool is built for, where each fits, and how they differ on sandboxing, replay, CI, self-hosting, license and price.
+                  </p>
+                )}
                 <p className="mt-4 text-sm text-white/45">
-                  <time dateTime={COMPARISON_LAST_CHECKED}>
-                    {lastCheckedLabel()}
+                  <time dateTime={detailed.lastChecked ?? COMPARISON_LAST_CHECKED}>
+                    {lastCheckedLabel(detailed.lastChecked)}
                   </time>
                 </p>
               </>

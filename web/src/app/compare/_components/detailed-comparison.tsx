@@ -104,6 +104,12 @@ export function DetailedComparisonSections({
   const { name } = comparison;
   return (
     <>
+      {comparison.intro && (
+        <Section bordered>
+          <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">The short answer</h2>
+          <p className="mt-5 max-w-[76ch] text-sm leading-7 text-white/70">{comparison.intro.answer}</p>
+        </Section>
+      )}
       <Section bordered>
         <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
           What each tool is for
@@ -152,7 +158,7 @@ export function DetailedComparisonSections({
           AgentClash vs {name}: criteria
         </h2>
         <p className="mt-3 max-w-[70ch] text-sm leading-7 text-white/55">
-          Each {name} cell links the public page it comes from. {lastCheckedLabel()}.
+          Each {name} cell links the public page it comes from. {lastCheckedLabel(comparison.lastChecked)}.
         </p>
         <div className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-left">
@@ -208,6 +214,30 @@ export function DetailedComparisonSections({
           </table>
         </div>
       </Section>
+      {comparison.intro && (
+        <Section>
+          <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Pricing and licensing</h2>
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm leading-6 text-white/70">
+              <thead><tr><th scope="col" className="p-3">Tool</th><th scope="col" className="p-3">Plans and metering</th><th scope="col" className="p-3">License</th></tr></thead>
+              <tbody>
+                {[
+                  { name: "AgentClash", price: AGENTCLASH_CRITERIA.price, license: AGENTCLASH_CRITERIA.license },
+                  { name, price: comparison.criteria.price, license: comparison.criteria.license },
+                ].map((row) => (
+                  <tr key={row.name} className="border-t border-white/[0.1] align-top">
+                    <th scope="row" className="p-3 text-white">{row.name}</th>
+                    <td className="p-3"><InlineText text={row.price.text} /><Sources sources={row.price.sources} /></td>
+                    <td className="p-3"><InlineText text={row.license.text} /><Sources sources={row.license.sources} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {name === "Braintrust" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash meters eval runs per workspace; Braintrust meters processed data, scores and credits. Compare costs at your own volume.</p>}
+          {name === "LangSmith" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash has flat plan prices and no per-seat charge. Pro is cheaper for teams with more than one Plus seat; Team is cheaper than three Plus seats. AgentClash meters eval runs per workspace, while LangSmith charges per seat and for traces beyond its allowance.</p>}
+        </Section>
+      )}
     </>
   );
 }

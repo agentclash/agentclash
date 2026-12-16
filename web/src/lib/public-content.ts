@@ -610,9 +610,10 @@ function renderDetailedCompetitor(
   const lines = [
     `# AgentClash vs ${name}`,
     "",
-    detailed.metaDescription,
+    detailed.intro?.answer ?? detailed.metaDescription,
+    ...(detailed.intro ? ["", `**Pick ${name} if** ${detailed.intro.competitor}`, "", `**Pick AgentClash if** ${detailed.intro.agentclash}`] : []),
     "",
-    `${lastCheckedLabel()}.`,
+    `${lastCheckedLabel(detailed.lastChecked)}.`,
     `Source: ${origin}/compare/${slug}`,
     `Markdown export: ${origin}/md/compare/${slug}`,
     "",
@@ -862,7 +863,7 @@ function buildStaticRegistry(): PublicContentDescriptor[] {
       description:
         detailed?.metaDescription ??
         `Compare AgentClash end-to-end agent evaluation with ${competitor.name}, categorized here as ${competitor.tag}.`,
-      ...(detailed ? { lastModified: COMPARISON_LAST_CHECKED } : {}),
+      ...(detailed ? { lastModified: detailed.lastChecked ?? COMPARISON_LAST_CHECKED } : {}),
       kind: "comparison",
       indexable: true,
       includeIn: { ...DEFAULT_INCLUDE },
