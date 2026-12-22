@@ -40,8 +40,13 @@ func freezeAccounting(ctx context.Context, tx pgx.Tx, o Operation, model string,
 		if _, err := tx.Exec(ctx, `INSERT INTO vibe_disabled_profiles(model,reason) VALUES($1,'provider cost exceeds approved ceiling') ON CONFLICT DO NOTHING`, model); err != nil {
 			return err
 		}
+		_, err := tx.Exec(ctx, `UPDATE vibe_accounts SET disabled=true WHERE id IN (SELECT account_id FROM vibe_reservations WHERE operation_id=$1)`, o.ID)
+		return err
 	}
-	_, err := tx.Exec(ctx, `UPDATE vibe_accounts SET disabled=true WHERE id IN (SELECT account_id FROM vibe_reservations WHERE operation_id=$1)`, o.ID)
+	// A cost conflict freezes only the caller's own funding accounts (trial,
+	// org, or local). Shared subsidy accounts stay enabled so one guest's
+	// conflicting receipt does not block other free trials.
+	_, err := tx.Exec(ctx, `UPDATE vibe_accounts SET disabled=true WHERE id IN (SELECT account_id FROM vibe_reservations WHERE operation_id=$1) AND id NOT LIKE 'subsidy:%'`, o.ID)
 	return err
 }
 

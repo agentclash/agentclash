@@ -120,9 +120,9 @@ func TestConflictingCostsFreezeFundingAndPreserveBothEvidence(t *testing.T) {
 	if e != nil || o.Billing != Reconciling {
 		t.Fatal("conflict settled", e)
 	}
-	var frozen bool
-	if e = s.DB.QueryRow(ctx, `SELECT bool_and(a.disabled AND a.held>=r.amount) FROM vibe_accounts a JOIN vibe_reservations r ON r.account_id=a.id WHERE r.operation_id=$1`, o.ID).Scan(&frozen); e != nil || !frozen {
-		t.Fatal("funding not frozen", e)
+	var frozen, subsidyEnabled bool
+	if e = s.DB.QueryRow(ctx, `SELECT bool_and(a.disabled AND a.held>=r.amount) FILTER(WHERE a.id NOT LIKE 'subsidy:%'), COALESCE(bool_and(NOT a.disabled AND a.held>=r.amount) FILTER(WHERE a.id LIKE 'subsidy:%'), true) FROM vibe_accounts a JOIN vibe_reservations r ON r.account_id=a.id WHERE r.operation_id=$1`, o.ID).Scan(&frozen, &subsidyEnabled); e != nil || !frozen || !subsidyEnabled {
+		t.Fatalf("unexpected freeze state: callerFrozen=%v subsidyEnabled=%v err=%v", frozen, subsidyEnabled, e)
 	}
 	var modelDisabled bool
 	if e = s.DB.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM vibe_disabled_profiles WHERE model=$1)`, a.Model).Scan(&modelDisabled); e != nil || modelDisabled {

@@ -184,6 +184,19 @@ DISPATCHING before the call.
 - Then `settle` runs for a finished operation. The hold ends, and a retry can
   start.
 
+### Vibe funding account
+
+A `vibe_accounts` row tracks `balance`, `held`, and `disabled` (`false` = active, `true` = frozen for accounting review).
+
+- A cost conflict (`reconciliation_evidence->>'conflict' = 'true'`) freezes only
+  the caller's own funding accounts (`trial`, `org`, or `local`), not shared
+  `subsidy:` campaign or daily accounts, so one guest's conflict does not block
+  other free trials.
+- An attempt cost above `max_cost` disables the model in
+  `vibe_disabled_profiles` and freezes all backing accounts of the operation.
+- While an account is frozen, `BeginAttempt` returns `accounting_unavailable`
+  and `reserve` refuses new operations that draw from it.
+
 ## Guarded lifecycles
 
 These columns have no transition table, but each write guards the old status
