@@ -71,6 +71,8 @@ export const EDITORIAL: Record<string, EditorialData> = {
     proofPoints: ["Use the same task, shell and filesystem access, network policy and iteration budget for each candidate.", "Compare the reported score dimensions with the one-run sample limitation."],
     workflow: [{ title: "Hold conditions constant", text: "Use the same task, shell and filesystem access, network policy and iteration budget for each candidate." }, { title: "Read the report", text: "Compare the reported score dimensions with the one-run sample limitation." }],
     relatedLinks: [
+      { title: "Benchmark reports", text: "Explore published results and methodology.", href: "/benchmarks" },
+      { title: "Reliability benchmark", text: "Measure pass rates over repeated runs and gate regressions.", href: "/agent-reliability-benchmark" },
       { title: "GPT generations expression evaluator", text: "Read the reported expression evaluator comparison and caveats.", href: "/benchmarks/gpt-generations-expression-evaluator" },
       { title: "Methodology", text: "Learn how to design and interpret a comparison.", href: "/benchmarks/methodology" },
     ],
@@ -80,6 +82,8 @@ export const EDITORIAL: Record<string, EditorialData> = {
     proofPoints: ["Fix the workload and evaluation configuration before repetitions.", "Run multiple repetitions and report passes and sample size rather than relying on one result."],
     workflow: [{ title: "Pin a task", text: "Fix the workload and evaluation configuration before repetitions." }, { title: "Count outcomes", text: "Run multiple repetitions and report passes and sample size rather than relying on one result." }],
     relatedLinks: [
+      { title: "Benchmark reports", text: "Explore published results and methodology.", href: "/benchmarks" },
+      { title: "Benchmark your own tasks", text: "Compare agents under the same workload and constraints.", href: "/ai-agent-benchmark" },
       { title: "Pass@k reliability for enterprise teams", text: "Explore repeated trials and reliability.", href: "/blog/pass-k-reliability-enterprise-teams" },
       { title: "Methodology", text: "Learn how to design and interpret a comparison.", href: "/benchmarks/methodology" },
     ],
