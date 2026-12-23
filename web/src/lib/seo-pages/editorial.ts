@@ -108,7 +108,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
   },
   "/use-cases/support-agent-evaluation": {
     editorial: { title: "How can a support conversation be exercised?", example: "The multi-turn-refund-recovery.yaml pack provides a multi-turn refund scenario.", limitation: "A simulated refund does not measure real customer outcomes" },
-    proofPoints: ["Use the multi-turn refund recovery scenario to define the exchange.", "Inspect how the agent handles the simulated refund and its configured evaluation."],
+    proofPoints: ["Resolution correctness: check whether the outcome solves the ticket.", "Policy adherence: check required actions and prohibited exceptions.", "Tool use: review tool selection, arguments and actions taken.", "Escalation: check whether the agent hands off when required.", "Knowledge-base groundedness: compare claims with the applicable source and flag unsupported answers."],
     workflow: [{ title: "Model a conversation", text: "Use the multi-turn refund recovery scenario to define the exchange." }, { title: "Check the response", text: "Inspect how the agent handles the simulated refund and its configured evaluation." }],
     relatedLinks: [
       { title: "Multi-turn refund recovery pack", text: "Inspect the multi-turn refund scenario and its evaluation setup.", href: "https://github.com/agentclash/agentclash/blob/main/examples/challenge-packs/multi-turn-refund-recovery.yaml" },
