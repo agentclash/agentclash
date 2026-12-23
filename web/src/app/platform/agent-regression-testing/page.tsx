@@ -21,9 +21,9 @@ import { markdownAlternate } from "@/lib/seo";
 import { TrackedLink } from "@/components/analytics/tracked-cta";
 
 const PAGE_PATH = "/platform/agent-regression-testing";
-const PAGE_TITLE = "AI Agent Regression Testing from Traces to CI Gates - AgentClash";
+const PAGE_TITLE = "Nightly and CI Agent Regression Testing - AgentClash";
 const PAGE_DESCRIPTION =
-  "Turn production traces and pinned datasets into AI agent regression tests with baselines, replay evidence, scorecards, and pull request gates.";
+  "Run AI agent regression tests on a nightly schedule and gate pull requests with baselines, replay evidence, scorecards, and CI verdicts.";
 const SOCIAL_IMAGE_ALT =
   "AgentClash AI agent regression testing social preview.";
 
@@ -328,7 +328,7 @@ export default function AgentRegressionTestingPage() {
                 Release gates for agents
               </p>
               <h1 className="mt-5 max-w-[13ch] font-sans text-5xl font-semibold leading-none tracking-tight text-white sm:text-7xl">
-                AI agent regression testing from traces to CI
+                Nightly and CI agent regression testing
               </h1>
               <p className="mt-8 max-w-[58ch] text-base leading-8 text-white/62 sm:text-lg">
                 Agent changes can pass a demo and still get worse in production.
@@ -419,6 +419,20 @@ export default function AgentRegressionTestingPage() {
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="border-t border-white/[0.06] px-6 py-16 sm:px-12">
+          <div className="mx-auto max-w-[960px]">
+            <h2 className="text-3xl font-semibold tracking-tight text-white">Schedule runs and interpret CI gates</h2>
+            <p className="mt-4 text-sm leading-7 text-white/60">Schedule the same regression suite nightly to catch drift, and run a baseline comparison as a pull request check. Configure CI to handle each <code>agentclash compare gate</code> exit code explicitly:</p>
+            <ul className="mt-4 list-disc space-y-2 pl-6 text-sm leading-7 text-white/70">
+              <li>0: pass</li>
+              <li>1: fail</li>
+              <li>2: warn</li>
+              <li>3: insufficient evidence</li>
+            </ul>
+            <p className="mt-4 text-sm leading-7 text-white/60">Block on failures or insufficient evidence, and decide whether warnings should block a merge.</p>
           </div>
         </section>
 
