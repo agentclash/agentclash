@@ -142,8 +142,26 @@ it("preserves only validated Vibe save identities through sign-in", () => {
   expect(sanitizeReturnTo("//evil.example/vibe-evals")).toBe("/dashboard");
   // The local report link keeps only its one fixed pair of values through sign-in.
   expect(sanitizeReturnTo("/vibe-evals?start=improve&source=local-report&utm_source=codex&next=https://evil.example")).toBe("/vibe-evals?start=improve&source=local-report");
-  for (const other of ["start=improve", "source=local-report", "start=build&source=local-report", "start=improve&source=https://evil.example", "start=javascript:alert(1)&source=local-report"]) expect(sanitizeReturnTo(`/vibe-evals?${other}`)).toBe("/vibe-evals");
+  for (const other of ["source=local-report", "start=javascript:alert(1)&source=local-report", "start=https://evil.example", "start=BUILD", "start="]) expect(sanitizeReturnTo(`/vibe-evals?${other}`)).toBe("/vibe-evals");
   expect(sanitizeReturnTo(`/vibe-evals?session=${id}&start=improve&source=local-report`)).toBe(`/vibe-evals?session=${id}`);
+});
+
+it("keeps the Vibe start door through sign-in", () => {
+  const id = "a8000000-0000-4000-8000-000000000001";
+  // "Your free build is used. Sign in to continue." returns to the build start screen.
+  expect(sanitizeReturnTo("/vibe-evals?start=build")).toBe("/vibe-evals?start=build");
+  // The improve start screen's "Sign in to connect a live app" / "Sign in to import an SDK report".
+  expect(sanitizeReturnTo("/vibe-evals?start=improve")).toBe("/vibe-evals?start=improve");
+  expect(sanitizeReturnTo("/vibe-evals?start=improve&source=https://evil.example&next=https://evil.example")).toBe("/vibe-evals?start=improve");
+  // source=local-report belongs only to the local report link.
+  expect(sanitizeReturnTo("/vibe-evals?start=build&source=local-report&utm_source=codex")).toBe("/vibe-evals?start=build");
+  // Other validated Vibe parameters survive alongside the start door.
+  expect(sanitizeReturnTo(`/vibe-evals?start=build&view=agent&workspace=${id}`)).toBe(`/vibe-evals?workspace=${id}&view=agent&start=build`);
+  // An open session takes precedence over the start door.
+  expect(sanitizeReturnTo(`/vibe-evals?session=${id}&start=build`)).toBe(`/vibe-evals?session=${id}`);
+  expect(sanitizeReturnTo(`/vibe-evals?session=${id}&start=improve`)).toBe(`/vibe-evals?session=${id}`);
+  // Only the exact /vibe-evals path keeps start.
+  expect(sanitizeReturnTo("/dashboard?start=build")).toBe("/dashboard");
 });
 
 it("keeps the current Vibe pane through sign-in", () => {
