@@ -19,6 +19,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
     relatedLinks: [
       { title: "Write a challenge pack", text: "Author and validate a challenge pack.", href: "/docs/guides/write-a-challenge-pack" },
       { title: "CI/CD agent gates", text: "Turn a passing eval into a release gate.", href: "/docs/guides/ci-cd-agent-gates" },
+      { title: "Agent regression testing", text: "Schedule regression runs and gate pull requests.", href: "/platform/agent-regression-testing" },
     ],
   },
   "/llm-agent-evaluation": {
