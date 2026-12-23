@@ -694,10 +694,10 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     eyebrow: "Use case",
     h1: "Evaluate customer support agents on real resolutions",
     heroDescription:
-      "Support agents must resolve tickets safely, use the right tools, and leave an audit trail. AgentClash evaluates full support trajectories and keeps replay evidence when tone, policy, or resolution quality regresses.",
+      "Evaluate a customer support chatbot by testing representative tickets and grading the resolution, policy compliance, tool use, escalation and grounding in knowledge-base sources. AgentClash keeps replay evidence for reviewing the full support trajectory.",
     proofSectionTitle: "Support eval signals",
     proofSectionDescription:
-      "Score resolution correctness, policy adherence, tool usage, escalation behavior, and customer-facing artifact quality.",
+      "Use this rubric to check resolution correctness, policy adherence, tool use, escalation and groundedness against the knowledge base.",
     workflowSectionTitle: "Support eval workflow",
     docsSectionTitle: "Start with escaped tickets",
     docsSectionDescription:
@@ -716,6 +716,16 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     sitemapDescription:
       "Evaluate support agents on resolution workflows with replay and gates.",
     faqItems: [
+      {
+        question: "How do you evaluate a customer support chatbot?",
+        answer:
+          "Test representative tickets against expected resolutions and policies, then review tool calls, escalation and the final response. Multi-turn challenge packs can exercise simulated support conversations.",
+      },
+      {
+        question: "How do you grade knowledge base answers?",
+        answer:
+          "Compare each answer with the applicable knowledge-base source for correctness and support for its claims. Flag unsupported statements and check whether the agent escalates when the source is insufficient.",
+      },
       {
         question: "Can AgentClash evaluate multi-turn support flows?",
         answer:

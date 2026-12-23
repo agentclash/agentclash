@@ -89,10 +89,10 @@ export function BenchmarksHubContent({ published }: Props) {
     <div className="mx-auto w-full max-w-3xl px-6 py-16">
       <SectionEyebrow>Benchmarks</SectionEyebrow>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight leading-[1.15] text-white sm:text-4xl">
-        Explore head-to-head AI agent benchmarks
+        AI agent benchmark reports and methodology
       </h1>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/50 sm:text-base">
-        Explore reported results and their constraints. The current report covers one task and one run per model; its fixture link is a starting point for your own evaluation.
+        Read published AgentClash benchmark results, configurations and methodology. The current report covers one task and one run per model; its fixture link is a starting point for your own evaluation.
       </p>
 
       <p className="mt-4 text-sm text-white/50">
