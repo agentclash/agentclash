@@ -108,9 +108,9 @@ describe("platform pages structured data", () => {
       "SoftwareApplication",
     ]);
     expect(software).toMatchObject({
-      name: "AI Agent Regression Testing from Traces to CI Gates - AgentClash",
+      name: "Nightly and CI Agent Regression Testing - AgentClash",
       description:
-        "Turn production traces and pinned datasets into AI agent regression tests with baselines, replay evidence, scorecards, and pull request gates.",
+        "Run AI agent regression tests on a nightly schedule and gate pull requests with baselines, replay evidence, scorecards, and CI verdicts.",
       url: "https://www.agentclash.dev/platform/agent-regression-testing",
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: "AI agent regression testing software",
@@ -200,9 +200,9 @@ describe("platform page social metadata", () => {
   });
 
   it("adds explicit social image metadata for regression testing", () => {
-    const title = "AI Agent Regression Testing from Traces to CI Gates - AgentClash";
+    const title = "Nightly and CI Agent Regression Testing - AgentClash";
     const description =
-      "Turn production traces and pinned datasets into AI agent regression tests with baselines, replay evidence, scorecards, and pull request gates.";
+      "Run AI agent regression tests on a nightly schedule and gate pull requests with baselines, replay evidence, scorecards, and CI verdicts.";
 
     expect(agentRegressionTestingMetadata).toMatchObject({
       title,

@@ -21,9 +21,9 @@ import { TrackedLink } from "@/components/analytics/tracked-cta";
 
 const PAGE_PATH = "/compare";
 const PAGE_TITLE =
-  "AI Agent Eval Tool Alternatives Compared | AgentClash";
+  "Compare AI Agent Evaluation Tools | AgentClash";
 const PAGE_DESCRIPTION =
-  "Weighing agent eval tool alternatives? Each sourced comparison says where the other tool is the better choice. Covers Harbor, Inspect AI, Braintrust, LangSmith, Langfuse, and Promptfoo.";
+  "Compare AgentClash with Promptfoo, Braintrust, LangSmith, Maxim AI and other agent evaluation tools. Explore capabilities, trade-offs and sourced comparisons.";
 const SOCIAL_IMAGE = ogImageUrl({
   title: "AgentClash compared",
   subtitle: "Harnesses, eval frameworks, and observability platforms",

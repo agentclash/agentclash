@@ -19,6 +19,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
     relatedLinks: [
       { title: "Write a challenge pack", text: "Author and validate a challenge pack.", href: "/docs/guides/write-a-challenge-pack" },
       { title: "CI/CD agent gates", text: "Turn a passing eval into a release gate.", href: "/docs/guides/ci-cd-agent-gates" },
+      { title: "Agent regression testing", text: "Schedule regression runs and gate pull requests.", href: "/platform/agent-regression-testing" },
     ],
   },
   "/llm-agent-evaluation": {
@@ -71,6 +72,8 @@ export const EDITORIAL: Record<string, EditorialData> = {
     proofPoints: ["Use the same task, shell and filesystem access, network policy and iteration budget for each candidate.", "Compare the reported score dimensions with the one-run sample limitation."],
     workflow: [{ title: "Hold conditions constant", text: "Use the same task, shell and filesystem access, network policy and iteration budget for each candidate." }, { title: "Read the report", text: "Compare the reported score dimensions with the one-run sample limitation." }],
     relatedLinks: [
+      { title: "Benchmark reports", text: "Explore published results and methodology.", href: "/benchmarks" },
+      { title: "Reliability benchmark", text: "Measure pass rates over repeated runs and gate regressions.", href: "/agent-reliability-benchmark" },
       { title: "GPT generations expression evaluator", text: "Read the reported expression evaluator comparison and caveats.", href: "/benchmarks/gpt-generations-expression-evaluator" },
       { title: "Methodology", text: "Learn how to design and interpret a comparison.", href: "/benchmarks/methodology" },
     ],
@@ -80,6 +83,8 @@ export const EDITORIAL: Record<string, EditorialData> = {
     proofPoints: ["Fix the workload and evaluation configuration before repetitions.", "Run multiple repetitions and report passes and sample size rather than relying on one result."],
     workflow: [{ title: "Pin a task", text: "Fix the workload and evaluation configuration before repetitions." }, { title: "Count outcomes", text: "Run multiple repetitions and report passes and sample size rather than relying on one result." }],
     relatedLinks: [
+      { title: "Benchmark reports", text: "Explore published results and methodology.", href: "/benchmarks" },
+      { title: "Benchmark your own tasks", text: "Compare agents under the same workload and constraints.", href: "/ai-agent-benchmark" },
       { title: "Pass@k reliability for enterprise teams", text: "Explore repeated trials and reliability.", href: "/blog/pass-k-reliability-enterprise-teams" },
       { title: "Methodology", text: "Learn how to design and interpret a comparison.", href: "/benchmarks/methodology" },
     ],
@@ -104,7 +109,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
   },
   "/use-cases/support-agent-evaluation": {
     editorial: { title: "How can a support conversation be exercised?", example: "The multi-turn-refund-recovery.yaml pack provides a multi-turn refund scenario.", limitation: "A simulated refund does not measure real customer outcomes" },
-    proofPoints: ["Use the multi-turn refund recovery scenario to define the exchange.", "Inspect how the agent handles the simulated refund and its configured evaluation."],
+    proofPoints: ["Resolution correctness: check whether the outcome solves the ticket.", "Policy adherence: check required actions and prohibited exceptions.", "Tool use: review tool selection, arguments and actions taken.", "Escalation: check whether the agent hands off when required.", "Knowledge-base groundedness: compare claims with the applicable source and flag unsupported answers."],
     workflow: [{ title: "Model a conversation", text: "Use the multi-turn refund recovery scenario to define the exchange." }, { title: "Check the response", text: "Inspect how the agent handles the simulated refund and its configured evaluation." }],
     relatedLinks: [
       { title: "Multi-turn refund recovery pack", text: "Inspect the multi-turn refund scenario and its evaluation setup.", href: "https://github.com/agentclash/agentclash/blob/main/examples/challenge-packs/multi-turn-refund-recovery.yaml" },
