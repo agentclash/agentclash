@@ -36,11 +36,11 @@
       "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libexpat-2.11.0-r0.apk",
       "version": "2.11.0-r0"
     },
-    "libffi-3.8.2-r0.apk": {
+    "libffi-3.8.3-r0.apk": {
       "name": "libffi",
-      "sha256": "626b8ca00072038446b7d3a369fa466e185f1d0de10125c00873768a65eeb368",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libffi-3.8.2-r0.apk",
-      "version": "3.8.2-r0"
+      "sha256": "b20cb6ad84888133688e3b90e3bf10dcb11d2264e74465bcda9b728f2ffacbe4",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libffi-3.8.3-r0.apk",
+      "version": "3.8.3-r0"
     },
     "libgcc-15.2.0-r5.apk": {
       "name": "libgcc",
@@ -150,29 +150,29 @@
       "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/py3-pip-pyc-26.1.2-r1.apk",
       "version": "26.1.2-r1"
     },
-    "pyc-3.14.10-r2.apk": {
+    "pyc-3.14.11-r0.apk": {
       "name": "pyc",
-      "sha256": "4fb982f4229f42e011d57a4aa3baede649bb10b1eea668c4d3f8761f791dc9ef",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pyc-3.14.10-r2.apk",
-      "version": "3.14.10-r2"
+      "sha256": "4c5dc09b9d1331df7516ecdd96beecdbab7cbb7e4c721f32ef9d91059fb3cf60",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pyc-3.14.11-r0.apk",
+      "version": "3.14.11-r0"
     },
-    "python3-3.14.10-r2.apk": {
+    "python3-3.14.11-r0.apk": {
       "name": "python3",
-      "sha256": "ef4c4688fa4360e7b544aa723374fb202af25ff662b0b6adef2cd34f03254c7b",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/python3-3.14.10-r2.apk",
-      "version": "3.14.10-r2"
+      "sha256": "3dc2d992ef64c95061ce07b0c555dcedfeb422360f08d65bec919e59bdcaa5d6",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/python3-3.14.11-r0.apk",
+      "version": "3.14.11-r0"
     },
-    "python3-pyc-3.14.10-r2.apk": {
+    "python3-pyc-3.14.11-r0.apk": {
       "name": "python3-pyc",
-      "sha256": "95ee050d81b33e4565a7d1267152f63fb054141e719df5e7ec3d7eb7f7a4d659",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/python3-pyc-3.14.10-r2.apk",
-      "version": "3.14.10-r2"
+      "sha256": "74c1f91332eeccdcc34639ac0e5b4f807216f56ccbd69db677bf6b733cec5373",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/python3-pyc-3.14.11-r0.apk",
+      "version": "3.14.11-r0"
     },
-    "python3-pycache-pyc0-3.14.10-r2.apk": {
+    "python3-pycache-pyc0-3.14.11-r0.apk": {
       "name": "python3-pycache-pyc0",
-      "sha256": "95c7b4733bd86b55b68732e367d5fca30c3c1bdd13f937f64168605d8ef8b6c1",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/python3-pycache-pyc0-3.14.10-r2.apk",
-      "version": "3.14.10-r2"
+      "sha256": "1906b02879e4be11816c114b7416ccbfeddb238aa389dc849be28a3811e9876c",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/python3-pycache-pyc0-3.14.11-r0.apk",
+      "version": "3.14.11-r0"
     },
     "readline-8.3.3-r1.apk": {
       "name": "readline",
