@@ -23,6 +23,8 @@ type NativeConversation struct {
 	sandboxRequest   sandbox.CreateRequest
 	metadata         json.RawMessage
 	state            loopState
+
+	missingBeforeAgent []string
 }
 
 // TurnResult is the outcome of one native inner loop invocation.
@@ -132,6 +134,7 @@ func (e NativeExecutor) BeginConversation(ctx context.Context, executionContext 
 			messages:  initialMessages,
 			startedAt: time.Now().UTC(),
 		},
+		missingBeforeAgent: findMissingCommandsBeforeAgent(runCtx, session, executionContext),
 	}
 
 	cleanup := func() {
@@ -184,7 +187,7 @@ func (c *NativeConversation) RunTurn(_ context.Context, userMessage string) (Tur
 }
 
 func (c *NativeConversation) Finalize(ctx context.Context) error {
-	if verificationResults := collectPostExecutionVerification(c.runCtx, c.session, c.executionContext); len(verificationResults) > 0 {
+	if verificationResults := collectPostExecutionVerification(c.runCtx, c.session, c.executionContext, c.missingBeforeAgent); len(verificationResults) > 0 {
 		if observerErr := c.executor.observer.OnPostExecutionVerification(ctx, verificationResults); observerErr != nil {
 			return NewFailure(StopReasonObserverError, "record post-execution verification events", observerErr)
 		}

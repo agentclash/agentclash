@@ -215,6 +215,7 @@ func evaluateCodeExecutionValidator(result ValidatorResult, validator ValidatorD
 		"stderr":           execResult.Stderr,
 		"timed_out":        execResult.TimedOut,
 		"execution_error":  execResult.ExecutionError,
+		"missing_command":  execResult.MissingCommand,
 		"passed_tests":     execResult.PassedTests,
 		"failed_tests":     execResult.FailedTests,
 		"error_tests":      execResult.ErrorTests,
@@ -272,6 +273,8 @@ func classifyValidatorErrorOutcome(result ValidatorResult) ValidatorOutcomeClass
 		case strings.HasPrefix(reason, "parse code_execution config"),
 			strings.Contains(reason, "pass_at_k requires"):
 			return ValidatorOutcomePackError
+		case strings.HasPrefix(reason, runtimeMissingReasonPrefix):
+			return ValidatorOutcomeRuntimeMissing
 		default:
 			return ValidatorOutcomeInfraError
 		}

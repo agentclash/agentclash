@@ -155,6 +155,79 @@ func TestEvaluateRunAgent_CodeExecutionErrorClassifiedAsInfraError(t *testing.T)
 	}
 }
 
+func TestEvaluateRunAgent_CodeExecutionMissingCommandIsNotAnAgentFailure(t *testing.T) {
+	exitCode := 127
+	execPayload, err := json.Marshal(CodeExecutionResult{
+		ValidatorKey:   "unit_tests",
+		Target:         "file:generated_code",
+		TestCommand:    "pytest",
+		ExitCode:       &exitCode,
+		MissingCommand: "pytest",
+	})
+	if err != nil {
+		t.Fatalf("marshal code execution result: %v", err)
+	}
+	spec := EvaluationSpec{
+		Name:          "code-exec-runtime-missing",
+		VersionNumber: 1,
+		JudgeMode:     JudgeModeDeterministic,
+		Validators: []ValidatorDeclaration{
+			{Key: "unit_tests", Type: ValidatorTypeCodeExecution, Target: "file:generated_code", Config: json.RawMessage(`{"test_command":"pytest"}`)},
+		},
+		PostExecutionChecks: []PostExecutionCheck{
+			{Key: "generated_code", Type: PostExecutionCheckTypeFileCapture, Path: "/workspace/app.py"},
+		},
+		Scorecard: ScorecardDeclaration{
+			Dimensions: []DimensionDeclaration{{Key: "correctness", Source: DimensionSourceValidators}},
+		},
+	}
+
+	evaluation, err := EvaluateRunAgent(EvaluationInput{
+		RunAgentID:       uuid.New(),
+		EvaluationSpecID: uuid.New(),
+		Events: []Event{
+			{Type: "grader.verification.code_executed", OccurredAt: time.Date(2026, 5, 5, 10, 0, 0, 0, time.UTC), Payload: execPayload},
+		},
+	}, spec)
+	if err != nil {
+		t.Fatalf("EvaluateRunAgent returned error: %v", err)
+	}
+
+	validator := evaluation.ValidatorResults[0]
+	if validator.OutcomeClass != ValidatorOutcomeRuntimeMissing {
+		t.Fatalf("validator outcome_class = %s, want runtime_missing", validator.OutcomeClass)
+	}
+	if validator.State != OutputStateError || validator.Verdict != "error" || validator.NormalizedScore != nil {
+		t.Fatalf("state = %s, verdict = %q, score = %v, want an error without a score", validator.State, validator.Verdict, validator.NormalizedScore)
+	}
+	if evaluation.Validity != EvaluationValidityInvalid {
+		t.Fatalf("validity = %s, want invalid", evaluation.Validity)
+	}
+	if !strings.Contains(evaluation.ValidityReason, `command "pytest" is not installed`) {
+		t.Fatalf("validity_reason = %q, want the missing command", evaluation.ValidityReason)
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(validator.RawOutput, &raw); err != nil {
+		t.Fatalf("unmarshal raw output: %v", err)
+	}
+	if raw["missing_command"] != "pytest" || raw["outcome_class"] != "runtime_missing" {
+		t.Fatalf("raw output = %v, want missing_command and outcome_class", raw)
+	}
+}
+
+func TestComputeCodeExecutionScore_TestCountsWinOverMissingCommand(t *testing.T) {
+	exitCode, passed, failed := 127, 1, 1
+	score, _, state := ComputeCodeExecutionScore(CodeExecutionResult{
+		ExitCode:       &exitCode,
+		MissingCommand: "coverage",
+		PassedTests:    &passed,
+		FailedTests:    &failed,
+	}, CodeExecutionConfig{Scoring: CodeExecutionScoringFractionPassed})
+	if state != OutputStateAvailable || score == nil || *score != 0.5 {
+		t.Fatalf("state = %s, score = %v, want the score from the test counts", state, score)
+	}
+}
+
 func TestClassifyValidatorErrorOutcome_PackAuthorErrors(t *testing.T) {
 	tests := []struct {
 		name   string

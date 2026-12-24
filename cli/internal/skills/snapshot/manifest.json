@@ -1,5 +1,5 @@
 {
-  "snapshot_version": "3ec8fb07dca0",
+  "snapshot_version": "6636c7004f7f",
   "skills": [
     {
       "name": "agentclash-agent-build-author",
@@ -47,7 +47,7 @@
       "name": "agentclash-challenge-pack-scoring-validators",
       "role": "challenge-pack-scoring",
       "requires_cli": true,
-      "sha256": "78c30a03ac3957168410cb1e039f97712bfdf45bf58d14aa00e888919a9a0bb3"
+      "sha256": "4ca1743b9e7787cd819c01bbcecfef966992f91d25f52b5685013bb897a36e9c"
     },
     {
       "name": "agentclash-challenge-pack-tools-sandbox",
