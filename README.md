@@ -11,6 +11,7 @@ Latest CLI release: [v3.1.2](https://github.com/agentclash/agentclash/releases/l
 [![npm version](https://img.shields.io/npm/v/agentclash?logo=npm&color=cb3837)](https://www.npmjs.com/package/agentclash)
 [![License: MIT](https://img.shields.io/github/license/agentclash/agentclash?color=blue)](LICENSE)
 [![CLI CI](https://github.com/agentclash/agentclash/actions/workflows/cli.yml/badge.svg)](https://github.com/agentclash/agentclash/actions/workflows/cli.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/agentclash/agentclash/badge)](https://scorecard.dev/viewer/?uri=github.com/agentclash/agentclash)
 [![GitHub stars](https://img.shields.io/github/stars/agentclash/agentclash?style=flat&logo=github)](https://github.com/agentclash/agentclash)
 
 **Community:** [Website](https://www.agentclash.dev) · [Discussions](https://github.com/agentclash/agentclash/discussions) · [@AgentClashDev](https://x.com/AgentClashDev)
