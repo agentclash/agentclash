@@ -11,7 +11,7 @@
         }
       },
       "source_build": {
-        "linux_amd64_sha256": "49c615e0165fe0b5cf61d8995ad084783613fa6f97722aeece1440a7ad4daebf"
+        "linux_amd64_sha256": "2e16d85964e0da8432d6b2794381a303824ff70cd689e0feec9129a2c5192205"
       }
     },
     "gitleaks": {
