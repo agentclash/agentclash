@@ -15,8 +15,8 @@ func init() {
 	evalSessionCmd.AddCommand(evalSessionGetCmd)
 	evalSessionCmd.AddCommand(evalSessionFollowCmd)
 
-	evalSessionListCmd.Flags().Int("limit", 20, "Maximum eval sessions to list (1-100)")
-	evalSessionListCmd.Flags().Int("offset", 0, "Eval session list offset")
+	evalSessionListCmd.Flags().Var(newDecimal(20), "limit", "Maximum eval sessions to list (1-100)")
+	evalSessionListCmd.Flags().Var(newDecimal(0), "offset", "Eval session list offset")
 	evalSessionFollowCmd.Flags().Duration("poll-interval", 5*time.Second, "Polling interval while waiting for completion")
 	evalSessionFollowCmd.Flags().Duration("timeout", 30*time.Minute, "Maximum time to wait; 0 disables the timeout")
 }

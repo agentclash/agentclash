@@ -62,7 +62,7 @@ func init() {
 	agentHarnessSuiteCreateCmd.Flags().StringArray("task-json", nil, "Suite task JSON object; may be repeated")
 	agentHarnessSuiteRunCmd.Flags().StringSlice("harness", nil, "Harness ID to run; may be repeated or comma-separated")
 	agentHarnessSuiteRunCmd.Flags().StringSlice("task", nil, "Suite task ID filter; may be repeated or comma-separated")
-	agentHarnessSuiteRankingsCmd.Flags().Int("k", 1, "k value for pass@k and pass^k")
+	agentHarnessSuiteRankingsCmd.Flags().Var(newDecimal(1), "k", "k value for pass@k and pass^k")
 	agentHarnessSuiteRankingsCmd.Flags().String("version-id", "", "Immutable suite version ID")
 	agentHarnessExecutionRetryCmd.Flags().String("idempotency-key", "", "Retry idempotency key")
 	agentHarnessExecutionPromoteTaskCmd.Flags().String("from-file", "", "JSON file with promotion payload")

@@ -58,19 +58,19 @@ func init() {
 	tryoutCreateCmd.Flags().Duration("timeout", 0, "Time limit for --follow (0 means no limit)")
 	tryoutCreateCmd.MarkFlagRequired("template")
 
-	tryoutListCmd.Flags().Int("limit", 0, "Maximum tryouts to return (1-100, or 0 for the server default of 50)")
-	tryoutListCmd.Flags().Int("offset", 0, "Number of tryouts to skip (default 0, maximum 2147483647)")
+	tryoutListCmd.Flags().Var(newDecimal(0), "limit", "Maximum tryouts to return (1-100, or 0 for the server default of 50)")
+	tryoutListCmd.Flags().Var(newDecimal(0), "offset", "Number of tryouts to skip (default 0, maximum 2147483647)")
 
 	tryoutGetCmd.Flags().Bool("follow", false, "Wait for the tryout to finish")
 	tryoutGetCmd.Flags().Duration("poll-interval", tryoutPollInterval, "Time between status requests")
 	tryoutGetCmd.Flags().Duration("timeout", 0, "Time limit for --follow (0 means no limit)")
 
-	tryoutEventsCmd.Flags().Int64("after", 0, "Return events after this cursor (0 starts at the first event)")
-	tryoutEventsCmd.Flags().Int("limit", 0, "Maximum events to scan (1-200, or 0 for the server default of 100)")
+	tryoutEventsCmd.Flags().Var(newDecimal[int64](0), "after", "Return events after this cursor (0 starts at the first event)")
+	tryoutEventsCmd.Flags().Var(newDecimal(0), "limit", "Maximum events to scan (1-200, or 0 for the server default of 100)")
 
 	tryoutRerunCmd.Flags().StringArray("model", nil, "Model in provider/model form (repeat for each model)")
 	tryoutRerunCmd.Flags().String("mode", "", "Mode of the model policy")
-	tryoutRerunCmd.Flags().Int("max-models", 0, "Maximum models in the policy (1-8)")
+	tryoutRerunCmd.Flags().Var(newDecimal(0), "max-models", "Maximum models in the policy (1-8)")
 	tryoutRerunCmd.Flags().String("policy-file", "", "Path to a JSON model policy file")
 	tryoutRerunCmd.Flags().Bool("follow", false, "Wait for the new tryout to finish")
 	tryoutRerunCmd.Flags().Duration("poll-interval", tryoutPollInterval, "Time between status requests")

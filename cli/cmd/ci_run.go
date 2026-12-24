@@ -29,7 +29,7 @@ func init() {
 	ciRunCmd.Flags().String("artifact-dir", "", "Write stable AgentClash CI JSON artifacts to this directory")
 	ciRunCmd.Flags().String("ci-provider", "", "CI provider metadata override")
 	ciRunCmd.Flags().String("ci-repository", "", "Repository metadata override, for example owner/repo")
-	ciRunCmd.Flags().Int("ci-pull-request", 0, "Positive pull request number metadata override")
+	ciRunCmd.Flags().Var(newDecimal(0), "ci-pull-request", "Positive pull request number metadata override")
 	ciRunCmd.Flags().String("ci-branch", "", "Branch metadata override")
 	ciRunCmd.Flags().String("ci-ref", "", "Git ref metadata override")
 	ciRunCmd.Flags().String("ci-commit", "", "Commit SHA metadata override")
