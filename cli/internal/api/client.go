@@ -619,7 +619,14 @@ func (c *Client) executeWithRetry(req *http.Request) (*Response, error) {
 			if c.verbose {
 				c.logger.Debug("retrying request", "status", resp.StatusCode, "attempt", attempt+1, "delay", delay)
 			}
-			time.Sleep(delay)
+			timer := time.NewTimer(delay)
+			select {
+			case <-req.Context().Done():
+				timer.Stop()
+				// Use the same prefix as execute, because the exit code depends on it.
+				return nil, fmt.Errorf("request failed: %w", req.Context().Err())
+			case <-timer.C:
+			}
 		}
 	}
 	return resp, nil
