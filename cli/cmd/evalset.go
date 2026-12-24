@@ -1,13 +1,13 @@
 package cmd
 
 import (
-	"bufio"
 	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
 	"time"
 
+	"github.com/agentclash/agentclash/cli/internal/output"
 	"github.com/agentclash/agentclash/runtime/domain"
 	"github.com/agentclash/agentclash/runtime/evalset"
 	"github.com/spf13/cobra"
@@ -181,13 +181,13 @@ func runEvalsetSubmit(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
-	yes, _ := cmd.Flags().GetBool("yes")
-	if !yes && !nonInteractiveMode() && isInteractiveTerminal(rc) {
-		fmt.Fprintf(os.Stderr, "Submit %d combinations as an eval set? [y/N] ", report.Count)
-		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
-		if strings.ToLower(strings.TrimSpace(line)) != "y" && strings.ToLower(strings.TrimSpace(line)) != "yes" {
-			return &cliError{Code: "aborted", Message: "submit cancelled by user"}
-		}
+	if yes, _ := cmd.Flags().GetBool("yes"); !yes && nonInteractiveMode() {
+		// TODO(#1430): remove this branch after one release, so that
+		// confirmLargeEffect stops the command. The warning ignores --quiet,
+		// because a script that uses --quiet breaks at that release too.
+		fmt.Fprintf(rc.Output.ErrWriter(), "%s Deprecated: %s without --yes in non-interactive mode. This submit continues, but a later release will stop with exit 64. Add --yes.\n", output.Yellow("!"), cmd.CommandPath())
+	} else if err := confirmLargeEffect(cmd, rc, fmt.Sprintf("Submit %d combinations as an eval set?", report.Count)); err != nil {
+		return err
 	}
 
 	createBody := map[string]any{

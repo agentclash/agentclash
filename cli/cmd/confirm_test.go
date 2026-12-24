@@ -15,6 +15,7 @@ var largeEffectCommandPaths = []string{
 	"agentclash connector approve",
 	"agentclash connector revoke",
 	"agentclash deployment delete",
+	"agentclash evalset submit",
 }
 
 func TestLargeEffectCommandsDeclareYesFlag(t *testing.T) {
