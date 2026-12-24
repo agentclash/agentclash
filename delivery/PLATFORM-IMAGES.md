@@ -28,7 +28,7 @@ The maintained images use zlib 1.4-r0 (CVE-2026-4738) and the fixed musl
 zlib and musl APKs in `Dockerfile.temporal` and keep the upstream runtime users.
 PostgreSQL uses libxml2 2.13.9-r5 (CVE-2026-86144). The worker PDF runtime uses
 py3-pip and py3-pip-pyc 26.1.2-r1 (CVE-2026-133949). The Alpine locks for v3.22,
-v3.23 and v3.24 use OpenSSL 3.5.10-r0. The platform builder uses Go 1.26.11.
+v3.23 and v3.24 use OpenSSL 3.5.10-r0. The platform builder uses Go 1.26.12.
 The host bootstrap uses Compose v5.5.1 with containerd v2.3.7 (CVE-2026-95839).
 Valkey uses the pinned 8.1.12-alpine source with the v3.24 BusyBox and OpenSSL
 packages patched before use.
