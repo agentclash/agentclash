@@ -304,7 +304,7 @@ var buildVersionValidateCmd = &cobra.Command{
 			rc.Output.PrintError("Version has validation errors")
 			if errors, ok := result["errors"].([]any); ok {
 				for _, e := range errors {
-					fmt.Fprintf(os.Stderr, "  - %v\n", e)
+					fmt.Fprintf(os.Stderr, "  - %s\n", output.SanitizeLine(fmt.Sprint(e)))
 				}
 			}
 		}

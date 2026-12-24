@@ -224,7 +224,7 @@ var cpValidateCmd = &cobra.Command{
 			rc.Output.PrintError("Challenge pack has errors")
 			if errors, ok := result["errors"].([]any); ok {
 				for _, e := range errors {
-					fmt.Fprintf(os.Stderr, "  - %v\n", e)
+					fmt.Fprintf(os.Stderr, "  - %s\n", output.SanitizeLine(fmt.Sprint(e)))
 				}
 			}
 			return fmt.Errorf("validation failed")
