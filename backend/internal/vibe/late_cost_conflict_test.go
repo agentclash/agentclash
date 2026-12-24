@@ -146,8 +146,14 @@ func requireSettlementKept(t *testing.T, s *Store, id, attempt uuid.UUID, cost i
 	if !reflect.DeepEqual(before, after) {
 		t.Fatalf("the late conflict moved money: before=%+v after=%+v", before, after)
 	}
-	if disabled != len(after) {
-		t.Fatalf("the late conflict did not freeze the funding: disabled=%d accounts=%d", disabled, len(after))
+	callerAccounts := 0
+	for _, f := range after {
+		if len(f.Account) < 8 || f.Account[:8] != "subsidy:" {
+			callerAccounts++
+		}
+	}
+	if callerAccounts == 0 || disabled != callerAccounts {
+		t.Fatalf("the late conflict froze the wrong accounts: disabled=%d callerAccounts=%d total=%d", disabled, callerAccounts, len(after))
 	}
 	var known *int64
 	var saved []byte

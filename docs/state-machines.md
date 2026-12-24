@@ -184,6 +184,29 @@ DISPATCHING before the call.
 - Then `settle` runs for a finished operation. The hold ends, and a retry can
   start.
 
+### Vibe funding account
+
+A `vibe_accounts` row tracks `balance`, `held`, and `disabled` (`false` = active, `true` = frozen for accounting review).
+
+- A cost conflict (`reconciliation_evidence->>'conflict' = 'true'`) freezes only
+  the caller's own funding accounts (`trial`, `org`, or `local`), not shared
+  `subsidy:` campaign or daily accounts, so one guest's conflict does not block
+  other free trials.
+- An attempt cost above `max_cost` disables the model in
+  `vibe_disabled_profiles` and freezes all backing accounts of the operation.
+- While an account is frozen, `BeginAttempt` returns `accounting_unavailable`
+  and `reserve` refuses new operations that draw from it.
+- Operator review flow (`backend/cmd/vibe-account-review`, backed by
+  `Store.ListFrozenAccounts` and `Store.UnfreezeAccount`):
+  1. Run `vibe-account-review` with no `--account` flag to list every disabled
+     funding account and its linked `vibe_attempts` conflict evidence
+     (`reconciliation_evidence->>'conflict' = 'true'`).
+  2. After verifying the discrepancy, run `vibe-account-review --account <id>
+     --reviewer <who> --reason <why> --apply`.
+  3. `UnfreezeAccount` locks the account row, guards the transition in SQL
+     (`UPDATE vibe_accounts SET disabled=false WHERE id=$1 AND disabled=true`),
+     and records the reviewer and reason in `vibe_account_reviews`.
+
 ## Guarded lifecycles
 
 These columns have no transition table, but each write guards the old status
@@ -199,6 +222,7 @@ or a lease.
 | `dataset_examples.status` (active, archived, muted) | An import or a promotion with a default status keeps an archived or muted example. |
 | `vibe_enquiries.status` | The review sweep skips a send with a live lease. A lost acceptance keeps its provider ID. |
 | `vibe_inputs.status` | Lease guards on extraction. The failure sweep runs before every claim. An expired input stays expired on delete. |
+| `vibe_accounts.disabled` | `UnfreezeAccount` guards on `disabled=true` and writes an audit row in `vibe_account_reviews`. |
 | Vibe conversation questions (JSONB) | Only an active question becomes answered. |
 | Vibe build phase (`Document.build.phase`, JSONB) | An expired or stopped operation ends the build phase. |
 
