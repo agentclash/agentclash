@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.2](https://github.com/agentclash/agentclash/compare/v3.1.1...v3.1.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **cli:** sync go.mod with the runtime dependency bumps ([c78d642](https://github.com/agentclash/agentclash/commit/c78d642b283b8cd6ee70d02bab132d6be55d7fc1))
+* **platform:** bump Alpine pins removed from the CDN ([f83ebbe](https://github.com/agentclash/agentclash/commit/f83ebbe38ad5d6318ce90a608ccc741dbfbbb225))
+
 ## [3.1.1](https://github.com/agentclash/agentclash/compare/v3.1.0...v3.1.1) (2026-12-08)
 
 
