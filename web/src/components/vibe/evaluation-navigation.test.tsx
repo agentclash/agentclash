@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { EvaluationNavigation } from "./evaluation-navigation";
+import { getDocBySlug } from "@/lib/docs";
 import type { Session } from "@/lib/vibe";
 import type { CollectionStatus } from "@/lib/use-vibe-collection";
 // The sidebar reads the signed-in user and the current URL for its Sign in link.
@@ -157,5 +158,19 @@ it("draws the archive filter as the list heading with its own chevron, and keeps
     expect(node.querySelector("select")).toBeNull();
     expect(node.querySelector(".vibe-sidebar-filter-wrap")).toBeNull();
     expect(node.querySelector(".vibe-sidebar-tools .vibe-sidebar-label")!.textContent).toBe("Your projects");
+  } finally { await act(async () => root.unmount()); node.remove(); vi.unstubAllGlobals(); }
+});
+
+it("points the guest entry Help link at a docs page that exists", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const node = document.createElement("div"), root = createRoot(node);
+  document.body.append(node);
+  try {
+    await act(async () => root.render(<EvaluationNavigation actorScope="guest" contexts={[]} session={null} choosing disabled={false} listStatus="ready" onRetryList={()=>{}} onArchiveMode={()=>{}} onNew={()=>{}} onSwitch={()=>{}} onSettings={()=>{}} onSavedWork={()=>{}}>{()=>null}</EvaluationNavigation>));
+    const help = Array.from(node.querySelectorAll<HTMLAnchorElement>('.vibe-entry-topbar nav a')).find(link => link.textContent === "Help")!;
+    expect(help).toBeDefined();
+    const href = help.getAttribute("href")!;
+    expect(href.startsWith("/docs/")).toBe(true);
+    expect(getDocBySlug(href.slice("/docs/".length).split("/").filter(Boolean)), href).not.toBeNull();
   } finally { await act(async () => root.unmount()); node.remove(); vi.unstubAllGlobals(); }
 });

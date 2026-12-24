@@ -142,9 +142,9 @@ class MaintainedBuildTests(unittest.TestCase):
             self.assertEqual(stages[name]["dockerfile"], "Dockerfile.temporal")
             self.assertEqual(stages[name]["target"], target)
             apks = (
-                "busybox-1.37.0-r32.apk",
-                "busybox-binsh-1.37.0-r32.apk",
-                "ssl_client-1.37.0-r32.apk",
+                "busybox-1.37.0-r35.apk",
+                "busybox-binsh-1.37.0-r35.apk",
+                "ssl_client-1.37.0-r35.apk",
                 "libcrypto3-3.5.10-r0.apk",
                 "libssl3-3.5.10-r0.apk",
                 "zlib-1.4-r0.apk",
@@ -174,9 +174,9 @@ class MaintainedBuildTests(unittest.TestCase):
     def test_postgres_library_archives_reach_both_stages_before_the_final_gate(self):
         lock = json.loads((ROOT / "deploy/aws/platform/inputs.lock.json").read_text())
         fixes = {
-            "krb5-libs-1.22.3-r0.apk": (
-                "krb5-libs", "1.22.3-r0",
-                "fad5b46a953e6a37a1bb61a84538fa08ecb6a07816f439eb06f2735aebfcbfbf",
+            "krb5-libs-1.22.5-r0.apk": (
+                "krb5-libs", "1.22.5-r0",
+                "3a900c49c9e56dd4350f53cc8bf906b7d92aaa95b7f7467d677329bce8dd01c5",
             ),
             "libxml2-2.13.9-r5.apk": (
                 "libxml2", "2.13.9-r5",
