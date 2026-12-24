@@ -330,3 +330,16 @@ func TestArenaVoteJSONPrintsServerBody(t *testing.T) {
 	}
 	assertJSONEqual(t, out, fixture)
 }
+
+func TestArenaVoteStopsOnInvalidServerRunAgentID(t *testing.T) {
+	isolateCLIEnv(t)
+	task := arenaTaskFixture()
+	task["left_run_agent_id"] = "[" + arenaLeftID + "]"
+	srv, count := countingFakeAPI(t, map[string]http.HandlerFunc{
+		"GET /v1/workspaces/ws-1/arena/tasks": jsonHandler(http.StatusOK, map[string]any{"items": []any{task}}),
+	})
+	err := executeCommand(t, arenaVoteArgs(arenaTaskID, "--winner", "left"), srv.URL)
+	if err == nil || !strings.Contains(err.Error(), "no valid UUID") || count.Load() != 1 {
+		t.Fatalf("err = %v, requests = %d, want an error and no vote request", err, count.Load())
+	}
+}

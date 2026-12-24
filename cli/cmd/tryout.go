@@ -381,8 +381,8 @@ func runTryoutList(cmd *cobra.Command, _ []string) error {
 func runTryoutGet(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
 	workspaceID := RequireWorkspace(cmd)
-	id := args[0]
-	if err := requireUUID("tryout ID", id); err != nil {
+	id, err := canonicalUUID("tryout ID", args[0])
+	if err != nil {
 		return err
 	}
 	follow, err := readTryoutFollowOptions(cmd)
@@ -402,8 +402,8 @@ func runTryoutGet(cmd *cobra.Command, args []string) error {
 func runTryoutEvents(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
 	workspaceID := RequireWorkspace(cmd)
-	id := args[0]
-	if err := requireUUID("tryout ID", id); err != nil {
+	id, err := canonicalUUID("tryout ID", args[0])
+	if err != nil {
 		return err
 	}
 	after, _ := cmd.Flags().GetInt64("after")
@@ -446,8 +446,8 @@ func runTryoutEvents(cmd *cobra.Command, args []string) error {
 func runTryoutArtifacts(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
 	workspaceID := RequireWorkspace(cmd)
-	id := args[0]
-	if err := requireUUID("tryout ID", id); err != nil {
+	id, err := canonicalUUID("tryout ID", args[0])
+	if err != nil {
 		return err
 	}
 	body, err := decodeTryoutResponse(rc.Client.Get(cmd.Context(), workspaceTryoutPath(workspaceID)+"/"+id+"/artifacts", nil))
@@ -541,8 +541,8 @@ func readTryoutModelPolicy(cmd *cobra.Command) (any, error) {
 
 func runTryoutRerun(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	id := args[0]
-	if err := requireUUID("tryout ID", id); err != nil {
+	id, err := canonicalUUID("tryout ID", args[0])
+	if err != nil {
 		return err
 	}
 	policy, err := readTryoutModelPolicy(cmd)
@@ -565,15 +565,15 @@ func runTryoutCompare(cmd *cobra.Command, args []string) error {
 	if len(args) < 2 || len(args) > 4 {
 		return invalidTryoutArgument("compare requires two to four distinct tryout IDs", map[string]any{"count": len(args)})
 	}
-	ids := make([]uuid.UUID, 0, len(args))
-	seen := make(map[uuid.UUID]bool, len(args))
+	ids := make([]string, 0, len(args))
+	seen := make(map[string]bool, len(args))
 	for _, arg := range args {
-		if err := requireUUID("tryout ID", arg); err != nil {
+		id, err := canonicalUUID("tryout ID", arg)
+		if err != nil {
 			return err
 		}
-		id, _ := uuid.Parse(arg)
 		if seen[id] {
-			return invalidTryoutArgument("compare requires distinct tryout IDs", map[string]any{"tryout_id": id.String()})
+			return invalidTryoutArgument("compare requires distinct tryout IDs", map[string]any{"tryout_id": id})
 		}
 		seen[id] = true
 		ids = append(ids, id)
@@ -592,8 +592,8 @@ func runTryoutCompare(cmd *cobra.Command, args []string) error {
 
 func runTryoutPromote(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	id := args[0]
-	if err := requireUUID("tryout ID", id); err != nil {
+	id, err := canonicalUUID("tryout ID", args[0])
+	if err != nil {
 		return err
 	}
 	request := map[string]string{"target": "vibe_eval"}

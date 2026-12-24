@@ -149,10 +149,7 @@ func draftPath(workspaceID string) string {
 }
 
 func draftResourceID(raw string) (string, error) {
-	if err := requireUUID("draft ID", raw); err != nil {
-		return "", err
-	}
-	return uuid.MustParse(raw).String(), nil
+	return canonicalUUID("draft ID", raw)
 }
 
 var draftSummaryFields = []struct {
@@ -288,20 +285,22 @@ func runDraftCreate(cmd *cobra.Command, _ []string) error {
 	}
 	if fromVersion {
 		id, _ := flags.GetString("from-version")
-		if err := requireUUID("--from-version", id); err != nil {
+		id, err := canonicalUUID("--from-version", id)
+		if err != nil {
 			return err
 		}
-		request["from_challenge_pack_version_id"] = uuid.MustParse(id).String()
+		request["from_challenge_pack_version_id"] = id
 	}
 	if flags.Changed("challenge-pack") {
 		id, _ := flags.GetString("challenge-pack")
-		if err := requireUUID("--challenge-pack", id); err != nil {
+		id, err := canonicalUUID("--challenge-pack", id)
+		if err != nil {
 			return err
 		}
-		if parsed, _ := uuid.Parse(id); !fromVersion && parsed == uuid.Nil {
+		if !fromVersion && id == uuid.Nil.String() {
 			return invalidDraftArgument("--challenge-pack requires a nonzero UUID", map[string]any{"flag": "--challenge-pack", "value": id})
 		}
-		request["challenge_pack_id"] = uuid.MustParse(id).String()
+		request["challenge_pack_id"] = id
 	}
 	resp, err := rc.Client.Post(cmd.Context(), draftPath(workspaceID), request)
 	body, err := decodeDraftResponse(rc, resp, err)
@@ -700,10 +699,10 @@ func runDraftGenerate(cmd *cobra.Command, _ []string) error {
 	}
 	providerID, _ := flags.GetString("provider-account")
 	providerID = strings.TrimSpace(providerID)
-	if err := requireUUID("--provider-account", providerID); err != nil {
+	providerID, err := canonicalUUID("--provider-account", providerID)
+	if err != nil {
 		return err
 	}
-	providerID = uuid.MustParse(providerID).String()
 	model, _ := flags.GetString("model")
 	model = strings.TrimSpace(model)
 	if model == "" {

@@ -141,8 +141,8 @@ var evalsetFindingUpdateCmd = &cobra.Command{
 
 func runEvalsetScan(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	evalSetID := args[0]
-	if err := requireUUID("eval set ID", evalSetID); err != nil {
+	evalSetID, err := canonicalUUID("eval set ID", args[0])
+	if err != nil {
 		return err
 	}
 	requested, _ := cmd.Flags().GetStringArray("scanner")
@@ -192,8 +192,8 @@ func runEvalsetScan(cmd *cobra.Command, args []string) error {
 
 func runEvalsetFindingList(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	evalSetID := args[0]
-	if err := requireUUID("eval set ID", evalSetID); err != nil {
+	evalSetID, err := canonicalUUID("eval set ID", args[0])
+	if err != nil {
 		return err
 	}
 	severity, _ := cmd.Flags().GetString("severity")
@@ -271,8 +271,8 @@ func runEvalsetFindingList(cmd *cobra.Command, args []string) error {
 
 func runEvalsetFindingUpdate(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	findingID := args[0]
-	if err := requireUUID("finding ID", findingID); err != nil {
+	findingID, err := canonicalUUID("finding ID", args[0])
+	if err != nil {
 		return err
 	}
 	status, _ := cmd.Flags().GetString("status")
