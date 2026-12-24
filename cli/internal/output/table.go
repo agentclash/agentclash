@@ -18,6 +18,7 @@ func RenderTable(w io.Writer, columns []Column, rows [][]string) {
 	if len(columns) == 0 {
 		return
 	}
+	rows = sanitizeRows(rows)
 
 	// Calculate column widths.
 	widths := make([]int, len(columns))
@@ -63,6 +64,7 @@ func RenderBorderedTable(w io.Writer, columns []Column, rows [][]string) {
 	if len(columns) == 0 {
 		return
 	}
+	rows = sanitizeRows(rows)
 	widths := tableWidths(columns, rows)
 	printBorder := func() {
 		fmt.Fprint(w, "+")

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/agentclash/agentclash/cli/internal/auth"
+	"github.com/agentclash/agentclash/cli/internal/output"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 )
@@ -772,7 +773,7 @@ func printDoctorResult(rc *RunContext, checks []doctorCheck) error {
 		fmt.Fprintln(rc.Output.Writer(), "AgentClash Doctor")
 		fmt.Fprintln(rc.Output.Writer())
 		for _, check := range checks {
-			fmt.Fprintf(rc.Output.Writer(), "%-18s %s\n", doctorStatusLabel(check.Name), check.Detail)
+			fmt.Fprintf(rc.Output.Writer(), "%-18s %s\n", doctorStatusLabel(check.Name), output.SanitizeLine(check.Detail))
 			if check.NextStep != "" {
 				fmt.Fprintf(rc.Output.Writer(), "%-18s %s\n", "", "next: "+check.NextStep)
 			}
