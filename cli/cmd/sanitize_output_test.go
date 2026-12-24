@@ -9,6 +9,7 @@ import (
 )
 
 func TestValidateKeepsEachServerErrorOnOneLine(t *testing.T) {
+	t.Setenv("AGENTCLASH_TOKEN", "test-tok")
 	invalid := jsonHandler(http.StatusOK, map[string]any{"valid": false, "errors": []any{"bad\x1b[2J\nerror: forged"}})
 	srv := fakeAPI(t, map[string]http.HandlerFunc{
 		"POST /v1/agent-build-versions/v-1/validate":        invalid,
@@ -32,6 +33,7 @@ func TestValidateKeepsEachServerErrorOnOneLine(t *testing.T) {
 }
 
 func TestDoctorKeepsServerErrorOnOneLine(t *testing.T) {
+	t.Setenv("AGENTCLASH_TOKEN", "test-tok")
 	srv := fakeAPI(t, map[string]http.HandlerFunc{
 		"GET /v1/auth/session": jsonHandler(http.StatusForbidden, map[string]any{
 			"error": map[string]any{"code": "forbidden", "message": "no\x1b[2J\nReady forged"},
