@@ -8,12 +8,15 @@ on:
       - ".github/workflows/runtime.yml"
       # Blog posts show challenge-pack YAML; challengepack/blog_examples_test.go validates it.
       - "web/content/blog/**"
+      # challengepack/examples_test.go validates the example packs.
+      - "examples/challenge-packs/**"
   pull_request:
     branches: [main]
     paths:
       - "runtime/**"
       - ".github/workflows/runtime.yml"
       - "web/content/blog/**"
+      - "examples/challenge-packs/**"
 
 defaults:
   run:
