@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "runtime/**"
+      # challengepack/example_directories_test.go checks these examples.
+      - "examples/architect/**"
+      - "examples/security-campaigns/**"
       - ".github/workflows/runtime.yml"
       # Blog posts show challenge-pack YAML; challengepack/blog_examples_test.go validates it.
       - "web/content/blog/**"
@@ -12,6 +15,8 @@ on:
     branches: [main]
     paths:
       - "runtime/**"
+      - "examples/architect/**"
+      - "examples/security-campaigns/**"
       - ".github/workflows/runtime.yml"
       - "web/content/blog/**"
 
