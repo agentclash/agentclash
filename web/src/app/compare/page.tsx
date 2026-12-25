@@ -321,6 +321,23 @@ export default function ComparePage() {
                 </Link>
               ))}
             </div>
+            <p className="mt-8 max-w-[70ch] text-sm leading-7 text-white/55">
+              These pages compare one tool at a time. For the wider field, read{" "}
+              <Link
+                href="/blog/top-ai-agent-evaluation-tools-2026"
+                className="text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+              >
+                AI agent evaluation tools compared
+              </Link>
+              . If you need to read the code and run it yourself, start with{" "}
+              <Link
+                href="/open-source-ai-agent-evaluation"
+                className="text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+              >
+                open source AI agent evaluation
+              </Link>
+              .
+            </p>
           </div>
         </section>
 

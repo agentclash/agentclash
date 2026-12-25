@@ -518,6 +518,30 @@ function renderPricing(origin: string): string {
   return lines.join("\n").trim();
 }
 
+function renderSeoAnswer(page: SeoPageConfig, origin: string): string[] {
+  const { answer, checklist } = page;
+  return [
+    ...(answer
+      ? [`## ${answer.title}`, "", ...answer.paragraphs.flatMap((paragraph) => [paragraph, ""])]
+      : []),
+    ...(checklist
+      ? [
+          `## ${checklist.title}`,
+          "",
+          checklist.description,
+          "",
+          "| Check | What to hold constant | In AgentClash |",
+          "| --- | --- | --- |",
+          ...checklist.rows.map(
+            (row) =>
+              `| ${row.check} | ${escapeTableCell(row.rule)} | ${escapeTableCell(row.agentclash)} [${row.doc.label}](${absoluteHref(row.doc.href, origin)}) |`,
+          ),
+          "",
+        ]
+      : []),
+  ];
+}
+
 function renderSeoPage(page: SeoPageConfig, origin: string): string {
   const lines = [
     `# ${page.h1}`,
@@ -527,6 +551,7 @@ function renderSeoPage(page: SeoPageConfig, origin: string): string {
     `Source: ${origin}${page.path}`,
     `Markdown export: ${origin}${markdownPathFor(page.path)}`,
     "",
+    ...renderSeoAnswer(page, origin),
     `## ${page.proofSectionTitle}`,
     "",
     page.proofSectionDescription,

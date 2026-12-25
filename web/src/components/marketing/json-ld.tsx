@@ -31,6 +31,14 @@ export function JsonLd({ id, data }: Props) {
 
 export const SITE_URL = "https://www.agentclash.dev";
 
+// Official profiles for the Organization and SoftwareApplication entities. The
+// X handle is the one the repository README lists under Community.
+const OFFICIAL_PROFILES = [
+  "https://github.com/agentclash/agentclash",
+  "https://www.npmjs.com/package/agentclash",
+  "https://x.com/AgentClashDev",
+];
+
 export function breadcrumbSchema(
   items: Array<{ name: string; url: string }>,
 ): Record<string, unknown> {
@@ -90,10 +98,7 @@ export function productSchema({
     url: url.startsWith("http") ? url : `${SITE_URL}${url}`,
     ...(softwareVersion ? { softwareVersion } : {}),
     ...(featureList?.length ? { featureList } : {}),
-    sameAs: [
-      "https://github.com/agentclash/agentclash",
-      "https://www.npmjs.com/package/agentclash",
-    ],
+    sameAs: OFFICIAL_PROFILES,
     offers: {
       "@type": "Offer",
       name: "Open-source self-hosted edition",
@@ -169,10 +174,7 @@ export function pricingSchema(): Record<string, unknown> {
     description:
       "AgentClash pricing: a free hosted tier and open-source self-hosting, paid Pro and Team tiers, and custom Enterprise. Bring your own LLM keys on every tier.",
     url: `${SITE_URL}/pricing`,
-    sameAs: [
-      "https://github.com/agentclash/agentclash",
-      "https://www.npmjs.com/package/agentclash",
-    ],
+    sameAs: OFFICIAL_PROFILES,
     offers,
   };
 }
@@ -189,10 +191,7 @@ export function publisherSchema(): Record<string, unknown> {
       "@type": "ImageObject",
       url: `${SITE_URL}/icon.svg`,
     },
-    sameAs: [
-      "https://github.com/agentclash/agentclash",
-      "https://www.npmjs.com/package/agentclash",
-    ],
+    sameAs: OFFICIAL_PROFILES,
   };
 }
 

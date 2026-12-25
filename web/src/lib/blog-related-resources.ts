@@ -20,6 +20,11 @@ const LINKS = {
     label: "Compare tools",
     description: "Sourced comparisons with Harbor, Inspect AI, Braintrust, LangSmith, Langfuse, and others.",
   },
+  evaluationToolsGuide: {
+    href: "/blog/top-ai-agent-evaluation-tools-2026",
+    label: "AI agent evaluation tools compared",
+    description: "14 tools side by side on price, license, self-hosting, CI gates, and tracing.",
+  },
   ciCdAgentEvaluation: {
     href: "/ci-cd-agent-evaluation",
     label: "CI/CD agent evaluation",
@@ -95,11 +100,13 @@ const LINKS = {
 const BLOG_RELATED_RESOURCES: Record<string, BlogRelatedResourceLink[]> = {
   "agent-evaluation-vs-prompt-evaluation-braintrust": [
     LINKS.compare,
+    LINKS.evaluationToolsGuide,
     LINKS.llmAgentEvaluation,
     LINKS.agentEvaluationFramework,
   ],
   "agentclash-vs-langsmith-braintrust-production": [
     LINKS.compare,
+    LINKS.evaluationToolsGuide,
     LINKS.agentEvals,
     LINKS.ciCdAgentEvaluation,
   ],
@@ -124,6 +131,7 @@ const BLOG_RELATED_RESOURCES: Record<string, BlogRelatedResourceLink[]> = {
     LINKS.agentEvals,
   ],
   "benchmark-ai-agents-on-your-own-data": [
+    LINKS.evaluationToolsGuide,
     LINKS.agentReliabilityBenchmark,
     LINKS.benchmarks,
     LINKS.compare,
@@ -178,6 +186,11 @@ const BLOG_RELATED_RESOURCES: Record<string, BlogRelatedResourceLink[]> = {
     LINKS.changelog,
     LINKS.openSourceEvaluation,
     LINKS.compare,
+  ],
+  "top-ai-agent-evaluation-tools-2026": [
+    LINKS.compare,
+    LINKS.openSourceEvaluation,
+    LINKS.ciCdAgentEvaluation,
   ],
   "why-agentclash-races-agents-head-to-head": [
     LINKS.agentEvals,

@@ -62,6 +62,36 @@ describe("SEO landing pages", () => {
     expect(container?.textContent).toContain("illustrative example");
   });
 
+  it("answers how to compare coding agents before the rest of the page", () => {
+    const config = getSeoPageByPath("/use-cases/coding-agent-evaluation")!;
+    render(<SeoLandingPage config={config} />);
+
+    const headings = [...container!.querySelectorAll("h2")].map((node) => node.textContent);
+    expect(headings.slice(0, 2)).toEqual([config.answer!.title, config.checklist!.title]);
+    const rows = [...container!.querySelectorAll("tbody tr")];
+    expect(rows.map((row) => row.querySelector("th")?.textContent)).toEqual(
+      expect.arrayContaining(["Same repo", "Same task", "Same budget", "Replay", "pass^k"]),
+    );
+    for (const row of rows) expect(row.querySelector("a")?.getAttribute("href")).toMatch(/^\//);
+
+    const faq = getJsonLd("agentclash-coding-agent-evaluation-schema").find(
+      (item) => item["@type"] === "FAQPage",
+    )!;
+    expect(faq.mainEntity).toHaveLength(config.faqItems.length);
+
+    const markdown = resolvePublicContent(config.path)!.renderMarkdown("https://example.test");
+    expect(markdown).toContain(`## ${config.answer!.title}`);
+    for (const row of config.checklist!.rows) expect(markdown).toContain(`| ${row.check} |`);
+    expect(markdown).not.toMatch(/\]\(\//);
+    expect(`${markdown} ${config.pageTitle} ${config.metaDescription}`).not.toContain("—");
+  });
+
+  it("adds no answer or checklist section to pages that do not define one", () => {
+    render(<SeoLandingPage config={getSeoPageByPath("/agent-evals")!} />);
+    expect(container?.textContent).not.toContain("Short answer");
+    expect(container?.querySelector("table")).toBeNull();
+  });
+
   it("renders each page's distinct editorial content", () => {
     for (const config of SEO_PAGE_REGISTRY) {
       render(<SeoLandingPage config={config} />);
