@@ -291,7 +291,11 @@ describe("compare surfaces drop the prompt-eval label", () => {
     // The hub serves people comparing other tools, not people replacing AgentClash.
     expect(title).not.toMatch(/AgentClash Alternatives/i);
     expect(description).toMatch(/^Compare AgentClash/);
-    for (const name of ["Promptfoo", "Braintrust", "LangSmith", "Maxim AI"]) expect(description).toContain(name);
+    const named = ["Promptfoo", "Braintrust", "LangSmith", "Maxim AI"];
+    for (const name of named) expect(description).toContain(name);
+    expect(description).toContain(`${COMPETITORS.length - named.length} other`);
+    expect(description).toMatch(/LangSmith and Braintrust alternatives/);
+    expect(description.length).toBeLessThanOrEqual(160);
     expect(compareHubMetadata.openGraph?.title).toBe(title);
     expect(compareHubMetadata.openGraph?.description).toBe(description);
     expect(compareHubMetadata.twitter?.title).toBe(title);
