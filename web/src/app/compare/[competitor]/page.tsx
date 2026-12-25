@@ -292,6 +292,16 @@ export default async function CompareCompetitorPage({ params }: Props) {
                 </section>
               ))}
             </div>
+            <p className="mt-8 text-sm leading-7 text-white/55">
+              Not set on {competitor.name} or AgentClash? See{" "}
+              <Link
+                href="/blog/top-ai-agent-evaluation-tools-2026"
+                className="text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+              >
+                14 AI agent evaluation tools compared
+              </Link>{" "}
+              by price, license and CI gate.
+            </p>
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <TrackedLink
                 href="/auth/login"

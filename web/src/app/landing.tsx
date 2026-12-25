@@ -2101,6 +2101,23 @@ export default function HomePage({
               Promptfoo, Langfuse, Arize Phoenix &amp; OpenAI Evals →
             </Link>
           </p>
+          <p className="mt-4 max-w-[64ch] text-sm leading-[1.6] text-white/50">
+            Still choosing? Read the{" "}
+            <Link
+              href="/blog/top-ai-agent-evaluation-tools-2026"
+              className="text-white/75 underline underline-offset-4 transition-colors hover:text-white"
+            >
+              comparison of 14 AI agent evaluation tools
+            </Link>
+            , or see what you can inspect and self-host with{" "}
+            <Link
+              href="/open-source-ai-agent-evaluation"
+              className="text-white/75 underline underline-offset-4 transition-colors hover:text-white"
+            >
+              open source AI agent evaluation
+            </Link>
+            .
+          </p>
         </div>
       </section>
 

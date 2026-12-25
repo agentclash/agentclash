@@ -102,15 +102,15 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     tier: "S",
     keyword: "open source AI agent evaluation",
     intent: "OSS users/founders",
-    pageTitle: "Open Source AI Agent Regression Testing - AgentClash",
+    pageTitle: "Open Source AI Agent Evaluation for Real Tasks - AgentClash",
     metaDescription:
-      "Open-source AI agent regression testing for production traces, pinned datasets, replay evidence, baselines, and CI gates.",
+      "Open source AI agent evaluation you can self-host. MIT-licensed, with sandboxed runs, trace imports, replay evidence, scorecards, and CI gates.",
     socialImageAlt: "AgentClash open source AI agent evaluation social preview.",
     eyebrow: "Open source",
     h1: "Open source AI agent evaluation for real tasks",
     heroDescription:
       "AgentClash is MIT-licensed and self-hostable. Import traces or curated datasets, keep replay evidence, and turn failures into reusable CI gates without a black-box vendor loop.",
-    proofSectionTitle: "What open-source regression testing should include",
+    proofSectionTitle: "What open source agent evaluation should include",
     proofSectionDescription:
       "Open source matters when your agent test stack needs to run inside your repo, your CI, and your sandbox policy, not just inside someone else's hosted UI.",
     workflowSectionTitle: "From first eval to team-wide gate",
@@ -125,7 +125,7 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     ],
     schemaId: "agentclash-open-source-ai-agent-evaluation-schema",
     searchKeywords:
-      "open source AI agent regression testing OSS agent eval platform self-hosted agent evaluation OpenTelemetry traces datasets CI gates",
+      "open source AI agent evaluation OSS agent eval platform self-hosted agent evaluation regression testing OpenTelemetry traces datasets CI gates",
     sitemapTitle: "Open source AI agent evaluation",
     sitemapDescription:
       "MIT-licensed, self-hostable AI agent evaluation with replay, scorecards, and CI gates.",
