@@ -361,21 +361,70 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     tier: "A",
     keyword: "agent trajectory evaluation",
     intent: "Technical buyer",
-    pageTitle: "Agent Trajectory Evaluation and Replay Evidence - AgentClash",
+    pageTitle: "Agent Trajectory Evaluation: Scoring Steps and Tool Calls | AgentClash",
     metaDescription:
-      "Evaluate agent trajectories with replay trails, tool-call evidence, scorecards, challenge packs, and CI gates for baseline versus candidate decisions.",
+      "Trajectory evaluation scores the steps and tool calls an agent took, not just its final answer. What to check at each step, and how AgentClash replays and scores runs.",
     socialImageAlt: "AgentClash agent trajectory evaluation social preview.",
     eyebrow: "Trajectories",
-    h1: "Agent trajectory evaluation with reviewable evidence",
+    h1: "Evaluate agent trajectories and tool calls",
     heroDescription:
-      "The final answer is not enough. AgentClash evaluates the trajectory — tool choices, observations, retries, artifacts, and stop conditions — then preserves replay evidence for auditors and release owners.",
-    proofSectionTitle: "Why trajectories matter",
+      "Agent trajectory evaluation scores the steps and tool calls an agent took, not only its final answer. It checks which tools the agent picked, what arguments it passed, what order it worked in and how it handled errors. AgentClash records each sandboxed run as a replay and scores it on a scorecard.",
+    proofSectionTitle: "How is this different from final-answer scoring?",
     proofSectionDescription:
-      "Two agents can return the same answer while taking wildly different paths. Trajectory evaluation catches unsafe shortcuts, runaway loops, and brittle tool strategies.",
-    workflowSectionTitle: "Trajectory eval workflow",
-    docsSectionTitle: "Inspect runs with docs",
+      "Final-answer scoring reads the output and asks whether it is right. Trajectory evaluation reads the run that produced it. Two coding agents can both report a fix while one skipped the failing test, and the tool calls show which one. Use both, because a tidy path to a wrong answer still fails.",
+    stepChecks: {
+      title: "What to check at each agent step",
+      description:
+        "The assertions and signals named here are opt-in, so you declare the ones you need in the challenge pack. Tool-call assertions count calls that succeeded. The replay also keeps the calls that failed.",
+      rows: [
+        {
+          step: "Tool choice",
+          question: "Did the agent pick a tool that fits the step, and avoid the ones it should not use?",
+          agentclash:
+            "The replay shows each tool call. A tool_call_assertion check can require a tool, forbid it or limit how often it runs.",
+          doc: { label: "Evaluation spec", href: "/docs/challenge-packs/evaluation-spec-reference" },
+        },
+        {
+          step: "Arguments",
+          question: "Are the IDs, paths and values right? The right refund tool with the wrong order ID is still a wrong step.",
+          agentclash:
+            "The arguments_contain setting matches a JSON fragment against the arguments of a call. Raw arguments are not copied into the scorecard evidence.",
+          doc: { label: "Tool-call assertions", href: "/docs/challenge-packs/evaluation-spec-reference" },
+        },
+        {
+          step: "Order",
+          question: "Did the steps happen in a safe sequence, such as reading a record before changing it?",
+          agentclash:
+            "The ordered_tools setting checks the sequence of tool calls, as an exact list or as a subsequence with other calls in between.",
+          doc: { label: "Order modes", href: "/docs/challenge-packs/evaluation-spec-reference" },
+        },
+        {
+          step: "Errors",
+          question: "Which call failed first, and did more failures follow it?",
+          agentclash:
+            "Tool and sandbox failures appear in the replay in the order they happened. The error_cascade signal scores consecutive failed calls.",
+          doc: { label: "Replay and scorecards", href: "/docs/concepts/replay-and-scorecards" },
+        },
+        {
+          step: "Recovery",
+          question: "After a failure, did the agent change its approach or repeat the same call?",
+          agentclash:
+            "The recovery_behavior signal looks at whether the next call after a failure is different. Multi-turn packs score recovery from the conversation instead.",
+          doc: { label: "Multi-turn packs", href: "/docs/challenge-packs/multi-turn" },
+        },
+        {
+          step: "Cost and latency",
+          question: "How many tokens, calls and seconds did this path take compared with another agent?",
+          agentclash:
+            "Metrics record latency, token counts, tool-call count and model cost for the whole run, not for each step.",
+          doc: { label: "How trajectories are scored", href: "/blog/how-agentclash-scores-agent-trajectories" },
+        },
+      ],
+    },
+    workflowSectionTitle: "How AgentClash captures and scores a trajectory",
+    docsSectionTitle: "Set up trajectory checks",
     docsSectionDescription:
-      "Use replay and scorecards to debug trajectory regressions, then encode the workload as a challenge pack for CI.",
+      "Read how replay and scoring work, then write a challenge pack and compare candidates against a baseline.",
     faqSectionTitle: "Trajectory evaluation FAQ",
     applicationSubCategory: "Agent trajectory evaluation software",
     breadcrumbs: [
@@ -384,25 +433,40 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     ],
     schemaId: "agentclash-agent-trajectory-evaluation-schema",
     searchKeywords:
-      "agent trajectory evaluation trajectory scoring tool call replay agent trace evaluation scorecards challenge packs",
+      "agent trajectory evaluation evaluate agent steps and tool calls trajectory scoring tool call assertions replay agent recovery scorecards challenge packs",
     sitemapTitle: "Agent trajectory evaluation",
     sitemapDescription:
-      "Score full agent trajectories with replay evidence and release gates.",
+      "What to check at each agent step and tool call, and how replay and scorecards record it.",
     faqItems: [
       {
         question: "What is agent trajectory evaluation?",
         answer:
-          "Trajectory evaluation scores the sequence of actions and observations an agent took to complete a task, not just the final output string.",
+          "It is scoring the steps and tool calls an agent took to finish a task, not only its final answer. The trajectory is the ordered record of what the agent did: its tool calls, the results it got back, its errors and its final output.",
       },
       {
-        question: "How does AgentClash store trajectory evidence?",
+        question: "Which LLM evaluation platforms let me evaluate individual agent steps and tool calls?",
         answer:
-          "Each run keeps replay events, tool calls, logs, artifacts, and scorecards so reviewers can reconstruct the path that produced the result.",
+          "Promptfoo can assert which tools an agent called and in what order. DeepEval checks tool correctness in Python, Harbor records trajectories from coding-agent trials, and Braintrust, LangSmith and Langfuse trace live agents. AgentClash checks tool calls in sandboxed runs and keeps a replay of each one, but it does not trace production traffic.",
       },
       {
-        question: "Can trajectory evals gate releases?",
+        question: "How do I test whether an agent recovers when its first tool is unavailable?",
         answer:
-          "Yes. Compare candidate and baseline trajectories via scorecards, then fail CI when correctness, cost, latency, or evidence quality regresses.",
+          "Write a task where the first-choice tool fails and a fallback can still finish the job. Check that the fallback ran and that the final result is correct. In AgentClash, a tool_call_assertion check can require the fallback tool, and the replay shows what the agent tried before it.",
+      },
+      {
+        question: "Should an agent have to follow one exact sequence of steps?",
+        answer:
+          "Usually not. Several paths can solve the same task, so an exact match fails good runs. Fix the order only where it matters, such as checking a refund policy before issuing a refund, and score the result for everything else.",
+      },
+      {
+        question: "Can trajectory checks block a pull request?",
+        answer:
+          "Yes. Declare the checks in a challenge pack, then compare the candidate run with a baseline in CI. The AgentClash gate returns separate exit codes for pass, fail, warning and insufficient evidence.",
+      },
+      {
+        question: "Does AgentClash trace agents in production?",
+        answer:
+          "No. AgentClash records the evaluation runs it executes. Use a tracing tool for live traffic, then turn a failure you find there into a task you can rerun before each release.",
       },
     ],
     relatedLinks: [

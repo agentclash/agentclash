@@ -54,12 +54,31 @@ export const EDITORIAL: Record<string, EditorialData> = {
     ],
   },
   "/agent-trajectory-evaluation": {
-    editorial: { title: "What can the sequence reveal?", example: "Compare the reported solution outcome with the final output contract; inspect tool calls in your own run trajectory.", limitation: "Traces provide evidence, not automatic proof that each action was appropriate" },
-    proofPoints: ["Inspect tool calls and observations in a run trajectory.", "Check the final output contract alongside the solution."],
-    workflow: [{ title: "Read the sequence", text: "Inspect tool calls and observations in a run trajectory." }, { title: "Compare the outcome", text: "Check the final output contract alongside the solution." }],
+    editorial: {
+      title: "Worked example: three correct answers, three different paths",
+      example:
+        "Our June 2026 report gave four GPT models the same Python task in the same sandbox: write an integer expression evaluator within ten iterations. GPT-5.4, GPT-5 and GPT-5.5 all produced correct code, so a correctness score alone calls it a tie. GPT-5.4 got there in 2 model calls and 8,134 tokens. GPT-5.5 took 4 calls and 17,693 tokens, then slipped on the required output format. GPT-4.1 used all ten iterations on repeated shell calls, spent 40,932 tokens and never submitted a valid solution.",
+      limitation:
+        "The report covers one task with one run per model, so it cannot rank the models in general. The pack scores tests, the output format and two LLM-judged dimensions. It has no tool-choice or recovery checks. The original replays are not attached, so you cannot inspect the individual steps.",
+    },
+    proofPoints: [
+      "Final answer: check the output or artifact against what the task asked for.",
+      "Trajectory: check the tool calls, their order and what the agent did after an error.",
+      "Cost of the path: compare the tokens, tool calls and time each agent used.",
+    ],
+    workflow: [
+      { title: "Declare the checks", text: "List tool-call assertions, behavioral signals, metrics and any LLM judges in a challenge pack." },
+      { title: "Run in a sandbox", text: "Each agent works in a fresh sandbox. Its tool calls, results and errors are saved as ordered events." },
+      { title: "Read the scorecard", text: "The checks feed scorecard dimensions such as correctness, behavior, latency and cost. You set the weights." },
+      { title: "Open the replay", text: "Follow the tool calls to the first step that went wrong, then save that failure as a regression case." },
+    ],
     relatedLinks: [
-      { title: "Agent replay", text: "Explore run trajectory review.", href: "/features/agent-replay" },
-      { title: "GPT generations expression evaluator", text: "Read the reported expression evaluator comparison and caveats.", href: "/benchmarks/gpt-generations-expression-evaluator" },
+      { title: "Replay and scorecards", text: "How run events become a timeline and a score.", href: "/docs/concepts/replay-and-scorecards" },
+      { title: "How AgentClash scores agent trajectories", text: "The four kinds of evidence behind a verdict: checks, metrics, behavioral signals and LLM judges.", href: "/blog/how-agentclash-scores-agent-trajectories" },
+      { title: "GPT generations expression evaluator", text: "The full report behind the worked example, with its caveats.", href: "/benchmarks/gpt-generations-expression-evaluator" },
+      { title: "AI agent evaluation tools compared", text: "Compare 14 tools on price, license, self-hosting, CI gates and tracing.", href: "/blog/top-ai-agent-evaluation-tools-2026" },
+      { title: "Agent regression testing", text: "Schedule regression runs and gate pull requests.", href: "/platform/agent-regression-testing" },
+      { title: "Agent replay", text: "Review a run's tool calls and results in order.", href: "/features/agent-replay" },
     ],
   },
   "/ci-cd-agent-evaluation": {

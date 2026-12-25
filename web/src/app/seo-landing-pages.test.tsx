@@ -105,6 +105,48 @@ describe("SEO landing pages", () => {
     }
   });
 
+  it("defines trajectory evaluation and renders the step checks as a table", () => {
+    const config = getSeoPageByPath("/agent-trajectory-evaluation")!;
+    render(<SeoLandingPage config={config} />);
+
+    expect(container?.querySelector("h1")?.textContent).toBe("Evaluate agent trajectories and tool calls");
+    expect(config.heroDescription).toMatch(/scores the steps and tool calls an agent took, not only its final answer\./);
+    const rows = [...container!.querySelectorAll("tbody tr")];
+    expect(rows.map((row) => row.querySelector("th")?.textContent)).toEqual([
+      "Tool choice",
+      "Arguments",
+      "Order",
+      "Errors",
+      "Recovery",
+      "Cost and latency",
+    ]);
+    for (const row of rows) expect(row.querySelector("a")?.getAttribute("href")).toMatch(/^\//);
+
+    const hrefs = config.relatedLinks.map((link) => link.href);
+    expect(hrefs).toEqual(
+      expect.arrayContaining([
+        "/agent-evals",
+        "/blog/how-agentclash-scores-agent-trajectories",
+        "/blog/top-ai-agent-evaluation-tools-2026",
+        "/docs/concepts/replay-and-scorecards",
+        "/platform/agent-regression-testing",
+      ]),
+    );
+    expect(config.faqItems.map((item) => item.question)).toContain(
+      "Which LLM evaluation platforms let me evaluate individual agent steps and tool calls?",
+    );
+
+    const markdown = resolvePublicContent(config.path)!.renderMarkdown("https://example.test");
+    for (const row of config.stepChecks!.rows) expect(markdown).toContain(`| ${row.step} |`);
+    expect(markdown).not.toMatch(/\]\(\//);
+  });
+
+  it("renders the step-check table only on pages that define one", () => {
+    for (const config of SEO_PAGE_REGISTRY.filter((page) => !page.stepChecks)) {
+      expect(resolvePublicContent(config.path)!.renderMarkdown(), config.path).not.toContain("| Step check |");
+    }
+  });
+
   it.each(Object.values(FACTUAL_PAGES))("renders $path with matching Markdown and canonical metadata", (page) => {
     render(<FactualPage page={page} />);
     const markdown = resolvePublicContent(page.path)?.renderMarkdown();
