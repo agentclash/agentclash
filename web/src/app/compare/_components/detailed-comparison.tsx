@@ -232,6 +232,7 @@ export function DetailedComparisonSections({
           </div>
           {name === "Braintrust" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash meters eval runs per workspace; Braintrust meters processed data, scores and credits. Compare costs at your own volume.</p>}
           {name === "LangSmith" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash has flat plan prices and no per-seat charge. Pro is cheaper for teams with more than one Plus seat; Team is cheaper than three Plus seats. AgentClash meters eval runs per workspace, while LangSmith charges per seat and for traces beyond its allowance.</p>}
+          {name === "Langfuse" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash meters eval runs per workspace; Langfuse meters units, where each trace, observation, score and facet result counts as one. Compare costs at your own volume. {lastCheckedLabel(comparison.lastChecked)}.</p>}
         </Section>
       )}
       {comparison.together && (

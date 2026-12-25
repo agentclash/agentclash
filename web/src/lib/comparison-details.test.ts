@@ -507,3 +507,36 @@ describe("detailed compare page HTML", () => {
     },
   );
 });
+
+describe("Langfuse comparison", () => {
+  const comparison = getDetailedComparison("Langfuse")!;
+
+  it("sources the extra table rows and the section on using both tools", () => {
+    expect(comparison.extraCriteria!.map((row) => row.label)).toEqual(["Focus", "Trajectory scoring"]);
+    for (const row of comparison.extraCriteria!) {
+      expect(row.agentclash.sources.every(isAgentClashSource), row.label).toBe(true);
+      expect(row.competitor.sources.length, row.label).toBeGreaterThan(0);
+      expect(row.competitor.sources.every((source) => isExternalSource(source.href)), row.label).toBe(true);
+    }
+    for (const point of comparison.together!.points) {
+      expect(point.sources.some(isAgentClashSource), point.text).toBe(true);
+      expect(point.sources.some((source) => source.href.startsWith("https://langfuse.com/")), point.text).toBe(true);
+    }
+    for (const point of [...comparison.together!.points, ...comparison.extraCriteria!.map((row) => row.agentclash)]) {
+      for (const { href } of point.sources.filter((source) => source.href.startsWith("/docs/"))) {
+        expect(docsFileExists(href), href).toBe(true);
+      }
+    }
+  });
+
+  it("links agent regression testing and agent evals on the page and in the export", () => {
+    const html = renderToStaticMarkup(createElement(DetailedComparisonSections, { comparison }));
+    const markdown = resolvePublicContent("/compare/agentclash-vs-langfuse")!.renderMarkdown("https://example.test");
+    expect(html).toContain("Using Langfuse and AgentClash together");
+    expect(markdown).toContain("\n\n## Using Langfuse and AgentClash together\n\n");
+    for (const path of ["/platform/agent-regression-testing", "/agent-evals"]) {
+      expect(html).toContain(`href="${path}"`);
+      expect(markdown).toContain(`](https://example.test${path})`);
+    }
+  });
+});

@@ -119,6 +119,10 @@ const AC_SOURCES = {
   providers: { label: "runtime/provider", href: `${REPO_TREE}/runtime/provider` },
   harnesses: { label: "Agent harnesses", href: "/docs/guides/agent-harnesses" },
   writePack: { label: "Write a challenge pack", href: "/docs/guides/write-a-challenge-pack" },
+  evalSpec: {
+    label: "Evaluation spec reference",
+    href: "/docs/challenge-packs/evaluation-spec-reference",
+  },
 } satisfies Record<string, SourceLink>;
 
 export const AGENTCLASH_CRITERIA: Record<CriterionKey, ComparisonCell> = {
@@ -303,11 +307,37 @@ const LANGSMITH = {
 
 const LANGFUSE = {
   docs: { label: "Langfuse docs", href: "https://langfuse.com/docs" },
+  repo: { label: "Langfuse repository", href: "https://github.com/langfuse/langfuse" },
   pricing: { label: "Langfuse pricing", href: "https://langfuse.com/pricing" },
+  selfHostPricing: {
+    label: "Langfuse self-hosted pricing",
+    href: "https://langfuse.com/pricing-self-host",
+  },
   selfHost: { label: "Langfuse self-hosting", href: "https://langfuse.com/self-hosting" },
   observability: {
     label: "Langfuse observability",
     href: "https://langfuse.com/docs/observability/overview",
+  },
+  prompts: {
+    label: "Langfuse prompt management",
+    href: "https://langfuse.com/docs/prompt-management/overview",
+  },
+  gateway: { label: "Langfuse AI Gateway", href: "https://langfuse.com/docs/gateway/overview" },
+  otel: {
+    label: "Langfuse OpenTelemetry",
+    href: "https://langfuse.com/integrations/native/opentelemetry",
+  },
+  exportUi: {
+    label: "Langfuse export from UI",
+    href: "https://langfuse.com/docs/api-and-data-platform/features/export-from-ui",
+  },
+  compareExperiments: {
+    label: "Langfuse compare experiments",
+    href: "https://langfuse.com/docs/evaluation/experiments/compare-experiments",
+  },
+  agentEvaluation: {
+    label: "Langfuse agent evaluation guide",
+    href: "https://langfuse.com/resources/engineering/ai-agent-evaluation",
   },
   sdkExperiments: {
     label: "Langfuse experiments via SDK",
@@ -1202,107 +1232,160 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
       selfHost: "Yes, free",
       ciGate: "GitHub Action, you write the threshold",
       pickIf: "You want open-source tracing and prompt management on your own servers.",
+    lastChecked: "2026-12-25",
+    intro: {
+      answer: "Langfuse is an open-source AI engineering platform for tracing, evals and prompt management. AgentClash runs tool-using agents on the same task in isolated sandboxes, scores their trajectories and gates CI on regressions.",
+      competitor: "you need production tracing and observability of live traffic, prompt management, or evals on logged traces.",
+      agentclash: "you need several agents or models run head-to-head on the same task in fresh sandboxes, a replay of each run, and a baseline-versus-candidate CI gate.",
     },
     category: "open-source LLM observability platform",
-    metaTitle: "AgentClash vs Langfuse: Open-Source Observability vs Agent Release Gates",
+    metaTitle: "AgentClash vs Langfuse: Head-to-Head Agent Runs vs LLM Tracing",
     metaDescription:
-      "A sourced comparison of AgentClash and Langfuse: sandboxes, running several models on one task, tracing, CI gating, self-host, license and price, with where each tool is the better choice.",
+      "Langfuse focuses on tracing and evals for LLM apps; AgentClash runs agents head-to-head in sandboxes with replay and CI gates. Where each fits, with sources.",
     summary: {
       competitor: {
-        text: "Langfuse describes itself as an open-source AI engineering platform that helps teams debug, analyze and iterate on AI agent applications. It covers tracing and observability, prompt management, a playground, evaluation (LLM-as-a-judge, user feedback, annotation queues) and datasets with experiments, as Langfuse Cloud or self-hosted.",
-        sources: [LANGFUSE.docs, LANGFUSE.selfHost],
+        text: "Langfuse describes itself as an open-source AI engineering platform that helps teams debug, analyze and iterate on AI agent applications. It covers tracing and observability, prompt management, a playground, evaluation (LLM-as-a-judge, code evaluators, annotation queues), datasets with experiments, and an AI gateway, as Langfuse Cloud or self-hosted.",
+        sources: [LANGFUSE.docs, LANGFUSE.pricing, LANGFUSE.selfHost],
       },
       agentclash: AGENTCLASH_SUMMARY,
     },
     competitorBetter: [
       {
-        text: "Production observability. Traces record the prompt sent, the response, token usage, latency, tool executions and retrieval steps from your running app, with sessions, agent graphs, dashboards and alerts.",
+        text: "Production tracing. Langfuse records LLM calls, tool executions and retrieval steps from your running app, with timing, inputs, outputs, token usage and cost, plus sessions, agent graphs, dashboards and alerts. AgentClash evaluates runs before release and does not trace live traffic.",
         sources: [LANGFUSE.observability, LANGFUSE.docs],
       },
       {
-        text: "Online evaluation. LLM-as-a-judge evaluators score live production traces selected by rules, and batch evaluation scores historical observations.",
+        text: "Online evaluation. LLM-as-a-judge evaluators score live observations or whole traces selected by rules with sampling, and batch evaluation scores historical observations.",
         sources: [LANGFUSE.judge],
       },
       {
-        text: "Prompt management. Versioned prompts with deployment labels, prompt metrics, and links from prompts to traces.",
-        sources: [LANGFUSE.docs],
+        text: "Prompt management. Prompts are versioned, deployed with labels, cached by the SDKs and linked to traces, so you can compare performance by prompt version.",
+        sources: [LANGFUSE.prompts],
       },
       {
-        text: "Free open-source self-hosting of the core product, with Docker Compose for testing and Kubernetes (Helm), AWS, Azure or GCP for production.",
-        sources: [LANGFUSE.selfHost, LANGFUSE.pricing],
+        text: "AI gateway. One endpoint for model calls, with gateway keys, approved models and spend per user, and every call recorded in Langfuse.",
+        sources: [LANGFUSE.gateway, LANGFUSE.docs],
       },
       {
-        text: "Experiments from the UI or the SDK on versioned datasets, with configurable concurrency and side-by-side comparison of experiment runs.",
-        sources: [LANGFUSE.sdkExperiments, LANGFUSE.uiExperiments],
+        text: "Experiments on an app you already have. The SDK runs your own code over a dataset with configurable concurrency, the UI runs prompt and model tests without code, and runs can be compared side by side against a baseline.",
+        sources: [LANGFUSE.sdkExperiments, LANGFUSE.uiExperiments, LANGFUSE.compareExperiments],
       },
       {
-        text: "Community. The repository had more than 38,000 GitHub stars when this page was checked.",
-        sources: [LANGFUSE.license],
+        text: "Integrations. Traces arrive through Python and JavaScript SDKs, more than 100 library and framework integrations, or OpenTelemetry.",
+        sources: [LANGFUSE.docs, LANGFUSE.otel],
       },
       {
-        text: "Free Hobby cloud plan (50,000 units a month, 2 users) and a $29/month Core plan with unlimited users.",
-        sources: [LANGFUSE.pricing],
+        text: "Community. The repository had about 39,000 GitHub stars when this page was checked.",
+        sources: [LANGFUSE.repo],
+      },
+      {
+        text: "Low entry price for tracing: a free Hobby cloud plan (50,000 units a month, 2 users), a $29/month Core plan with unlimited users, and free self-hosting of the core features.",
+        sources: [LANGFUSE.pricing, LANGFUSE.selfHostPricing],
       },
     ],
     agentclashBetter: [
       {
-        text: "AgentClash runs the agent. Each agent attempt executes in its own sandbox (E2B, Docker or Kubernetes). Langfuse traces your application wherever it already runs and does not document a sandbox for running agents; its sandboxed runtime is for code evaluators that score traces.",
-        sources: [AC_SOURCES.sandbox, LANGFUSE.observability, LANGFUSE.codeEvaluators],
+        text: "AgentClash runs the agent. In tool-using packs each agent gets its own fresh sandbox (E2B, Docker or Kubernetes). Langfuse SDK experiments call your application code in your own process, and the Langfuse docs we checked do not describe a sandbox per agent under test.",
+        sources: [AC_SOURCES.sandbox, LANGFUSE.sdkExperiments],
       },
       {
-        text: "One run puts several models or agents on the same task. In Langfuse each experiment runs one prompt or application version, and you compare experiments in the UI.",
-        sources: [AC_SOURCES.runs, LANGFUSE.uiExperiments],
+        text: "One run puts several models or agents on the same task. In Langfuse you run an experiment per prompt, model or application version, in parallel if you like, and then compare the experiments.",
+        sources: [AC_SOURCES.runs, LANGFUSE.uiExperiments, LANGFUSE.sdkExperiments],
       },
       AC_POINTS.ciGate(
-        "Langfuse's GitHub Action fails a workflow when your script raises `RegressionError`; you write the threshold logic, and the approved-baseline helper is example code.",
+        "Langfuse can also block a release: its GitHub Action fails the job when your script raises `RegressionError`. You write the threshold or baseline check, and the docs include example code for both.",
         [LANGFUSE.ci],
       ),
       AC_POINTS.multiTurn,
       AC_POINTS.regressions,
       {
-        text: "The whole repository is MIT. Langfuse is MIT except code in its `ee/` directories, which uses a separate license, and some self-hosted add-on features need a license key.",
-        sources: [AC_SOURCES.license, LANGFUSE.license, LANGFUSE.selfHost],
+        text: "The whole repository is MIT. Langfuse is MIT except code in its `ee/` directories, which uses a separate license, and features such as audit logs and data retention policies need a license key when self-hosted.",
+        sources: [AC_SOURCES.license, LANGFUSE.license, LANGFUSE.selfHostPricing],
+      },
+    ],
+    extraCriteria: [
+      {
+        label: "Focus",
+        agentclash: {
+          text: "Pre-release agent evaluation: several agents on the same task, replay, scorecards and release gates.",
+          sources: [AC_SOURCES.runs, AC_SOURCES.gates],
+        },
+        competitor: {
+          text: "Tracing, evaluating and improving an AI application you already run, with prompt management.",
+          sources: [LANGFUSE.docs],
+        },
+      },
+      {
+        label: "Trajectory scoring",
+        agentclash: {
+          text: "Declared in the challenge pack. Tool-call assertions check which tools ran, how often, with which arguments and in what order; behavioral signals cover recovery, exploration efficiency, error cascades and scope.",
+          sources: [AC_SOURCES.evalSpec],
+        },
+        competitor: {
+          text: "Through evaluators you set up. Code evaluators can check tool calls, arguments and step budgets, LLM judges can read a whole trace, and scores can run on experiments or live traces.",
+          sources: [LANGFUSE.agentEvaluation, LANGFUSE.judge],
+        },
       },
     ],
     criteria: {
       sandbox: {
-        text: "None documented for running agents; Langfuse traces your application wherever it runs. Code evaluators (scoring functions) run on AWS Lambda microVMs.",
-        sources: [LANGFUSE.observability, LANGFUSE.codeEvaluators],
+        text: "No sandbox per agent under test is described in the docs we checked; SDK experiments run your application code in your own process. Code evaluators, which are scoring functions, run on AWS Lambda microVMs in Langfuse Cloud.",
+        sources: [LANGFUSE.sdkExperiments, LANGFUSE.codeEvaluators],
       },
       concurrency: {
-        text: "Partly. Several experiments can run on the same dataset in parallel and be compared in the UI, and the SDK runner has a concurrency limit. Each experiment is one prompt or application version.",
-        sources: [LANGFUSE.sdkExperiments, LANGFUSE.uiExperiments],
+        text: "By comparing experiments. Each experiment covers one prompt, model or application version; several can run on the same dataset in parallel and be compared side by side.",
+        sources: [LANGFUSE.sdkExperiments, LANGFUSE.uiExperiments, LANGFUSE.compareExperiments],
       },
       replay: {
-        text: "Trace view with nested observations, timing, inputs, outputs and metadata, plus timelines and agent graphs.",
+        text: "Trace view with nested observations, timing, inputs, outputs and metadata, plus a timeline and agent graphs.",
         sources: [LANGFUSE.observability, LANGFUSE.docs],
       },
       ciGating: {
-        text: "GitHub Action (langfuse/experiment-action) fails the workflow when your script raises `RegressionError`; you write the threshold logic. Pytest and Vitest also work.",
+        text: "Yes. The GitHub Action (langfuse/experiment-action) comments results on the pull request and fails the job when your script raises `RegressionError`; you write the threshold or approved-baseline check. Pytest and Vitest also work.",
         sources: [LANGFUSE.ci],
       },
       selfHost: {
-        text: "Yes, free. Docker Compose for testing; Kubernetes (Helm), AWS, Azure or GCP for production. Needs Postgres, ClickHouse, Redis and S3-compatible storage. Some add-on features need a license key.",
-        sources: [LANGFUSE.selfHost],
+        text: "Yes, free for the core features. Docker Compose for local use and small single-VM deployments; Kubernetes (Helm), AWS, Azure or GCP for production. Needs Postgres, ClickHouse, Redis or Valkey, and S3-compatible storage. Some add-on features need a license key.",
+        sources: [LANGFUSE.selfHost, LANGFUSE.selfHostPricing],
       },
       license: {
         text: "MIT, except code in `ee/` directories, which uses a separate license.",
         sources: [LANGFUSE.license],
       },
       price: {
-        text: "Self-host: free. Cloud: Hobby free (50,000 units a month), Core $29/month, Pro $199/month, Enterprise $2,499/month. Paid plans include 100,000 units, then $8 per 100,000 units.",
-        sources: [LANGFUSE.pricing],
+        text: "Self-host: open-source edition free, Enterprise custom. Cloud: Hobby free (50,000 units a month, 2 users), Core $29/month, Pro $199/month, Enterprise $2,499/month. Paid plans include 100,000 units, then $8 per 100,000 units, lower with volume.",
+        sources: [LANGFUSE.pricing, LANGFUSE.selfHostPricing],
       },
       tracing: {
-        text: "Yes. Production tracing, dashboards and alerts, and LLM-as-a-judge evaluators on live traces.",
+        text: "Yes. Production tracing, dashboards and alerts, with LLM-as-a-judge evaluators on live observations and traces.",
         sources: [LANGFUSE.docs, LANGFUSE.judge],
       },
+    },
+    together: {
+      points: [
+        {
+          text: "The two cover different stages: trace and score live traffic in Langfuse, and run candidate agents head-to-head in AgentClash before a release, with `agentclash compare gate` deciding whether CI passes.",
+          sources: [LANGFUSE.observability, AC_SOURCES.gates],
+        },
+        {
+          text: "Production cases can move from one to the other by file. Langfuse exports most tables as CSV or JSON, and `agentclash dataset import <dataset-id> <file> --format csv` accepts a column mapping for generic files. AgentClash has no Langfuse-specific importer, so you map the columns yourself.",
+          sources: [LANGFUSE.exportUi, AC_SOURCES.datasets],
+        },
+        {
+          text: "If your app emits OpenTelemetry, Langfuse accepts those traces directly, and `agentclash dataset import-traces <dataset-id> <file> --source otel` turns an OpenTelemetry JSON file into dataset candidates you review before use.",
+          sources: [LANGFUSE.otel, AC_SOURCES.datasets],
+        },
+      ],
+      related: [
+        { label: "Agent regression testing", href: "/platform/agent-regression-testing" },
+        { label: "Agent evals", href: "/agent-evals" },
+      ],
     },
     faq: [
       {
         question: "Is AgentClash a Langfuse alternative?",
         answer:
-          "Only in part. Langfuse is built for tracing, prompt management and evaluation of an application you already run, and AgentClash does none of the production side. AgentClash is the closer fit when you need to run several agents on the same task in sandboxes before release and fail a pull request on a regression.",
+          "Only in part. Langfuse is built for tracing, prompt management and evaluation of an application you already run, and AgentClash does no production tracing. AgentClash is the closer fit when you need to run several agents on the same task in sandboxes before release and fail a pull request on a regression.",
       },
       {
         question: "Can I use Langfuse and AgentClash together?",
@@ -1310,9 +1393,24 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
           "Yes, as separate tools: Langfuse for production tracing and prompt management, AgentClash for pre-release agent runs and CI gates. AgentClash has no Langfuse importer today; `agentclash dataset import-traces <dataset-id> <file> --source otel` accepts OpenTelemetry traces.",
       },
       {
+        question: "Does Langfuse have a CI gate?",
+        answer:
+          "Yes. Langfuse experiments run in CI, and its GitHub Action fails the job when your script raises `RegressionError`. You write the threshold or baseline check. AgentClash ships the comparison as a command, `agentclash compare gate`, with exit codes for pass, fail, warning and insufficient evidence.",
+      },
+      {
+        question: "Can Langfuse evaluate agent trajectories?",
+        answer:
+          "Yes. Langfuse code evaluators can check tool calls, arguments and step budgets, and LLM judges can read a whole trace. AgentClash declares its trajectory checks in the challenge pack and applies them to every agent in the run.",
+      },
+      {
+        question: "How much does each cost?",
+        answer:
+          "AgentClash is Free at $0, Pro at $49/month ($39/month billed annually), Team at $100/month ($80/month billed annually) and Enterprise custom. Langfuse Cloud is Hobby free, Core $29/month, Pro $199/month and Enterprise $2,499/month, plus usage beyond the included units. Both can be self-hosted for free. Prices were checked on 2026-12-25.",
+      },
+      {
         question: "Are both open source?",
         answer:
-          "Yes. AgentClash is MIT for the whole repository. Langfuse is MIT except code in its `ee/` directories, and both can be self-hosted for free.",
+          "Yes. AgentClash is MIT for the whole repository. Langfuse is MIT except code in its `ee/` directories, which uses a separate license.",
       },
     ],
   },
