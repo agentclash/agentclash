@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TrackedLink } from "@/components/analytics/tracked-cta";
 import { ArrowLeft } from "lucide-react";
 import { ClashMark } from "@/components/marketing/clash-mark";
+import { JsonLd, breadcrumbSchema } from "@/components/marketing/json-ld";
 import { whyMetadata } from "./metadata";
 
 export const metadata = whyMetadata;
@@ -9,6 +10,13 @@ export const metadata = whyMetadata;
 export default function WhyWeBuiltThisPage() {
   return (
     <main className="min-h-screen bg-[#060606] text-white">
+      <JsonLd
+        id="agentclash-why-schema"
+        data={breadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Why AgentClash", url: "/why" },
+        ])}
+      />
       <header className="px-5 sm:px-12 py-5 sm:py-6 border-b border-white/[0.06]">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between">
           <Link

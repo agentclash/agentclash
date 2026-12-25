@@ -1,14 +1,14 @@
 ---
-title: "AI Agent Evaluation Tools 2026: 14 Compared"
+title: "Best AI Agent Evaluation Tools 2026: 14 Compared"
 date: "2026-07-09"
-dateModified: "2026-12-23"
-description: "Compare 14 AI agent evaluation and testing tools, including Braintrust, LangSmith and Promptfoo, on tracing, CI gates, self-hosting, price and trade-offs."
+dateModified: "2026-12-25"
+description: "Which AI agent evaluation tool fits your team? Compare 14, including LangSmith and Braintrust, on price, license, self-hosting, CI gates and tracing."
 author: "Atharva"
 ---
 
 AI agent evaluation tools help teams test agent behavior and decide whether a change can ship. Choose a tracing platform for live traffic, a task runner for same-task comparisons, or a CI gate for regressions. For ticket workflows, see [support agent evaluation](/use-cases/support-agent-evaluation).
 
-**Updated December 23, 2026.** Facts about other tools were checked on 2026-12-15.
+**Updated December 25, 2026.** Facts about other tools were checked on 2026-12-15. The Braintrust CI gate was rechecked on 2026-12-25.
 
 ## Three jobs an agent evaluation tool can do
 
@@ -24,7 +24,7 @@ The table starts with production observability, moves to application testing, an
 
 | Tool | License / open source | Self-host | Head-to-head runs of several models on one task | CI gate | Production tracing |
 | --- | --- | --- | --- | --- | --- |
-| [Braintrust](/compare/agentclash-vs-braintrust) | Apache-2.0 JS SDK | Enterprise data plane | Parallel playground chains | Custom reporter for score thresholds | Yes |
+| [Braintrust](/compare/agentclash-vs-braintrust) | Apache-2.0 JS SDK | Enterprise data plane | Parallel playground chains | GitHub Action with `fail_on_regression` | Yes |
 | [LangSmith](/compare/agentclash-vs-langsmith) | Commercial platform | Enterprise add-on | Compare separate experiments | pytest or Vitest assertions | Yes |
 | [Langfuse](/compare/agentclash-vs-langfuse) | MIT-style core, separate enterprise license | Yes | Compare separate experiments | GitHub Action with your threshold | Yes |
 | [Arize Phoenix](/compare/agentclash-vs-arize-phoenix) | Elastic License 2.0, source-available | Yes | No | not stated | Yes |
@@ -86,7 +86,7 @@ We selected tools that evaluate agent behavior, have public documentation, and a
 
 ## Sources
 
-- Braintrust · [pricing](https://www.braintrust.dev/pricing) and [CI score reporting](https://docs.braintrust.dev/evaluate/run-in-ci).
+- Braintrust · [pricing](https://www.braintrust.dev/pricing) and [CI regression gate](https://docs.braintrust.dev/evaluate/run-in-ci).
 - LangSmith · [pricing](https://www.langchain.com/pricing) and [evaluation documentation](https://docs.langchain.com/langsmith/evaluation-concepts).
 - Langfuse · [license](https://github.com/langfuse/langfuse/blob/main/LICENSE) and [cloud and self-hosted pricing](https://langfuse.com/pricing).
 - [Arize Phoenix README and license](https://github.com/Arize-ai/phoenix), [Maxim AI platform](https://www.getmaxim.ai/) and [Splunk on Galileo](https://www.splunk.com/en_us/blog/leadership/splunk-observability-galileo.html).
@@ -107,7 +107,7 @@ Use Harbor for Terminal-Bench workloads or Inspect AI for research tasks you def
 
 ### How do I block a pull request when an agent regresses?
 
-Make a baseline comparison a required CI check and have the job fail when the candidate crosses a threshold you set before testing. AgentClash returns separate exit codes for failure, warning and insufficient evidence. Braintrust can post results to a pull request, but blocking on a score takes a custom reporter.
+Make a baseline comparison a required CI check and have the job fail when the candidate crosses a threshold you set before testing. AgentClash returns separate exit codes for failure, warning and insufficient evidence. Braintrust's GitHub Action posts results to the pull request and fails the step on score regressions when you set `fail_on_regression: true`.
 
 ### How do I compare several models on the same agent task?
 

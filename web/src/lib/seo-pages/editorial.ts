@@ -23,6 +23,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
       { title: "Write a challenge pack", text: "Author and validate a challenge pack.", href: "/docs/guides/write-a-challenge-pack" },
       { title: "CI/CD agent gates", text: "Turn a passing eval into a release gate.", href: "/docs/guides/ci-cd-agent-gates" },
       { title: "Agent regression testing", text: "Schedule regression runs and gate pull requests.", href: "/platform/agent-regression-testing" },
+      { title: "AI agent evaluation tools compared", text: "Compare 14 tools on price, license, self-hosting, CI gates and tracing.", href: "/blog/top-ai-agent-evaluation-tools-2026" },
     ],
   },
   "/llm-agent-evaluation": {
@@ -191,6 +192,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
     workflow: [{ title: "Inspect the research pack", text: "Read the deep research analyst task and evaluation configuration." }, { title: "Review the output", text: "Check the fixture's criteria and verify claims against sources appropriate to the task." }],
     relatedLinks: [
       { title: "Deep research analyst pack", text: "Inspect the research task and evaluation configuration in the example pack.", href: "https://github.com/agentclash/agentclash/blob/main/examples/challenge-packs/deep-research-analyst.yaml" },
+      { title: "AI agent evaluation tools compared", text: "Compare 14 tools on price, license, self-hosting, CI gates and tracing.", href: "/blog/top-ai-agent-evaluation-tools-2026" },
       { title: "Evaluation spec reference", text: "Review available evaluation configuration.", href: "/docs/challenge-packs/evaluation-spec-reference" },
     ],
   },
@@ -200,6 +202,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
     workflow: [{ title: "Model a conversation", text: "Use the multi-turn refund recovery scenario to define the exchange." }, { title: "Check the response", text: "Inspect how the agent handles the simulated refund and its configured evaluation." }],
     relatedLinks: [
       { title: "Multi-turn refund recovery pack", text: "Inspect the multi-turn refund scenario and its evaluation setup.", href: "https://github.com/agentclash/agentclash/blob/main/examples/challenge-packs/multi-turn-refund-recovery.yaml" },
+      { title: "AI agent evaluation tools compared", text: "Compare 14 tools on price, license, self-hosting, CI gates and tracing.", href: "/blog/top-ai-agent-evaluation-tools-2026" },
       { title: "Write a challenge pack", text: "Author and validate a challenge pack.", href: "/docs/guides/write-a-challenge-pack" },
     ],
   },

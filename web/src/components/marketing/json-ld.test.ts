@@ -35,6 +35,7 @@ describe("productSchema", () => {
       sameAs: [
         "https://github.com/agentclash/agentclash",
         "https://www.npmjs.com/package/agentclash",
+        "https://x.com/AgentClashDev",
       ],
       offers: {
         "@type": "Offer",
@@ -324,6 +325,7 @@ describe("organizationSchema", () => {
       sameAs: [
         "https://github.com/agentclash/agentclash",
         "https://www.npmjs.com/package/agentclash",
+        "https://x.com/AgentClashDev",
       ],
     });
   });

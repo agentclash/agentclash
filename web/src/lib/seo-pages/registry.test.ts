@@ -123,6 +123,14 @@ describe("SEO page registry", () => {
     }
   });
 
+  it("titles the open source page after its H1", () => {
+    const page = getSeoPageByPath("/open-source-ai-agent-evaluation")!;
+    expect(page.pageTitle.toLowerCase()).toBe(`${page.h1} - AgentClash`.toLowerCase());
+    expect(page.pageTitle.length).toBeLessThanOrEqual(60);
+    expect(page.metaDescription).toMatch(/^Open source AI agent evaluation/);
+    expect(page.metaDescription.length).toBeLessThanOrEqual(155);
+  });
+
   it("includes SEO hub links on S-tier landing pages", () => {
     expect(getSeoPageByPath("/agent-evals")?.relatedLinks.length).toBeGreaterThan(
       3,

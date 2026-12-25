@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd, breadcrumbSchema } from "@/components/marketing/json-ld";
 import { teamMetadata } from "./metadata";
 
 export const metadata = teamMetadata;
@@ -13,6 +14,13 @@ const TEAM = [
 export default function TeamPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-16">
+      <JsonLd
+        id="agentclash-team-schema"
+        data={breadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Team", url: "/team" },
+        ])}
+      />
       <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl text-center tracking-[-0.02em] leading-[1.15]">
         The team behind AgentClash
       </h1>

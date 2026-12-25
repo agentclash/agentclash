@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import { describe, expect, it, vi } from "vitest";
 import { metadata as homeMetadata } from "./page";
@@ -84,6 +86,19 @@ describe("public canonical metadata", () => {
     expectCanonical(whyMetadata, "/why");
     expectCanonical(teamMetadata, "/team");
     expectCanonical(changelogMetadata, "/changelog");
+  });
+
+  it("keeps the homepage social images that a page-level openGraph block drops", () => {
+    expect(homeMetadata.openGraph).toMatchObject({
+      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+    });
+    expect(homeMetadata.twitter).toMatchObject({
+      card: "summary_large_image",
+      images: [{ url: "/twitter-image.png" }],
+    });
+    for (const file of ["og-image.png", "twitter-image.png"]) {
+      expect(existsSync(path.join(process.cwd(), "public", file)), file).toBe(true);
+    }
   });
 
   it("keeps query-based tryout sessions out of the index", async () => {
