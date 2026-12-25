@@ -16,6 +16,13 @@ import {
   type SourceLink,
 } from "@/lib/comparison-details";
 import {
+  ALTERNATIVES,
+  HUB_ANSWER,
+  HUB_ROWS,
+  HUB_TABLE,
+  alternativeHref,
+} from "@/lib/comparison-hub";
+import {
   DOCS_ORIGIN,
   getAllDocSlugs,
   getDocBySlug,
@@ -595,6 +602,30 @@ function renderCompareHub(origin: string): string {
     `Source: ${origin}/compare`,
     `Markdown export: ${origin}/md/compare`,
     "",
+    `## ${HUB_ANSWER.title}`,
+    "",
+    ...HUB_ANSWER.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+    `## ${HUB_TABLE.title}`,
+    "",
+    HUB_TABLE.description,
+    "",
+    `| ${HUB_TABLE.columns.join(" | ")} |`,
+    `| ${HUB_TABLE.columns.map(() => "---").join(" | ")} |`,
+    ...HUB_ROWS.map(
+      (row) =>
+        `| [${row.name}](${origin}/md/compare/${row.slug}) | ${[row.category, row.license, row.selfHost, row.ciGate, row.pickIf].map(escapeTableCell).join(" | ")} |`,
+    ),
+    "",
+    ...ALTERNATIVES.flatMap((list) => [
+      `## ${list.title}`,
+      "",
+      list.intro,
+      "",
+      ...list.options.map(
+        (option) => `- [${option.name}](${origin}${alternativeHref(option.name)}) ${option.reason}`,
+      ),
+      "",
+    ]),
     "## Capability matrix",
     "",
     "| Capability | AgentClash | " + COMPETITORS.slice(0, 6).map((item) => item.name).join(" | ") + " |",

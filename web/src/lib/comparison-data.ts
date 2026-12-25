@@ -56,14 +56,16 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     sub: "A fresh sandbox per agent: E2B microVMs on the hosted service, Docker or Kubernetes when self-hosted. Real files, real shell, real side effects.",
     // Braintrust: sandbox evals on Lambda/Modal (public preview) and a Harbor
     // plugin. LangSmith: GA microVM sandboxes, separate from experiments.
-    cells: ["yes", "partial", "partial", "partial", "no", "no", "no"],
+    // Arize Phoenix: a Harbor plugin records trials that Harbor runs in sandboxes.
+    cells: ["yes", "partial", "partial", "partial", "no", "partial", "no"],
   },
   {
     label: "Same-task concurrent eval",
     sub: "Every model in a run gets the same task, tools, and limits, and the agents run in parallel.",
     // Braintrust: parallel playground matrix (prompt chaining only). Langfuse:
-    // parallel experiments on one dataset, one version each.
-    cells: ["yes", "partial", "no", "partial", "partial", "no", "no"],
+    // parallel experiments on one dataset, one version each. Arize Phoenix:
+    // prompt versions side by side in the playground, one experiment per agent.
+    cells: ["yes", "partial", "no", "partial", "partial", "partial", "no"],
   },
   {
     label: "Trajectory scoring",
@@ -135,9 +137,9 @@ const COMPETITOR_NOTES: Record<string, string> = {
   Langfuse:
     "Langfuse is an open-source AI engineering platform: tracing and observability, prompt management, LLM-as-a-judge evaluation, and datasets with experiments, in the cloud or self-hosted. Choose it when tracing, prompt management, and analytics over production LLM calls matter most.",
   "Arize Phoenix":
-    "Arize Phoenix is great for LLM and ML observability, tracing, and evaluation — especially RAG inspection and production monitoring. Use it when observability and offline evals are the focus.",
+    "Arize Phoenix is a self-hosted platform for tracing, evaluating, and improving AI agents, free with every feature under the Elastic License 2.0. Choose it when you want OpenTelemetry traces, live evaluators, and experiments in one container.",
   "OpenAI Evals":
-    "OpenAI Evals is a solid open framework for building and running model and prompt evals, especially within the OpenAI ecosystem. It fits when you're scoring model outputs against datasets.",
+    "OpenAI Evals is an MIT-licensed framework and benchmark registry on GitHub. OpenAI shut down the separate hosted Evals API and dashboard on November 30, 2026. The repository fits when you want to score model outputs against datasets from the command line.",
 };
 
 // Competitors that appear as columns in the landing/hub capability matrix.
@@ -174,25 +176,26 @@ const EXTENDED_COMPETITORS: ExtendedCompetitor[] = [
     name: "DeepEval",
     tag: "LLM eval framework",
     whereItFits:
-      "DeepEval is an excellent open-source, Pytest-style LLM evaluation framework — 50+ research-backed metrics including tool correctness, task completion, and multi-turn simulation, run locally or in CI. Reach for it when you want code-first, metric-on-trace evals inside your existing test suite.",
+      "DeepEval is an open-source, pytest-style LLM evaluation framework with ready-made metrics such as tool correctness and task completion, plus multi-turn simulation, run locally or in CI. Choose it when you want metrics on outputs and traces inside your existing test suite.",
     // multi-turn (sim, trace-based), no sandbox, no race, trajectory (tool
-    // correctness/trace), cross-provider judges, composite (50+ metrics), CI
+    // correctness/trace), cross-provider judges, composite (many metrics), CI
     // dataset regression.
     verdicts: ["partial", "no", "no", "partial", "partial", "partial", "partial"],
   },
   {
     name: "Galileo",
-    tag: "LLM observability",
+    tag: "agent observability, now Splunk",
     whereItFits:
-      "Galileo is a strong LLM observability and evaluation platform with purpose-built agentic metrics like tool selection quality and session success, plus real-time guardrails. Choose it when production observability and guardrailing of live agents matter most.",
+      "Galileo became Splunk Agent Observability on August 7, 2026. It combines production tracing, agent evaluators such as tool selection quality and action completion, and runtime guardrails. Choose it when observing and guarding live agents matters most.",
     verdicts: ["partial", "no", "no", "partial", "partial", "partial", "no"],
   },
   {
     name: "Patronus AI",
-    tag: "eval & guardrails",
+    tag: "AI research, eval platform retired",
     whereItFits:
-      "Patronus AI is great for LLM evaluation, guardrails, and agent trace diagnosis — its Percival agent localizes reasoning, planning, and execution faults across long traces. Use it when you need to monitor and debug failing agents at scale.",
-    verdicts: ["partial", "no", "no", "partial", "partial", "partial", "no"],
+      "Patronus AI has retired its LLM evaluation platform, including Percival, and now works as a research lab on training data and simulated environments. Its public research, such as the TRAIL benchmark for finding errors in agent traces, is still available.",
+    // The evaluation platform is retired, so none of the capabilities apply.
+    verdicts: ["no", "no", "no", "no", "no", "no", "no"],
   },
   {
     name: "Ragas",
@@ -214,7 +217,7 @@ const EXTENDED_COMPETITORS: ExtendedCompetitor[] = [
     name: "MLflow",
     tag: "MLOps & agent eval",
     whereItFits:
-      "MLflow is an excellent open-source MLOps platform with agent evaluation, tracing, and pluggable scorers (DeepEval, Ragas, Phoenix). Reach for it when experiment tracking and metric plugins inside an existing MLflow stack are the priority.",
+      "MLflow is an Apache-2.0 platform for tracing, evaluating, and managing LLM apps, agents, and ML models, with third-party scorers from DeepEval, Ragas, Phoenix, and others. Choose it when you want traces, evals, and experiment tracking in one self-hosted server.",
     verdicts: ["partial", "no", "no", "partial", "partial", "partial", "partial"],
   },
   {

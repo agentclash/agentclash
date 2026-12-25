@@ -14,16 +14,25 @@ import {
   COMPETITORS,
   MARK_LABEL,
 } from "@/lib/comparison-data";
+import {
+  ALTERNATIVES,
+  HUB_ANSWER,
+  HUB_FAQ,
+  HUB_ROWS,
+  HUB_TABLE,
+  alternativeHref,
+} from "@/lib/comparison-hub";
 import { markdownAlternate, ogImageUrl } from "@/lib/seo";
 import { AGENT_EVALUATION_FEATURES } from "@/lib/seo-features";
 import { CompareShell } from "./_components/compare-shell";
+import { InlineText } from "./_components/detailed-comparison";
 import { TrackedLink } from "@/components/analytics/tracked-cta";
 
 const PAGE_PATH = "/compare";
 const PAGE_TITLE =
   "Compare AI Agent Evaluation Tools | AgentClash";
 const PAGE_DESCRIPTION =
-  "Compare AgentClash with Promptfoo, Braintrust, LangSmith, Maxim AI and other agent evaluation tools. Explore capabilities, trade-offs and sourced comparisons.";
+  "Compare AgentClash with Promptfoo, Braintrust, LangSmith, Maxim AI and 11 other agent evals tools. Find LangSmith and Braintrust alternatives, with sources.";
 const SOCIAL_IMAGE = ogImageUrl({
   title: "AgentClash compared",
   subtitle: "Harnesses, eval frameworks, and observability platforms",
@@ -31,6 +40,7 @@ const SOCIAL_IMAGE = ogImageUrl({
 });
 
 const faqItems = [
+  ...HUB_FAQ,
   {
     question: "What kinds of tools does this page compare?",
     answer:
@@ -127,6 +137,88 @@ export default function ComparePage() {
             <p className="mt-8 max-w-[64ch] text-base leading-8 text-white/62 sm:text-lg">
               {PAGE_DESCRIPTION}
             </p>
+          </div>
+        </section>
+
+        <section className="border-t border-white/[0.06] px-6 py-16 sm:px-12">
+          <div className="mx-auto max-w-[1440px]">
+            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              {HUB_ANSWER.title}
+            </h2>
+            {HUB_ANSWER.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="mt-4 max-w-[76ch] text-base leading-8 text-white/70">
+                {paragraph}
+              </p>
+            ))}
+
+            <h2 className="mt-16 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              {HUB_TABLE.title}
+            </h2>
+            <p className="mt-3 max-w-[70ch] text-sm leading-7 text-white/55">
+              {HUB_TABLE.description}
+            </p>
+            <div className="mt-8 overflow-x-auto">
+              <table className="w-full min-w-[1080px] border-collapse text-left text-sm leading-6 text-white/70">
+                <thead>
+                  <tr className="border-b border-white/[0.14] text-white">
+                    {HUB_TABLE.columns.map((column) => (
+                      <th key={column} scope="col" className="px-3 py-4 font-semibold first:pl-0">
+                        {column}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {HUB_ROWS.map((row) => (
+                    <tr key={row.slug} className="border-b border-white/[0.06] align-top">
+                      <th scope="row" className="py-4 pr-3 font-medium text-white">
+                        <Link
+                          href={`/compare/${row.slug}`}
+                          className="underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+                        >
+                          {row.name}
+                        </Link>
+                      </th>
+                      {[row.category, row.license, row.selfHost, row.ciGate, row.pickIf].map(
+                        (cell, index) => (
+                          <td key={HUB_TABLE.columns[index + 1]} className="px-3 py-4">
+                            <InlineText text={cell} />
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-6 pb-16 sm:px-12">
+          <div className="mx-auto grid max-w-[1440px] gap-6 lg:grid-cols-2">
+            {ALTERNATIVES.map((list) => (
+              <div
+                key={list.id}
+                id={list.id}
+                className="scroll-mt-8 rounded-md border border-white/[0.08] bg-white/[0.03] p-6"
+              >
+                <h2 className="text-2xl font-semibold tracking-tight text-white">{list.title}</h2>
+                <p className="mt-4 text-sm leading-7 text-white/65">{list.intro}</p>
+                <ul className="mt-5 space-y-3 text-sm leading-7 text-white/70">
+                  {list.options.map((option) => (
+                    <li key={option.name}>
+                      <Link
+                        href={alternativeHref(option.name)}
+                        className="font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+                      >
+                        {option.name}
+                      </Link>{" "}
+                      {option.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
 

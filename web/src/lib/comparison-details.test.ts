@@ -42,14 +42,6 @@ const REQUIRED_CRITERIA = [
   "price",
   "tracing",
 ] as const;
-const REQUIRED_COMPETITORS = [
-  "Harbor",
-  "Inspect AI",
-  "Braintrust",
-  "LangSmith",
-  "Langfuse",
-  "Promptfoo",
-];
 
 // Matches the "prompt eval tool" framing in its common spellings: "prompt eval
 // tool", "prompt-eval platforms", "prompt-evaluation tools", "Prompt-Eval
@@ -109,10 +101,29 @@ describe("prompt eval label detector", () => {
 });
 
 describe("detailed comparisons", () => {
-  it("covers Harbor, Inspect AI, Braintrust, LangSmith and Langfuse", () => {
+  it("covers every competitor that has a /compare page", () => {
     expect(DETAILED_COMPARISONS.map((item) => item.name).sort()).toEqual(
-      [...REQUIRED_COMPETITORS].sort(),
+      COMPETITORS.map((competitor) => competitor.name).sort(),
     );
+  });
+
+  it("dates each re-checked comparison with a real UTC day that is not in the future", () => {
+    for (const { name, lastChecked } of DETAILED_COMPARISONS) {
+      if (!lastChecked) continue;
+      const parsed = new Date(`${lastChecked}T00:00:00Z`);
+      expect(parsed.toISOString().slice(0, 10), name).toBe(lastChecked);
+      expect(parsed.getTime(), name).toBeLessThanOrEqual(Date.now());
+    }
+  });
+
+  it("tells readers which competitor products were retired, shut down or renamed", () => {
+    const text = (name: string) => {
+      const { intro, faq } = getDetailedComparison(name)!;
+      return `${intro!.answer} ${faq.map((item) => `${item.question} ${item.answer}`).join(" ")}`;
+    };
+    expect(text("Patronus AI")).toMatch(/retired its LLM evaluation platform/);
+    expect(text("OpenAI Evals")).toMatch(/shut down .*November 30, 2026/);
+    expect(text("Galileo")).toMatch(/Splunk Agent Observability/);
   });
 
   it("maps every detailed comparison to an existing /compare page", () => {
@@ -280,7 +291,11 @@ describe("compare surfaces drop the prompt-eval label", () => {
     // The hub serves people comparing other tools, not people replacing AgentClash.
     expect(title).not.toMatch(/AgentClash Alternatives/i);
     expect(description).toMatch(/^Compare AgentClash/);
-    for (const name of ["Promptfoo", "Braintrust", "LangSmith", "Maxim AI"]) expect(description).toContain(name);
+    const named = ["Promptfoo", "Braintrust", "LangSmith", "Maxim AI"];
+    for (const name of named) expect(description).toContain(name);
+    expect(description).toContain(`${COMPETITORS.length - named.length} other`);
+    expect(description).toMatch(/LangSmith and Braintrust alternatives/);
+    expect(description.length).toBeLessThanOrEqual(160);
     expect(compareHubMetadata.openGraph?.title).toBe(title);
     expect(compareHubMetadata.openGraph?.description).toBe(description);
     expect(compareHubMetadata.twitter?.title).toBe(title);
@@ -377,16 +392,6 @@ describe("detailed compare Markdown export", () => {
     },
   );
 
-  it("keeps the template export for competitors without a detailed comparison", () => {
-    const item = resolvePublicContent("/compare/agentclash-vs-deepeval");
-    expect(item).not.toBeNull();
-    expect(item!.lastModified).toBeUndefined();
-    expect(item!.description).toContain("categorized here as");
-    const markdown = item!.renderMarkdown("https://example.test");
-    expect(markdown).toContain("## Capability comparison");
-    expect(markdown).not.toContain("Last checked");
-  });
-
   it.each(DETAILED_COMPARISONS.map((comparison) => [comparison.name, comparison] as const))(
     "lays out every %s section, point and FAQ answer in the Markdown export",
     (_name, comparison) => {
@@ -427,15 +432,6 @@ describe("detailed compare Markdown export", () => {
       expect(markdown.endsWith(comparison.faq.at(-1)!.answer)).toBe(true);
     },
   );
-
-  it("keeps the generic FAQ and export for competitors without a detailed comparison", () => {
-    const competitor = COMPETITORS.find((item) => item.name === "DeepEval")!;
-    const faq = competitorFaq(competitor);
-    const item = resolvePublicContent(`/compare/${competitor.slug}`)!;
-    expect(faq).toHaveLength(3);
-    expect(item.renderMarkdown("https://example.test")).toContain(`## Capability comparison`);
-    for (const entry of faq) expect(item.renderMarkdown()).toContain(entry.question);
-  });
 
   it("rejects source URLs that are not absolute https links", () => {
     expect(isExternalSource("ftp://x.example https://a.example")).toBe(false);
