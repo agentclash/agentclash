@@ -36,6 +36,15 @@ describe("meta descriptions flagged as too short", () => {
     expect(post!.description.length).toBeLessThanOrEqual(MAX);
   });
 
+  it("/blog/top-ai-agent-evaluation-tools-2026 keeps a title and description that fit a search result", () => {
+    const post = getPostBySlug("top-ai-agent-evaluation-tools-2026");
+    expect(post).not.toBeNull();
+    // The page title adds a 13-character brand suffix.
+    expect(post!.title.length).toBeLessThanOrEqual(48);
+    expect(post!.description.length).toBeGreaterThanOrEqual(120);
+    expect(post!.description.length).toBeLessThanOrEqual(155);
+  });
+
   // An unquoted frontmatter value containing ": " is invalid YAML and makes the
   // page fail to load. Check that every docs page still loads with a string
   // description.

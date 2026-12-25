@@ -37,6 +37,14 @@ const COLUMNS: Array<{
     ],
   },
   {
+    heading: "Resources",
+    links: [
+      { href: "/blog/top-ai-agent-evaluation-tools-2026", label: "AI agent evaluation tools compared" },
+      { href: "/open-source-ai-agent-evaluation", label: "Open source AI agent evaluation" },
+      { href: "/resources/eval-checklist", label: "Evaluation checklist" },
+    ],
+  },
+  {
     heading: "Company",
     links: [
       { href: "/benchmarks", label: "Benchmarks" },
