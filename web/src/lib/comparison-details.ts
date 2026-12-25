@@ -622,7 +622,7 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
   },
   {
     name: "Braintrust",
-    lastChecked: "2026-12-14",
+    lastChecked: "2026-12-25",
     intro: { answer: "Braintrust is an observability and evals platform for production AI apps and agents. AgentClash runs tool-using agents on the same task in sandboxes before release and gates CI on regressions; the tools can run together.", competitor: "you need production tracing, online scoring, versioned datasets, a playground or eval feedback on pull requests.", agentclash: "you need several agents on the same task in isolated sandboxes, replay evidence, a built-in CI gate or full MIT self-hosting." },
     category: "AI observability and evals platform",
     metaTitle: "AgentClash vs Braintrust: Production Tracing vs Sandboxed Agent Runs",
@@ -657,7 +657,7 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
         sources: [BRAINTRUST.remote],
       },
       {
-        text: "Pull-request feedback. A ready-made GitHub Action posts eval results as a PR comment, and experiment comparisons show improved and regressed cases with cost and latency changes.",
+        text: "Pull-request feedback. A ready-made GitHub Action posts eval results as a PR comment and can fail the step on score regressions with `fail_on_regression: true`. Experiment comparisons show improved and regressed cases with cost and latency changes.",
         sources: [BRAINTRUST.ci, BRAINTRUST.compare],
       },
       {
@@ -683,7 +683,7 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
         sources: [AC_SOURCES.runs, BRAINTRUST.playgrounds],
       },
       AC_POINTS.ciGate(
-        "Braintrust's `bt eval` exits nonzero when an eval throws; failing a build on score regressions needs a custom reporter.",
+        "Braintrust's GitHub Action also gates on score regressions; the AgentClash verdict comes from sandboxed agent runs and separates a warning from missing evidence.",
         [BRAINTRUST.ci],
       ),
       AC_POINTS.multiTurn,
@@ -707,7 +707,7 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
         sources: [BRAINTRUST.tracing, BRAINTRUST.compare],
       },
       ciGating: {
-        text: "GitHub Action posts results as a PR comment. `bt eval` exits nonzero if an eval throws; failing on scores needs a custom reporter.",
+        text: "GitHub Action posts results as a PR comment and fails the step on score regressions when `fail_on_regression: true` is set. In other CI systems, `bt eval` exits nonzero if an eval throws, and a custom reporter sets other rules.",
         sources: [BRAINTRUST.ci],
       },
       selfHost: {
