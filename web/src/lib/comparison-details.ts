@@ -1232,6 +1232,7 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
       selfHost: "Yes, free",
       ciGate: "GitHub Action, you write the threshold",
       pickIf: "You want open-source tracing and prompt management on your own servers.",
+    },
     lastChecked: "2026-12-25",
     intro: {
       answer: "Langfuse is an open-source AI engineering platform for tracing, evals and prompt management. AgentClash runs tool-using agents on the same task in isolated sandboxes, scores their trajectories and gates CI on regressions.",
