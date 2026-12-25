@@ -25,6 +25,8 @@ import HomePage from "./landing";
 const HOME_TITLE = "AgentClash - Open-source AI agent evals & benchmarks";
 const HOME_DESCRIPTION =
   "Build, replay, score, and regression-test AI agents with open-source evals, traces, benchmarks, and CI gates. A LangSmith alternative for agent workflow testing and prompt regression testing.";
+const HOME_SOCIAL_IMAGE_ALT =
+  "AgentClash: find where your agent broke, replay failures and gate releases.";
 
 export const metadata: Metadata = {
   title: HOME_TITLE,
@@ -57,11 +59,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "AgentClash",
+    // Next.js replaces the layout's openGraph and twitter objects instead of
+    // merging them, so the images have to be repeated here.
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: HOME_SOCIAL_IMAGE_ALT,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
+    images: [{ url: "/twitter-image.png", alt: HOME_SOCIAL_IMAGE_ALT }],
   },
 };
 
