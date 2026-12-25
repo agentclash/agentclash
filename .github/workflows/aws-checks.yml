@@ -168,7 +168,7 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
     - name: Configure the reviewed image export engine
-      uses: docker/setup-docker-action@3f1ab1ab0e29231562e4db4ca600c1a49653bac6
+      uses: docker/setup-docker-action@73d4724fbf5a35e09681793722cf06186c27f833
       with:
         version: v29.3.1
         daemon-config: '{"debug":false,"log-level":"fatal","features":{"containerd-snapshotter":true}}'
