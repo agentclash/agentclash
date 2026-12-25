@@ -22,6 +22,7 @@ import {
   competitorFaq,
 } from "./comparison-data";
 import { HOME_FAQ } from "./home-faq";
+import { PRICING_TIERS } from "./pricing-data";
 import {
   buildPublicLlmsFull,
   buildPublicLlmsIndex,
@@ -211,6 +212,11 @@ describe("detailed comparisons", () => {
     expect(AGENTCLASH_CRITERIA.license.text).toContain("MIT");
     expect(AGENTCLASH_CRITERIA.price.text).toContain("$49/month");
     expect(AGENTCLASH_CRITERIA.price.text).toContain("$100/month");
+    for (const { name, prices } of PRICING_TIERS.filter((tier) => ["Pro", "Team"].includes(tier.name))) {
+      expect(AGENTCLASH_CRITERIA.price.text).toContain(
+        `${name} ${prices.monthly.value}/month (${prices.yearly.value}/month billed annually)`,
+      );
+    }
     // Self-hosting must not read as if it needs E2B.
     expect(AGENTCLASH_CRITERIA.sandbox.text).toMatch(/Docker or Kubernetes/);
     expect(AGENTCLASH_CRITERIA.sandbox.text).toMatch(/no E2B account/);

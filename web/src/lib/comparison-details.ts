@@ -137,7 +137,7 @@ export const AGENTCLASH_CRITERIA: Record<CriterionKey, ComparisonCell> = {
     sources: [AC_SOURCES.license],
   },
   price: {
-    text: "Self-host: free. Hosted: Free $0 (25 eval runs a month, bring your own E2B token), Pro $49/month, Team $100/month, Enterprise custom. You bring your own LLM keys on every plan.",
+    text: "Self-host: free. Hosted: Free $0 (25 eval runs a month, bring your own E2B token), Pro $49/month ($39/month billed annually), Team $100/month ($80/month billed annually), Enterprise custom. You bring your own LLM keys on every plan.",
     sources: [AC_SOURCES.pricing],
   },
   tracing: {
