@@ -10,6 +10,7 @@ import {
   CRITERIA,
   DETAILED_COMPARISONS,
   absoluteSourceHref,
+  comparisonRows,
   getDetailedComparison,
   isExternalSource,
   lastCheckedLabel,
@@ -374,13 +375,13 @@ describe("detailed compare Markdown export", () => {
       expect(markdown).toContain(`## Where ${comparison.name} is better`);
       expect(markdown).toContain("## Where AgentClash is better");
       expect(markdown).toContain(`| Criterion | AgentClash | ${comparison.name} |`);
-      for (const { label, key } of CRITERIA) {
+      for (const { label, competitor: cell } of comparisonRows(comparison)) {
         expect(markdown).toContain(`| ${label} |`);
         // The competitor's sources sit in the same row, in its last cell.
         const row = markdown.split("\n").find((line) => line.startsWith(`| ${label} |`))!;
         const lastCell = row.split(/(?<!\\)\|/).at(-2)!;
-        expect(lastCell).toContain(comparison.criteria[key].text.slice(0, 20));
-        for (const source of comparison.criteria[key].sources) {
+        expect(lastCell).toContain(cell.text.slice(0, 20));
+        for (const source of cell.sources) {
           expect(lastCell).toContain(`](${source.href})`);
         }
       }
@@ -474,18 +475,19 @@ describe("detailed compare page HTML", () => {
       );
       const doc = new DOMParser().parseFromString(html, "text/html");
       const rows = [...doc.querySelector("table")!.querySelectorAll("tbody tr")];
-      expect(rows).toHaveLength(CRITERIA.length);
+      const expectedRows = comparisonRows(comparison);
+      expect(rows).toHaveLength(expectedRows.length);
       rows.forEach((row, index) => {
-        const { key, label } = CRITERIA[index];
+        const { label, agentclash, competitor } = expectedRows[index];
         expect(row.querySelector("th")?.textContent).toBe(label);
         const [ours, theirs] = [...row.querySelectorAll("td")];
         const theirLinks = [...theirs.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-        expect(theirLinks).toEqual(comparison.criteria[key].sources.map((source) => source.href));
+        expect(theirLinks).toEqual(competitor.sources.map((source) => source.href));
         for (const link of theirs.querySelectorAll("a")) {
           expect(link.getAttribute("target")).toBe("_blank");
           expect(link.getAttribute("rel")).toBe("noopener noreferrer");
         }
-        expect(ours.querySelectorAll("a").length).toBe(AGENTCLASH_CRITERIA[key].sources.length);
+        expect(ours.querySelectorAll("a").length).toBe(agentclash.sources.length);
       });
       const headings = [...doc.querySelectorAll("h2")].map((h) => h.textContent);
       expect(headings).toContain(`Where ${comparison.name} is better`);
@@ -493,7 +495,9 @@ describe("detailed compare page HTML", () => {
       expect(headings).toContain("What each tool is for");
       const items = [...doc.querySelectorAll("li")];
       expect(items).toHaveLength(
-        comparison.competitorBetter.length + comparison.agentclashBetter.length,
+        comparison.competitorBetter.length +
+          comparison.agentclashBetter.length +
+          (comparison.together?.points.length ?? 0),
       );
       for (const item of items) {
         expect(item.querySelectorAll("a").length).toBeGreaterThan(0);

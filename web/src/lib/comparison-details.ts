@@ -56,6 +56,12 @@ export type SourcedPoint = {
   sources: SourceLink[];
 };
 
+export type ComparisonTableRow = {
+  label: string;
+  agentclash: ComparisonCell;
+  competitor: ComparisonCell;
+};
+
 export type DetailedComparison = {
   // Must match a COMPETITORS name in comparison-data.ts.
   name: string;
@@ -72,6 +78,10 @@ export type DetailedComparison = {
   competitorBetter: SourcedPoint[];
   agentclashBetter: SourcedPoint[];
   criteria: Record<CriterionKey, ComparisonCell>;
+  // Table rows shown above the shared criteria, for this comparison only.
+  extraCriteria?: ComparisonTableRow[];
+  // Optional "using both" section, followed by links to related pages.
+  together?: { points: SourcedPoint[]; related: SourceLink[] };
   faq: Array<{ question: string; answer: string }>;
   // Short cells for the summary table on the /compare hub.
   hub: { license: string; selfHost: string; ciGate: string; pickIf: string };
@@ -2312,6 +2322,18 @@ export const DETAILED_COMPARISONS: DetailedComparison[] = [
     ],
   },
 ];
+
+// Every row of a comparison's table, in display order.
+export function comparisonRows(comparison: DetailedComparison): ComparisonTableRow[] {
+  return [
+    ...(comparison.extraCriteria ?? []),
+    ...CRITERIA.map(({ key, label }) => ({
+      label,
+      agentclash: AGENTCLASH_CRITERIA[key],
+      competitor: comparison.criteria[key],
+    })),
+  ];
+}
 
 export function getDetailedComparison(name: string): DetailedComparison | undefined {
   return DETAILED_COMPARISONS.find((comparison) => comparison.name === name);

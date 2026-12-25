@@ -5,10 +5,9 @@ import {
   competitorRows,
 } from "@/lib/comparison-data";
 import {
-  AGENTCLASH_CRITERIA,
   COMPARISON_LAST_CHECKED,
-  CRITERIA,
   absoluteSourceHref,
+  comparisonRows,
   escapeTableCell,
   getDetailedComparison,
   lastCheckedLabel,
@@ -695,11 +694,22 @@ function renderDetailedCompetitor(
     "",
     `| Criterion | AgentClash | ${name} |`,
     "| --- | --- | --- |",
-    ...CRITERIA.map((criterion) => {
-      const ours = AGENTCLASH_CRITERIA[criterion.key];
-      const theirs = detailed.criteria[criterion.key];
-      return `| ${criterion.label} | ${escapeTableCell(ours.text)} (${escapeTableCell(markdownSources(ours.sources, origin))}) | ${escapeTableCell(theirs.text)} (${escapeTableCell(markdownSources(theirs.sources, origin))}) |`;
-    }),
+    ...comparisonRows(detailed).map(
+      ({ label, agentclash: ours, competitor: theirs }) =>
+        `| ${label} | ${escapeTableCell(ours.text)} (${escapeTableCell(markdownSources(ours.sources, origin))}) | ${escapeTableCell(theirs.text)} (${escapeTableCell(markdownSources(theirs.sources, origin))}) |`,
+    ),
+    ...(detailed.together
+      ? [
+          "",
+          `## Using ${name} and AgentClash together`,
+          "",
+          ...detailed.together.points.map(
+            (point) => `- ${point.text} ${sourcesNote(point.sources, origin)}`,
+          ),
+          "",
+          `Related: ${markdownSources(detailed.together.related, origin)}`,
+        ]
+      : []),
     "",
     "## Common questions",
     "",
