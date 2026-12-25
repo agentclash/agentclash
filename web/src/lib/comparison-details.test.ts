@@ -10,6 +10,7 @@ import {
   CRITERIA,
   DETAILED_COMPARISONS,
   absoluteSourceHref,
+  comparisonRows,
   getDetailedComparison,
   isExternalSource,
   lastCheckedLabel,
@@ -22,6 +23,7 @@ import {
   competitorFaq,
 } from "./comparison-data";
 import { HOME_FAQ } from "./home-faq";
+import { PRICING_TIERS } from "./pricing-data";
 import {
   buildPublicLlmsFull,
   buildPublicLlmsIndex,
@@ -211,6 +213,11 @@ describe("detailed comparisons", () => {
     expect(AGENTCLASH_CRITERIA.license.text).toContain("MIT");
     expect(AGENTCLASH_CRITERIA.price.text).toContain("$49/month");
     expect(AGENTCLASH_CRITERIA.price.text).toContain("$100/month");
+    for (const { name, prices } of PRICING_TIERS.filter((tier) => ["Pro", "Team"].includes(tier.name))) {
+      expect(AGENTCLASH_CRITERIA.price.text).toContain(
+        `${name} ${prices.monthly.value}/month (${prices.yearly.value}/month billed annually)`,
+      );
+    }
     // Self-hosting must not read as if it needs E2B.
     expect(AGENTCLASH_CRITERIA.sandbox.text).toMatch(/Docker or Kubernetes/);
     expect(AGENTCLASH_CRITERIA.sandbox.text).toMatch(/no E2B account/);
@@ -368,13 +375,13 @@ describe("detailed compare Markdown export", () => {
       expect(markdown).toContain(`## Where ${comparison.name} is better`);
       expect(markdown).toContain("## Where AgentClash is better");
       expect(markdown).toContain(`| Criterion | AgentClash | ${comparison.name} |`);
-      for (const { label, key } of CRITERIA) {
+      for (const { label, competitor: cell } of comparisonRows(comparison)) {
         expect(markdown).toContain(`| ${label} |`);
         // The competitor's sources sit in the same row, in its last cell.
         const row = markdown.split("\n").find((line) => line.startsWith(`| ${label} |`))!;
         const lastCell = row.split(/(?<!\\)\|/).at(-2)!;
-        expect(lastCell).toContain(comparison.criteria[key].text.slice(0, 20));
-        for (const source of comparison.criteria[key].sources) {
+        expect(lastCell).toContain(cell.text.slice(0, 20));
+        for (const source of cell.sources) {
           expect(lastCell).toContain(`](${source.href})`);
         }
       }
@@ -468,18 +475,19 @@ describe("detailed compare page HTML", () => {
       );
       const doc = new DOMParser().parseFromString(html, "text/html");
       const rows = [...doc.querySelector("table")!.querySelectorAll("tbody tr")];
-      expect(rows).toHaveLength(CRITERIA.length);
+      const expectedRows = comparisonRows(comparison);
+      expect(rows).toHaveLength(expectedRows.length);
       rows.forEach((row, index) => {
-        const { key, label } = CRITERIA[index];
+        const { label, agentclash, competitor } = expectedRows[index];
         expect(row.querySelector("th")?.textContent).toBe(label);
         const [ours, theirs] = [...row.querySelectorAll("td")];
         const theirLinks = [...theirs.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-        expect(theirLinks).toEqual(comparison.criteria[key].sources.map((source) => source.href));
+        expect(theirLinks).toEqual(competitor.sources.map((source) => source.href));
         for (const link of theirs.querySelectorAll("a")) {
           expect(link.getAttribute("target")).toBe("_blank");
           expect(link.getAttribute("rel")).toBe("noopener noreferrer");
         }
-        expect(ours.querySelectorAll("a").length).toBe(AGENTCLASH_CRITERIA[key].sources.length);
+        expect(ours.querySelectorAll("a").length).toBe(agentclash.sources.length);
       });
       const headings = [...doc.querySelectorAll("h2")].map((h) => h.textContent);
       expect(headings).toContain(`Where ${comparison.name} is better`);
@@ -487,7 +495,9 @@ describe("detailed compare page HTML", () => {
       expect(headings).toContain("What each tool is for");
       const items = [...doc.querySelectorAll("li")];
       expect(items).toHaveLength(
-        comparison.competitorBetter.length + comparison.agentclashBetter.length,
+        comparison.competitorBetter.length +
+          comparison.agentclashBetter.length +
+          (comparison.together?.points.length ?? 0),
       );
       for (const item of items) {
         expect(item.querySelectorAll("a").length).toBeGreaterThan(0);
@@ -496,4 +506,37 @@ describe("detailed compare page HTML", () => {
       expect(doc.body.textContent).not.toContain("`");
     },
   );
+});
+
+describe("Langfuse comparison", () => {
+  const comparison = getDetailedComparison("Langfuse")!;
+
+  it("sources the extra table rows and the section on using both tools", () => {
+    expect(comparison.extraCriteria!.map((row) => row.label)).toEqual(["Focus", "Trajectory scoring"]);
+    for (const row of comparison.extraCriteria!) {
+      expect(row.agentclash.sources.every(isAgentClashSource), row.label).toBe(true);
+      expect(row.competitor.sources.length, row.label).toBeGreaterThan(0);
+      expect(row.competitor.sources.every((source) => isExternalSource(source.href)), row.label).toBe(true);
+    }
+    for (const point of comparison.together!.points) {
+      expect(point.sources.some(isAgentClashSource), point.text).toBe(true);
+      expect(point.sources.some((source) => source.href.startsWith("https://langfuse.com/")), point.text).toBe(true);
+    }
+    for (const point of [...comparison.together!.points, ...comparison.extraCriteria!.map((row) => row.agentclash)]) {
+      for (const { href } of point.sources.filter((source) => source.href.startsWith("/docs/"))) {
+        expect(docsFileExists(href), href).toBe(true);
+      }
+    }
+  });
+
+  it("links agent regression testing and agent evals on the page and in the export", () => {
+    const html = renderToStaticMarkup(createElement(DetailedComparisonSections, { comparison }));
+    const markdown = resolvePublicContent("/compare/agentclash-vs-langfuse")!.renderMarkdown("https://example.test");
+    expect(html).toContain("Using Langfuse and AgentClash together");
+    expect(markdown).toContain("\n\n## Using Langfuse and AgentClash together\n\n");
+    for (const path of ["/platform/agent-regression-testing", "/agent-evals"]) {
+      expect(html).toContain(`href="${path}"`);
+      expect(markdown).toContain(`](https://example.test${path})`);
+    }
+  });
 });

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   AGENTCLASH_CRITERIA,
-  CRITERIA,
+  comparisonRows,
   lastCheckedLabel,
   type DetailedComparison,
   type SourceLink,
@@ -185,31 +185,27 @@ export function DetailedComparisonSections({
               </tr>
             </thead>
             <tbody>
-              {CRITERIA.map((criterion) => {
-                const ours = AGENTCLASH_CRITERIA[criterion.key];
-                const theirs = comparison.criteria[criterion.key];
-                return (
-                  <tr
-                    key={criterion.key}
-                    className="border-b border-white/[0.06] align-top"
+              {comparisonRows(comparison).map((row) => (
+                <tr
+                  key={row.label}
+                  className="border-b border-white/[0.06] align-top"
+                >
+                  <th
+                    scope="row"
+                    className="py-5 pr-4 text-sm font-normal text-white/85"
                   >
-                    <th
-                      scope="row"
-                      className="py-5 pr-4 text-sm font-normal text-white/85"
-                    >
-                      {criterion.label}
-                    </th>
-                    <td className="px-3 py-5 text-sm leading-6 text-white/70">
-                      <InlineText text={ours.text} />
-                      <Sources sources={ours.sources} />
-                    </td>
-                    <td className="px-3 py-5 text-sm leading-6 text-white/70">
-                      <InlineText text={theirs.text} />
-                      <Sources sources={theirs.sources} />
-                    </td>
-                  </tr>
-                );
-              })}
+                    {row.label}
+                  </th>
+                  <td className="px-3 py-5 text-sm leading-6 text-white/70">
+                    <InlineText text={row.agentclash.text} />
+                    <Sources sources={row.agentclash.sources} />
+                  </td>
+                  <td className="px-3 py-5 text-sm leading-6 text-white/70">
+                    <InlineText text={row.competitor.text} />
+                    <Sources sources={row.competitor.sources} />
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -236,6 +232,24 @@ export function DetailedComparisonSections({
           </div>
           {name === "Braintrust" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash meters eval runs per workspace; Braintrust meters processed data, scores and credits. Compare costs at your own volume.</p>}
           {name === "LangSmith" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash has flat plan prices and no per-seat charge. Pro is cheaper for teams with more than one Plus seat; Team is cheaper than three Plus seats. AgentClash meters eval runs per workspace, while LangSmith charges per seat and for traces beyond its allowance.</p>}
+          {name === "Langfuse" && <p className="mt-4 text-sm leading-7 text-white/60">AgentClash meters eval runs per workspace; Langfuse meters units, where each trace, observation, score and facet result counts as one. Compare costs at your own volume. {lastCheckedLabel(comparison.lastChecked)}.</p>}
+        </Section>
+      )}
+      {comparison.together && (
+        <Section bordered>
+          <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+            Using {name} and AgentClash together
+          </h2>
+          <PointList points={comparison.together.points} />
+          <p className="mt-6 text-sm leading-7 text-white/70">
+            Related:{" "}
+            {comparison.together.related.map((link, index) => (
+              <span key={link.href}>
+                {index > 0 ? ", " : null}
+                <SourceAnchor source={link} />
+              </span>
+            ))}
+          </p>
         </Section>
       )}
     </>
