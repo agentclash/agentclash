@@ -21,6 +21,22 @@ export type SeoPageBreadcrumb = {
   url: string;
 };
 
+export type SeoPageAnswer = {
+  title: string;
+  paragraphs: string[];
+};
+
+export type SeoPageChecklist = {
+  title: string;
+  description: string;
+  rows: Array<{
+    check: string;
+    rule: string;
+    agentclash: string;
+    doc: { label: string; href: string };
+  }>;
+};
+
 export type SeoPageConfig = {
   path: string;
   tier: SeoPageTier;
@@ -32,6 +48,9 @@ export type SeoPageConfig = {
   eyebrow: string;
   h1: string;
   heroDescription: string;
+  // Optional short answer and comparison checklist, rendered right after the hero.
+  answer?: SeoPageAnswer;
+  checklist?: SeoPageChecklist;
   editorial: { title: string; example: string; limitation: string };
   proofSectionTitle: string;
   proofSectionDescription: string;

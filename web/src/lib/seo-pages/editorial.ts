@@ -1,6 +1,9 @@
 import type { SeoPageConfig } from "./types";
 
-type EditorialData = Pick<SeoPageConfig, "editorial" | "proofPoints" | "workflow" | "relatedLinks">;
+type EditorialData = Pick<
+  SeoPageConfig,
+  "answer" | "checklist" | "editorial" | "proofPoints" | "workflow" | "relatedLinks"
+>;
 
 export const EDITORIAL: Record<string, EditorialData> = {
   "/open-source-ai-agent-evaluation": {
@@ -91,11 +94,95 @@ export const EDITORIAL: Record<string, EditorialData> = {
     ],
   },
   "/use-cases/coding-agent-evaluation": {
-    editorial: { title: "What should a coding fixture check?", example: "Expression evaluator tests precedence, unary minus and truncating division.", limitation: "Its Python exercise is only one kind of coding work" },
-    proofPoints: ["Specify the integer expression evaluator and its input contract.", "Test precedence, unary minus and truncation toward zero for division."],
-    workflow: [{ title: "Define the fixture", text: "Specify the integer expression evaluator and its input contract." }, { title: "Check edge cases", text: "Test precedence, unary minus and truncation toward zero for division." }],
+    answer: {
+      title: "How do you compare coding agents?",
+      paragraphs: [
+        "Give every coding agent the same repository commit, the same task, the same tools and the same budget. Run each one in a fresh sandbox, then score the patch with tests the agent could not edit. Repeat the run several times and compare how often each agent passes every attempt (pass^k), then cost and time.",
+        "Read the replay before you pick a winner. Two agents can both pass the tests while one rewrites half the module, so the score tells you who finished and the replay tells you how.",
+      ],
+    },
+    checklist: {
+      title: "Coding agent comparison checklist",
+      description:
+        "Hold each of these constant across agents. If one differs, you are measuring the setup and not the agent.",
+      rows: [
+        {
+          check: "Same repo",
+          rule: "Pin one commit, its dependencies and the test command. A moving branch gives each agent a different job.",
+          agentclash: "An agent harness takes a repository URL and a base branch. Point it at a branch that does not move during the comparison.",
+          doc: { label: "Agent harnesses", href: "/docs/guides/agent-harnesses" },
+        },
+        {
+          check: "Same task",
+          rule: "Use one written prompt with explicit acceptance checks. Do not reword it for a favorite agent.",
+          agentclash: "The task lives in a versioned challenge pack or a private harness suite, and every agent in the comparison gets that version.",
+          doc: { label: "Write a challenge pack", href: "/docs/guides/write-a-challenge-pack" },
+        },
+        {
+          check: "Same tools",
+          rule: "Allow the same shell, file and network access. An agent with internet access can look up a fix the others have to write.",
+          agentclash: "The pack's tool policy sets the allowed tool kinds and shell access, and its sandbox settings turn network access on or off.",
+          doc: { label: "Tools and policy", href: "/docs/challenge-packs/tools-primitives-and-policy" },
+        },
+        {
+          check: "Same budget",
+          rule: "Cap wall-clock time, tokens and cost at the same values. Report the agents that ran out.",
+          agentclash: "The runtime profile caps iterations, tool calls, step time and run time. Give every deployment the same profile, then compare the tokens and cost on the scorecards.",
+          doc: { label: "Runtime resources", href: "/docs/guides/configure-runtime-resources" },
+        },
+        {
+          check: "Fresh sandbox",
+          rule: "Start every attempt from a clean environment so one run cannot leave files or caches for the next.",
+          agentclash: "Each agent runs in its own sandbox: E2B microVMs on the hosted service, or Docker and Kubernetes when you self-host.",
+          doc: { label: "Sandbox and E2B", href: "/docs/challenge-packs/sandbox-and-e2b" },
+        },
+        {
+          check: "Tests the agent cannot edit",
+          rule: "Run acceptance tests after the agent stops. Check that the original tests still exist, because deleting a failing test also turns a build green.",
+          agentclash: "Validators run after the agent exits. They can execute code, check files and assert which tools were called.",
+          doc: { label: "Evaluation spec", href: "/docs/challenge-packs/evaluation-spec-reference" },
+        },
+        {
+          check: "Replay",
+          rule: "Keep the diff, the tool calls and the test output for every attempt, including the failures.",
+          agentclash: "Each agent gets a replay timeline and a scorecard, so a reviewer can find the step where the run went wrong.",
+          doc: { label: "Replay and scorecards", href: "/docs/concepts/replay-and-scorecards" },
+        },
+        {
+          check: "pass^k",
+          rule: "Run each agent k times and count how often all k attempts pass. An agent with an independent 90% pass rate passes three in a row about 73% of the time.",
+          agentclash: "Harness suite rankings report pass@k and pass^k for the k you choose.",
+          doc: { label: "pass@k vs pass^k", href: "/blog/pass-at-k-vs-pass-power-k" },
+        },
+      ],
+    },
+    editorial: {
+      title: "What does a same-task comparison look like?",
+      example:
+        "Our June 2026 report gave four GPT models the same Python task: write an integer expression evaluator in the same sandbox, with a shell, a filesystem, no network and ten iterations. Three models passed the hidden tests. GPT-5.4 needed two model calls and about 8K tokens. GPT-4.1 used all ten iterations and never submitted a valid solution.",
+      limitation:
+        "That report ran each model once on one task. It shows how to read a comparison, and it cannot rank the models in general.",
+    },
+    proofPoints: [
+      "The patch fixes the bug, and the hidden acceptance tests pass.",
+      "The original tests are still there and unchanged.",
+      "The diff stays inside the files the task needed.",
+      "Tool calls follow the policy, with no blocked commands or network attempts.",
+      "Cost and time stay inside the budget across repeated runs.",
+      "The final output matches the format your pipeline expects.",
+    ],
+    workflow: [
+      { title: "Pick a real task", text: "Start with a bug your team already fixed. You know the right answer, and the fix came with a test." },
+      { title: "Pin the conditions", text: "Freeze the commit, prompt, tool policy and budget in a pack or a harness suite before anyone runs." },
+      { title: "Run every agent k times", text: "Use fresh sandboxes and the same k for each agent. Three attempts is a practical start for a shortlist." },
+      { title: "Read, decide, gate", text: "Compare pass^k first, then cost. Read the failed replays, save the winner as the baseline and gate pull requests against it." },
+    ],
     relatedLinks: [
+      { title: "Checklist for private repos", text: "Prepare fixtures, secrets and policies for a coding agent eval on your own code.", href: "/blog/evaluating-coding-agents-private-repos-checklist" },
+      { title: "Coding agent benchmark, June 2026", text: "See the setup, scoreboard and caveats behind the four-model comparison.", href: "/blog/coding-agent-benchmark-june-2026" },
       { title: "GPT generations expression evaluator", text: "Read the reported expression evaluator comparison and caveats.", href: "/benchmarks/gpt-generations-expression-evaluator" },
+      { title: "AI agent evaluation tools compared", text: "Compare 14 tools on price, license, self-hosting, CI gates and tracing.", href: "/blog/top-ai-agent-evaluation-tools-2026" },
+      { title: "Agent harnesses", text: "Run Codex, Claude, Hermes or OpenClaw on repository tasks and rank them.", href: "/docs/guides/agent-harnesses" },
       { title: "Write a challenge pack", text: "Author and validate a challenge pack.", href: "/docs/guides/write-a-challenge-pack" },
     ],
   },

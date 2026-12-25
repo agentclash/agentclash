@@ -250,6 +250,65 @@ export function SeoLandingPage({ config }: { config: SeoPageConfig }) {
           </div>
         </section>
 
+        {config.answer ? (
+          <section className="border-t border-white/[0.06] px-6 py-16 sm:px-12 sm:py-20">
+            <div className="mx-auto max-w-[1440px]">
+              <p className="font-[family-name:var(--font-mono)] text-2xs uppercase tracking-normal text-white/35">
+                Short answer
+              </p>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                {config.answer.title}
+              </h2>
+              {config.answer.paragraphs.map((paragraph) => (
+                <p key={paragraph} className="mt-5 max-w-[72ch] text-base leading-8 text-white/70">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {config.checklist ? (
+          <section className="border-t border-white/[0.06] px-6 py-16 sm:px-12 sm:py-20">
+            <div className="mx-auto max-w-[1440px]">
+              <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                {config.checklist.title}
+              </h2>
+              <p className="mt-5 max-w-[72ch] text-sm leading-7 text-white/55 sm:text-base">
+                {config.checklist.description}
+              </p>
+              <div className="mt-10 overflow-x-auto">
+                <table className="w-full min-w-[760px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-white/[0.14] text-sm font-semibold text-white">
+                      <th scope="col" className="w-[18%] py-4 pr-4">Check</th>
+                      <th scope="col" className="w-[41%] px-3 py-4">What to hold constant</th>
+                      <th scope="col" className="w-[41%] px-3 py-4">In AgentClash</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {config.checklist.rows.map((row) => (
+                      <tr key={row.check} className="border-b border-white/[0.06] align-top text-sm leading-6 text-white/70">
+                        <th scope="row" className="py-5 pr-4 font-medium text-white">{row.check}</th>
+                        <td className="px-3 py-5">{row.rule}</td>
+                        <td className="px-3 py-5">
+                          {row.agentclash}{" "}
+                          <Link
+                            href={row.doc.href}
+                            className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-white"
+                          >
+                            {row.doc.label}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         <section className="border-y border-white/[0.06] px-6 py-20 sm:px-12">
           <div className="mx-auto max-w-[1440px]">
             <div className="max-w-3xl">
