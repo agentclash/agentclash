@@ -551,6 +551,21 @@ function renderSeoPage(page: SeoPageConfig, origin: string): string {
     "",
     ...page.proofPoints.map((point) => `- ${point}`),
     "",
+    ...(page.stepChecks
+      ? [
+          `## ${page.stepChecks.title}`,
+          "",
+          page.stepChecks.description,
+          "",
+          "| Step check | What to ask | How AgentClash records or scores it |",
+          "| --- | --- | --- |",
+          ...page.stepChecks.rows.map(
+            (row) =>
+              `| ${row.step} | ${escapeTableCell(row.question)} | ${escapeTableCell(row.agentclash)} [${row.doc.label}](${absoluteHref(row.doc.href, origin)}) |`,
+          ),
+          "",
+        ]
+      : []),
     `## ${page.editorial.title}`,
     "",
     page.editorial.example,
