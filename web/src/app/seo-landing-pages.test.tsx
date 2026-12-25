@@ -147,6 +147,12 @@ describe("SEO landing pages", () => {
     }
   });
 
+  it.each(["/agent-evals", "/features/agent-replay"])("links %s to trajectory evaluation", (path) => {
+    expect(getSeoPageByPath(path)!.relatedLinks.map((link) => link.href)).toContain(
+      "/agent-trajectory-evaluation",
+    );
+  });
+
   it.each(Object.values(FACTUAL_PAGES))("renders $path with matching Markdown and canonical metadata", (page) => {
     render(<FactualPage page={page} />);
     const markdown = resolvePublicContent(page.path)?.renderMarkdown();

@@ -22,6 +22,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
     relatedLinks: [
       { title: "Write a challenge pack", text: "Author and validate a challenge pack.", href: "/docs/guides/write-a-challenge-pack" },
       { title: "CI/CD agent gates", text: "Turn a passing eval into a release gate.", href: "/docs/guides/ci-cd-agent-gates" },
+      { title: "Agent trajectory evaluation", text: "Check tool choice, arguments, order, errors and recovery at each step.", href: "/agent-trajectory-evaluation" },
       { title: "Agent regression testing", text: "Schedule regression runs and gate pull requests.", href: "/platform/agent-regression-testing" },
       { title: "AI agent evaluation tools compared", text: "Compare 14 tools on price, license, self-hosting, CI gates and tracing.", href: "/blog/top-ai-agent-evaluation-tools-2026" },
     ],
@@ -289,7 +290,7 @@ export const EDITORIAL: Record<string, EditorialData> = {
     proofPoints: ["Review tool actions and observations in a run.", "Compare the final artifact or contract with the task requirements."],
     workflow: [{ title: "Inspect the trajectory", text: "Review tool actions and observations in a run." }, { title: "Investigate the outcome", text: "Compare the final artifact or contract with the task requirements." }],
     relatedLinks: [
-      { title: "Agent trajectory evaluation", text: "Learn what a trajectory can reveal.", href: "/agent-trajectory-evaluation" },
+      { title: "Agent trajectory evaluation", text: "See what to check at each step and tool call while you read a replay.", href: "/agent-trajectory-evaluation" },
       { title: "CI/CD agent gates", text: "Configure and interpret a CI gate.", href: "/docs/guides/ci-cd-agent-gates" },
     ],
   },
