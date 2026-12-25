@@ -587,15 +587,15 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     intent: "Use-case page",
     pageTitle: "Coding Agent Evaluation on Real Repos - AgentClash",
     metaDescription:
-      "Evaluate coding agents on real repositories with sandboxed execution, replay evidence, scorecards, challenge packs, and CI regression gates.",
+      "How to compare coding agents on real repos: same commit, same task, same budget, fresh sandboxes, replay and pass^k. Includes a checklist and FAQ.",
     socialImageAlt: "AgentClash coding agent evaluation social preview.",
     eyebrow: "Use case",
     h1: "Evaluate coding agents on real repositories",
     heroDescription:
-      "Coding agents fail on messy repos, flaky tests, and tool limits — not on polished benchmark prompts. AgentClash evaluates patches, test runs, artifacts, and cost on workloads your team actually ships.",
+      "Coding agents fail on messy repos, flaky tests and tool limits. AgentClash runs them on tasks from your own code and compares patches, test results, replays and cost under the same conditions.",
     proofSectionTitle: "What coding agent eval should check",
     proofSectionDescription:
-      "Look for correct fixes, sane tool usage, reproducible artifacts, and stable cost/latency — not just a plausible diff in a demo.",
+      "A plausible diff is not a pass. Score what changed in the repository, how the agent got there, and whether it can do it again.",
     workflowSectionTitle: "Coding eval workflow",
     docsSectionTitle: "Start with a real bug",
     docsSectionDescription:
@@ -609,25 +609,45 @@ export const SEO_PAGE_REGISTRY: SeoPageConfig[] = [
     ],
     schemaId: "agentclash-coding-agent-evaluation-schema",
     searchKeywords:
-      "coding agent evaluation evaluate coding agents software engineering agents repo eval replay scorecards challenge packs",
+      "coding agent evaluation how to compare coding agents evaluate coding agents software engineering agents repo eval pass^k replay scorecards challenge packs",
     sitemapTitle: "Coding agent evaluation",
     sitemapDescription:
       "Evaluate coding agents on real repositories with replay and CI gates.",
     faqItems: [
       {
-        question: "Can AgentClash evaluate agents that edit code?",
-        answer:
-          "Yes. Challenge packs can run agents in sandboxes with repository fixtures, test commands, and artifact checks for patches and logs.",
-      },
-      {
         question: "How do teams compare coding agents fairly?",
         answer:
-          "Run every candidate on the same repo state, tool policy, and time budget, then compare scorecards and replay evidence.",
+          "Run every candidate on the same repository commit, prompt, tool policy and budget, each in a fresh sandbox. Score the patches with tests the agents could not edit, repeat the runs, and read the replays before choosing.",
+      },
+      {
+        question: "What is pass^k, and why use it for coding agents?",
+        answer:
+          "pass^k is the chance that an agent passes all k attempts at a task. pass@k is the chance that at least one of k attempts passes. Use pass^k when the agent runs unattended, because a developer will not be there to retry a bad patch.",
+      },
+      {
+        question: "How many runs do I need for each coding agent?",
+        answer:
+          "One run is an anecdote. Start with at least three attempts per task to shortlist agents, then add tasks and attempts when the results are close. Report the number of attempts next to every score.",
+      },
+      {
+        question: "Should I compare models or complete coding agents?",
+        answer:
+          "Compare what you will deploy. The same model can behave differently in another CLI or orchestrator, because the prompts, tools and retry rules differ. If you change the model and the agent software together, you cannot tell which one caused the result.",
+      },
+      {
+        question: "Are public coding benchmarks enough to choose an agent?",
+        answer:
+          "Use them to build a shortlist. They do not cover your dependencies, test suite, tool restrictions or merge policy, so run the finalists on a few tasks from your own repositories.",
+      },
+      {
+        question: "Which coding agents can AgentClash run?",
+        answer:
+          "Agent harnesses run Codex, Claude, Hermes and OpenClaw on repository tasks in E2B sandboxes. Challenge packs run your own model and agent deployments on the same workload.",
       },
       {
         question: "Can coding agent evals run in CI?",
         answer:
-          "Yes. Wire challenge packs into pull request gates so model, prompt, or tool changes cannot merge when correctness regresses.",
+          "Yes. Compare a candidate run with a saved baseline in a pull request check. The AgentClash gate returns separate exit codes for pass, fail, warning and insufficient evidence, so you decide which ones block the merge.",
       },
     ],
   }),

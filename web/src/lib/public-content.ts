@@ -16,6 +16,13 @@ import {
   type SourceLink,
 } from "@/lib/comparison-details";
 import {
+  ALTERNATIVES,
+  HUB_ANSWER,
+  HUB_ROWS,
+  HUB_TABLE,
+  alternativeHref,
+} from "@/lib/comparison-hub";
+import {
   DOCS_ORIGIN,
   getAllDocSlugs,
   getDocBySlug,
@@ -511,6 +518,30 @@ function renderPricing(origin: string): string {
   return lines.join("\n").trim();
 }
 
+function renderSeoAnswer(page: SeoPageConfig, origin: string): string[] {
+  const { answer, checklist } = page;
+  return [
+    ...(answer
+      ? [`## ${answer.title}`, "", ...answer.paragraphs.flatMap((paragraph) => [paragraph, ""])]
+      : []),
+    ...(checklist
+      ? [
+          `## ${checklist.title}`,
+          "",
+          checklist.description,
+          "",
+          "| Check | What to hold constant | In AgentClash |",
+          "| --- | --- | --- |",
+          ...checklist.rows.map(
+            (row) =>
+              `| ${row.check} | ${escapeTableCell(row.rule)} | ${escapeTableCell(row.agentclash)} [${row.doc.label}](${absoluteHref(row.doc.href, origin)}) |`,
+          ),
+          "",
+        ]
+      : []),
+  ];
+}
+
 function renderSeoPage(page: SeoPageConfig, origin: string): string {
   const lines = [
     `# ${page.h1}`,
@@ -520,6 +551,7 @@ function renderSeoPage(page: SeoPageConfig, origin: string): string {
     `Source: ${origin}${page.path}`,
     `Markdown export: ${origin}${markdownPathFor(page.path)}`,
     "",
+    ...renderSeoAnswer(page, origin),
     `## ${page.proofSectionTitle}`,
     "",
     page.proofSectionDescription,
@@ -570,6 +602,30 @@ function renderCompareHub(origin: string): string {
     `Source: ${origin}/compare`,
     `Markdown export: ${origin}/md/compare`,
     "",
+    `## ${HUB_ANSWER.title}`,
+    "",
+    ...HUB_ANSWER.paragraphs.flatMap((paragraph) => [paragraph, ""]),
+    `## ${HUB_TABLE.title}`,
+    "",
+    HUB_TABLE.description,
+    "",
+    `| ${HUB_TABLE.columns.join(" | ")} |`,
+    `| ${HUB_TABLE.columns.map(() => "---").join(" | ")} |`,
+    ...HUB_ROWS.map(
+      (row) =>
+        `| [${row.name}](${origin}/md/compare/${row.slug}) | ${[row.category, row.license, row.selfHost, row.ciGate, row.pickIf].map(escapeTableCell).join(" | ")} |`,
+    ),
+    "",
+    ...ALTERNATIVES.flatMap((list) => [
+      `## ${list.title}`,
+      "",
+      list.intro,
+      "",
+      ...list.options.map(
+        (option) => `- [${option.name}](${origin}${alternativeHref(option.name)}) ${option.reason}`,
+      ),
+      "",
+    ]),
     "## Capability matrix",
     "",
     "| Capability | AgentClash | " + COMPETITORS.slice(0, 6).map((item) => item.name).join(" | ") + " |",
