@@ -390,6 +390,22 @@ Source-backed config:
 - `scoring`: `fraction_passed` or `all_or_nothing`; `pass_at_k` is defined but currently rejected.
 - `pass_threshold`: optional number between `0` and `1`; default effective threshold is `1.0`.
 
+### When the sandbox does not have the command
+
+AgentClash looks up the commands in `test_command` before the agent starts. If a required command is missing then, is still missing after the agent finishes, and the check exits with 127, the validator ends with `state: error` and `outcome_class: runtime_missing`. The reason names the command, and the evaluation is `invalid`. The validator does not record a `fail`.
+
+The required commands are the last command and the commands joined to it with `&&`. For example, `cd app && pytest -q` requires `cd` and `pytest`.
+
+These cases still count as a `fail`:
+
+- The command was there when the agent started, and the agent removed it.
+- A script or wrapper runs the missing command, for example `./run-tests.sh` or `timeout 60 pytest`.
+- The command exists but a library is missing, for example `python -m pytest` without `pytest`.
+- `test_command` changes `PATH`, or uses `$(...)`, backticks, `!`, `if`, `case`, loops, `.`, `source`, `eval`, `alias`, `exec` or `exit`.
+- `test_command` has `||`, `#`, parentheses or a heredoc outside quotes. Inside quotes they are fine, for example in `python3 -c "print(1)"`.
+
+If the task is to install a command, check for it first, so that a missing command counts against the agent: `command -v mytool >/dev/null || exit 1; mytool --version`.
+
 ## Metrics
 Metrics have `key`, `type`, `collector`, and optional `unit`.
 

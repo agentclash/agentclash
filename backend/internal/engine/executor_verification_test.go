@@ -244,7 +244,7 @@ func TestExecuteCodeExecutionCheck_ParsesPytestCounts(t *testing.T) {
 			TestCommand: "python -m pytest tests/ -q",
 			Scoring:     scoring.CodeExecutionScoringFractionPassed,
 		},
-	})
+	}, nil)
 
 	if result.ExitCode == nil || *result.ExitCode != 1 {
 		t.Fatalf("exit code = %v, want 1", result.ExitCode)
@@ -284,7 +284,7 @@ func TestExecuteCodeExecutionCheck_RendersTestCommand(t *testing.T) {
 			TestCommand: "pytest tests/test_{{order_id}}.py -q",
 			Scoring:     scoring.CodeExecutionScoringAllOrNothing,
 		},
-	})
+	}, nil)
 
 	want := "pytest tests/test_case-42.py -q"
 	if result.TestCommand != want {
@@ -303,7 +303,7 @@ func TestExecuteCodeExecutionCheck_Timeout(t *testing.T) {
 			TestCommand: "python -m pytest tests/ -q",
 			Scoring:     scoring.CodeExecutionScoringAllOrNothing,
 		},
-	})
+	}, nil)
 
 	if !result.TimedOut {
 		t.Fatal("expected timeout result")
@@ -348,7 +348,7 @@ func TestCollectPostExecutionVerification_IncludesCodeExecution(t *testing.T) {
 		},
 	}
 
-	results := collectPostExecutionVerification(context.Background(), session, executionContext)
+	results := collectPostExecutionVerification(context.Background(), session, executionContext, nil)
 	if len(results) != 2 {
 		t.Fatalf("results = %d, want 2", len(results))
 	}
