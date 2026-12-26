@@ -27,7 +27,7 @@ Items marked **(admin)** need repo owner or maintain access.
 - [ ] Short launch blog post (link from README + docs).
 
 ## Trust signals
-- [ ] Add an **OpenSSF Scorecard** workflow + badge.
+- [x] Add an **OpenSSF Scorecard** workflow + badge.
 - [ ] Consider an OpenSSF Best Practices badge.
 
 ## Sustaining the contributor loop
