@@ -46,7 +46,7 @@ agentclash evalset submit sweep.yaml --yes --follow --json
 
 Useful submit flags:
 
-- `--yes` — skip the post-expansion confirmation
+- `--yes` — skip the post-expansion confirmation. Always pass it in CI and scripts. Without it, a non-interactive submit prints a deprecation warning and continues. A later release will stop with exit 64 and submit nothing.
 - `--dry-run` — expand only
 - `--follow` — poll until terminal
 - `--poll-interval` / `--timeout` — follow timing
