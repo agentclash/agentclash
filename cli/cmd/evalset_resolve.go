@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/agentclash/agentclash/runtime/evalset"
-	"github.com/google/uuid"
 	"github.com/spf13/cobra"
 )
 
@@ -70,8 +69,8 @@ func resolveEvalsetPackRef(cmd *cobra.Command, rc *RunContext, workspaceID, ref 
 	if ref == "" {
 		return "", fmt.Errorf("empty pack ref")
 	}
-	if _, err := uuid.Parse(ref); err == nil {
-		return ref, nil
+	if id, err := canonicalUUID("pack ref", ref); err == nil {
+		return id, nil
 	}
 	// Local pack file: must already be published — surface a clear error.
 	if strings.HasSuffix(strings.ToLower(ref), ".yaml") || strings.HasSuffix(strings.ToLower(ref), ".yml") {
@@ -149,8 +148,8 @@ func resolveEvalsetAgentRef(cmd *cobra.Command, rc *RunContext, workspaceID, ref
 	if ref == "" {
 		return "", fmt.Errorf("empty agent deployment ref")
 	}
-	if _, err := uuid.Parse(ref); err == nil {
-		return ref, nil
+	if id, err := canonicalUUID("agent ref", ref); err == nil {
+		return id, nil
 	}
 	ids, err := resolveDeploymentIDs(cmd, rc, workspaceID, []string{ref})
 	if err != nil {
