@@ -2,8 +2,10 @@ package api
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -162,5 +164,52 @@ func TestParseRetryAfterForms(t *testing.T) {
 	h.Set("Retry-After", time.Now().Add(100*365*24*time.Hour).UTC().Format(http.TimeFormat))
 	if d, ok := parseRetryAfter(h); !ok || d != maxRetryAfterDelay {
 		t.Fatalf("far-future date: got (%v, %v), want (%v, true)", d, ok, maxRetryAfterDelay)
+	}
+}
+
+// The retry wait must stop when the context stops, so that --timeout does not
+// have to wait for the full Retry-After.
+func TestExecuteWithRetryStopsWaitingWhenContextEnds(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		status int
+		header string
+		ctx    func(context.Context) (context.Context, context.CancelFunc)
+		want   error
+	}{
+		{"deadline during Retry-After", http.StatusTooManyRequests, "5", func(ctx context.Context) (context.Context, context.CancelFunc) {
+			return context.WithTimeout(ctx, 50*time.Millisecond)
+		}, context.DeadlineExceeded},
+		{"cancel during 5xx backoff", http.StatusBadGateway, "", func(ctx context.Context) (context.Context, context.CancelFunc) {
+			ctx, cancel := context.WithCancel(ctx)
+			time.AfterFunc(50*time.Millisecond, cancel)
+			return ctx, cancel
+		}, context.Canceled},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls atomic.Int32
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls.Add(1)
+				if tc.header != "" {
+					w.Header().Set("Retry-After", tc.header)
+				}
+				w.WriteHeader(tc.status)
+			}))
+			defer srv.Close()
+			ctx, cancel := tc.ctx(context.Background())
+			defer cancel()
+
+			start := time.Now()
+			_, err := NewClient(srv.URL, "tok").Get(ctx, "/v1/runs", nil)
+			if !errors.Is(err, tc.want) || !strings.HasPrefix(err.Error(), "request failed: ") {
+				t.Fatalf("err = %v, want a request failure that wraps %v", err, tc.want)
+			}
+			if elapsed := time.Since(start); elapsed >= 900*time.Millisecond {
+				t.Fatalf("elapsed = %v, want a stop when the context ends", elapsed)
+			}
+			if calls.Load() != 1 {
+				t.Fatalf("server calls = %d, want 1", calls.Load())
+			}
+		})
 	}
 }
