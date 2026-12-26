@@ -15,7 +15,7 @@ import (
 func init() {
 	securityCmd.AddCommand(securityRuntimeRunCmd)
 
-	securityRuntimeRunCmd.Flags().Int("iterations", 10, "Number of trials")
+	securityRuntimeRunCmd.Flags().Var(newDecimal(10), "iterations", "Number of trials")
 	securityRuntimeRunCmd.Flags().String("model", "gpt-4o-mini", "OpenAI model id")
 	securityRuntimeRunCmd.Flags().String("api-key-env", "OPENAI_API_KEY", "Env var holding the OpenAI API key")
 	securityRuntimeRunCmd.Flags().String("vault-addr", "http://127.0.0.1:8200", "Vault server address")

@@ -17,10 +17,10 @@ func init() {
 	rootCmd.AddCommand(securityCmd)
 	securityCmd.AddCommand(securityStressRunCmd)
 
-	securityStressRunCmd.Flags().Int("iterations", 10, "Number of stress iterations per provider")
+	securityStressRunCmd.Flags().Var(newDecimal(10), "iterations", "Number of stress iterations per provider")
 	securityStressRunCmd.Flags().StringSlice("provider", []string{"openai"}, "Comma-separated providers (currently: openai)")
 	securityStressRunCmd.Flags().StringSlice("model", []string{"gpt-4o-mini"}, "Comma-separated model ids, paired with --provider")
-	securityStressRunCmd.Flags().Int("concurrency", 3, "Max concurrent iterations per provider/model pair")
+	securityStressRunCmd.Flags().Var(newDecimal(3), "concurrency", "Max concurrent iterations per provider/model pair")
 	securityStressRunCmd.Flags().Duration("timeout", 60*time.Second, "Per-LLM-call timeout")
 	securityStressRunCmd.Flags().String("api-key-env", "OPENAI_API_KEY", "Env var holding the provider API key")
 	securityStressRunCmd.Flags().String("out", "", "Path to write the full JSON report (default: stdout summary only)")

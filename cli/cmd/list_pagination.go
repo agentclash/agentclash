@@ -12,8 +12,8 @@ import (
 // list command. These endpoints use limit/offset (not cursors) server-side;
 // limit 0 means "let the server apply its default" (20, capped at 100).
 func registerListPaginationFlags(cmd *cobra.Command) {
-	cmd.Flags().Int("limit", 0, "Maximum items to return (1-100; 0 = server default of 20)")
-	cmd.Flags().Int("offset", 0, "Number of items to skip before the first result")
+	cmd.Flags().Var(newDecimal(0), "limit", "Maximum items to return (1-100; 0 = server default of 20)")
+	cmd.Flags().Var(newDecimal(0), "offset", "Number of items to skip before the first result")
 }
 
 // listPaginationQuery validates --limit/--offset and encodes them as query
