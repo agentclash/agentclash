@@ -23,6 +23,7 @@ import {
 } from "@/lib/comparison-details";
 import { markdownAlternate, ogImageUrl } from "@/lib/seo";
 import { AGENT_EVALUATION_FEATURES } from "@/lib/seo-features";
+import { TOOL_COMPARISON, isToolComparisonMember } from "@/lib/tool-comparison";
 import { CompareShell } from "../_components/compare-shell";
 import {
   DetailedComparisonSections,
@@ -302,6 +303,18 @@ export default async function CompareCompetitorPage({ params }: Props) {
               </Link>{" "}
               by price, license and CI gate.
             </p>
+            {isToolComparisonMember(competitor.name) && (
+              <p className="mt-3 text-sm leading-7 text-white/55">
+                Choosing between open-source tools? Read{" "}
+                <Link
+                  href={TOOL_COMPARISON.path}
+                  className="text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+                >
+                  {TOOL_COMPARISON.name}
+                </Link>
+                .
+              </p>
+            )}
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
               <TrackedLink
                 href="/auth/login"
