@@ -9,6 +9,7 @@ import {
   resolvePublicContent,
 } from "./public-content";
 import { isMarkdownNegotiablePath } from "./public-http";
+import { BENCHMARKS_INTRO_ANSWER } from "./benchmarks-hub";
 
 describe("public content registry", () => {
   it("keeps known and unknown modification dates stable across build clocks", () => {
@@ -129,6 +130,8 @@ describe("editorial representations", () => {
     expect(markdown).toContain("Token efficiency is not dollar spend");
     expect(markdown).toContain("one run per model");
     expect(markdown).toContain("What does the public report compare?");
+    expect(markdown).toContain(BENCHMARKS_INTRO_ANSWER);
+    expect(markdown).toContain("/blog/pass-at-k-vs-pass-power-k");
   });
 
   it("shares collection intros with Markdown", async () => {

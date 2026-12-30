@@ -54,9 +54,12 @@ import { getLatestCliRelease } from "@/lib/cli-release-source";
 import { SEO_PAGE_REGISTRY, type SeoPageConfig } from "@/lib/seo-pages";
 import { SEO_COLLECTION_INTROS } from "@/lib/seo-pages/collections";
 import {
+  BENCHMARKS_CHILD_PAGES,
   BENCHMARKS_HUB_FAQ,
+  BENCHMARKS_INTRO_ANSWER,
   BENCHMARKS_METHODOLOGY,
   BENCHMARKS_MONTHLY_PROCESS,
+  BENCHMARKS_READING,
 } from "@/lib/benchmarks-hub";
 import { FACTUAL_PAGES } from "@/lib/factual-pages";
 import { PUBLIC_MACHINE_CONTRACTS } from "@/lib/public-contracts";
@@ -370,10 +373,14 @@ const STATIC_PAGES: StaticPage[] = [
     path: "/benchmarks",
     title: "AI Agent Benchmarks",
     description:
-      "Reported same-task agent comparisons, documented configurations, scorecards, and limitations.",
+      "Same-task AI agent benchmark reports with configurations, scoring, methodology, and limitations.",
     priority: 0.8,
     changeFrequency: "weekly",
     sections: [
+      {
+        heading: "What is an AI agent benchmark?",
+        body: BENCHMARKS_INTRO_ANSWER,
+      },
       {
         heading: "Reports",
         links: getAllReports()
@@ -393,6 +400,10 @@ const STATIC_PAGES: StaticPage[] = [
       {
         heading: "Frequently asked questions",
         bullets: BENCHMARKS_HUB_FAQ.map((item) => `${item.question} ${item.answer}`),
+      },
+      {
+        heading: "Further reading",
+        links: [...BENCHMARKS_CHILD_PAGES, ...BENCHMARKS_READING].map(({ title, href }) => ({ label: title, href })),
       },
     ],
   },

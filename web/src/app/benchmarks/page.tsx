@@ -7,9 +7,9 @@ import { getAllReports } from "@/lib/benchmarks";
 import { BENCHMARKS_HUB_FAQ } from "@/lib/benchmarks-hub";
 import { benchmarkRssAlternate, markdownAlternate, ogImageUrl } from "@/lib/seo";
 
-const PAGE_TITLE = "AI Agent Benchmark Reports and Methodology | AgentClash";
+const PAGE_TITLE = "AI Agent Benchmarks: Reports and Methodology | AgentClash";
 const PAGE_DESCRIPTION =
-  "Explore published AgentClash benchmark reports and methodology, including task configurations, correctness, completion, token efficiency, and limitations.";
+  "Compare AI agents on the same task, tools, and limits. Read published AgentClash benchmark reports with configurations, scoring, methodology, and limitations.";
 const SOCIAL_IMAGE = ogImageUrl({
   title: "AI Agent Benchmarks",
   subtitle: "Reported results and methodology",

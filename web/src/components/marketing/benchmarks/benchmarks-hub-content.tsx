@@ -6,6 +6,8 @@ import { BenchmarkRunCTA } from "@/components/marketing/research-audience-cta";
 import type { BenchmarkReport } from "@/lib/benchmarks";
 import {
   BENCHMARKS_CHILD_PAGES,
+  BENCHMARKS_HUB_FAQ,
+  BENCHMARKS_INTRO_ANSWER,
   BENCHMARKS_METHODOLOGY,
   BENCHMARKS_MONTHLY_BLOG,
   BENCHMARKS_MONTHLY_PROCESS,
@@ -89,10 +91,13 @@ export function BenchmarksHubContent({ published }: Props) {
     <div className="mx-auto w-full max-w-3xl px-6 py-16">
       <SectionEyebrow>Benchmarks</SectionEyebrow>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight leading-[1.15] text-white sm:text-4xl">
-        AI agent benchmark reports and methodology
+        AI agent benchmarks: reports and methodology
       </h1>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/50 sm:text-base">
-        Read published AgentClash benchmark results, configurations and methodology. The current report covers one task and one run per model; its fixture link is a starting point for your own evaluation.
+        {BENCHMARKS_INTRO_ANSWER}
+      </p>
+      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/50 sm:text-base">
+        This page collects the benchmark reports AgentClash has published, with their configurations and scoring. The current report covers one task and one run per model; its fixture link is a starting point for your own evaluation.
       </p>
 
       <p className="mt-4 text-sm text-white/50">
@@ -184,6 +189,10 @@ export function BenchmarksHubContent({ published }: Props) {
         </SectionTitle>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/50">
           Controlled comparisons record the workload, constraints and scoring. Read each report for its actual evidence and limitations.
+        </p>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/50">
+          One run cannot give you a pass rate. To measure reliability, repeat each task and report{" "}
+          <Link href="/blog/pass-at-k-vs-pass-power-k" className="text-white/75 underline hover:text-white">pass@k and pass^k</Link>.
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {BENCHMARKS_METHODOLOGY.map((item) => (
@@ -307,6 +316,21 @@ export function BenchmarksHubContent({ published }: Props) {
           </div>
         </section>
       )}
+
+      <section className="mt-14" aria-labelledby="benchmarks-faq-heading">
+        <SectionEyebrow>FAQ</SectionEyebrow>
+        <SectionTitle>
+          <span id="benchmarks-faq-heading">Questions about these reports</span>
+        </SectionTitle>
+        <div className="mt-6 flex flex-col gap-5">
+          {BENCHMARKS_HUB_FAQ.map((item) => (
+            <div key={item.question}>
+              <h3 className="text-sm font-medium text-white/90">{item.question}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/50">{item.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <BenchmarkRunCTA className="mt-14" />
     </div>
