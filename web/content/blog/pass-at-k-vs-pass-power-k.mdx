@@ -1,7 +1,8 @@
 ---
 title: "pass@k vs pass^k: What Agent Reliability Metrics Actually Measure"
 date: "2026-06-06"
-description: "A practical guide to pass@k and pass^k for agent evaluation — when independent retries and strict success-over-trials measure different kinds of reliability."
+dateModified: "2026-12-30"
+description: "pass@k is the chance an agent succeeds at least once in k tries: 1 − (1 − p)^k. pass^k is the chance it succeeds every time: p^k. See when to use each."
 author: "Atharva"
 ---
 
@@ -11,6 +12,28 @@ Agent teams borrow reliability metrics from coding benchmarks without always agr
 - **pass^k** — did the agent succeed on *all k* attempts?
 
 That one-character difference changes release decisions.
+
+## pass@k and pass^k formulas
+
+If one attempt at a task succeeds with probability *p*, and the *k* attempts are independent:
+
+| Metric | What it measures | Formula |
+| --- | --- | --- |
+| pass@k | Chance that at least one of *k* attempts succeeds | `1 − (1 − p)^k` |
+| pass^k | Chance that all *k* attempts succeed | `p^k` |
+
+For example, with *p* = 0.7 and *k* = 3, pass@3 is 1 − 0.3³ = 0.973 and pass^3 is 0.7³ = 0.343. The agent is the same in both cases. At *k* = 1 both metrics equal *p*. As *k* grows, pass@k rises and pass^k falls, unless *p* is exactly 0 or 1.
+
+For a set of tasks, compute the metric for each task first, then average across tasks. Averaging the success rates first gives a different answer when some tasks are harder than others.
+
+### Estimating them from real runs
+
+You never see *p* directly. You run a task *n* times, count *c* successes, and estimate. For *n* ≥ *k*, the papers that define these metrics use unbiased estimators, where `C(a, b)` is the number of ways to choose *b* items from *a*:
+
+- **pass@k:** `1 − C(n − c, k) / C(n, k)`, from the [HumanEval paper](https://arxiv.org/abs/2107.03374)
+- **pass^k:** `C(c, k) / C(n, k)`, from the [τ-bench paper](https://arxiv.org/abs/2406.12045), which introduced pass^k
+
+A common shortcut puts the observed rate *c*/*n* in place of *p* in the first table. AgentClash eval sessions do this for each task, then average across tasks. The shortcut is simple, but it is biased when *n* is small, so report the number of attempts next to the score and use the same estimator on both sides of a comparison.
 
 ## Why the distinction matters for agents
 
@@ -57,7 +80,7 @@ That makes it easier to use pass@k and pass^k honestly:
 3. **Inspect replay** when attempts disagree — did failures cluster on the same tool call or validator?
 4. **Promote the workload into CI** once you know which reliability metric matches your release bar.
 
-For product context, see [agent reliability benchmark](/agent-reliability-benchmark) and [AI agent regression testing](/platform/agent-regression-testing). For implementation, start with [CI/CD agent gates](/docs/guides/ci-cd-agent-gates).
+For published results, see our [AI agent benchmark reports](/benchmarks). For product context, see [agent reliability benchmark](/agent-reliability-benchmark) and [AI agent regression testing](/platform/agent-regression-testing). For implementation, start with [CI/CD agent gates](/docs/guides/ci-cd-agent-gates).
 
 ## A simple decision rule
 
