@@ -317,7 +317,8 @@ describe("compare surfaces drop the prompt-eval label", () => {
     const compareItems = getAllPublicContent().filter((item) =>
       item.canonicalPath.startsWith("/compare"),
     );
-    expect(compareItems.length).toBe(COMPETITORS.length + 1);
+    // The hub, one page per competitor, and the Inspect AI vs Harbor vs Promptfoo page.
+    expect(compareItems.length).toBe(COMPETITORS.length + 2);
     for (const item of compareItems) {
       expect(promptEvalLabelsIn(`${item.title} ${item.description}`), item.canonicalPath).toEqual([]);
       expect(promptEvalLabelsIn(item.renderMarkdown()), item.canonicalPath).toEqual([]);

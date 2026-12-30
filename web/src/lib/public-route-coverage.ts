@@ -23,6 +23,7 @@ export const PUBLIC_PAGE_ROUTE_COVERAGE: PublicRouteCoverage[] = [
   { route: "/ci-cd-agent-evaluation", adapter: "registry" },
   { route: "/compare", adapter: "registry" },
   { route: "/compare/[competitor]", adapter: "registry" },
+  { route: "/compare/inspect-ai-vs-harbor-vs-promptfoo", adapter: "registry" },
   { route: "/docs/[[...slug]]", adapter: "registry" },
   { route: "/enterprise", adapter: "registry" },
   { route: "/features", adapter: "registry" },

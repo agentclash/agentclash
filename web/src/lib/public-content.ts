@@ -23,6 +23,12 @@ import {
   alternativeHref,
 } from "@/lib/comparison-hub";
 import {
+  TOOL_COMPARISON,
+  TOOL_COMPARISON_LINKS,
+  TOOL_COMPARISON_TOOLS,
+  isToolComparisonMember,
+} from "@/lib/tool-comparison";
+import {
   DOCS_ORIGIN,
   getAllDocSlugs,
   getDocBySlug,
@@ -643,6 +649,12 @@ function renderCompareHub(origin: string): string {
   for (const competitor of COMPETITORS) {
     lines.push(`- [AgentClash vs ${competitor.name}](${origin}/md/compare/${competitor.slug})`);
   }
+  lines.push(
+    "",
+    "## Other tools compared with each other",
+    "",
+    `- [${TOOL_COMPARISON.name}](${origin}${markdownPathFor(TOOL_COMPARISON.path)})`,
+  );
   return lines.join("\n").trim();
 }
 
@@ -672,6 +684,9 @@ function renderDetailedCompetitor(
     `${lastCheckedLabel(detailed.lastChecked)}.`,
     `Source: ${origin}/compare/${slug}`,
     `Markdown export: ${origin}/md/compare/${slug}`,
+    ...(isToolComparisonMember(name)
+      ? [`Related: [${TOOL_COMPARISON.name}](${origin}${markdownPathFor(TOOL_COMPARISON.path)})`]
+      : []),
     "",
     "## What each tool is for",
     "",
@@ -706,6 +721,50 @@ function renderDetailedCompetitor(
     ...detailed.faq.flatMap((item) => [`### ${item.question}`, "", item.answer, ""]),
   ];
   return lines.join("\n").trim();
+}
+
+function renderToolComparison(origin: string): string {
+  const { path, name, intro, harborNote, lastChecked, pickIf, summaries, rows, faq } =
+    TOOL_COMPARISON;
+  return [
+    `# ${name}`,
+    "",
+    intro,
+    ...TOOL_COMPARISON_TOOLS.flatMap((tool) => ["", `**Pick ${tool} if** ${pickIf[tool]}`]),
+    "",
+    harborNote,
+    "",
+    `${lastCheckedLabel(lastChecked)}.`,
+    `Source: ${origin}${path}`,
+    `Markdown export: ${origin}${markdownPathFor(path)}`,
+    "",
+    "## Side by side",
+    "",
+    `| Criterion | ${TOOL_COMPARISON_TOOLS.join(" | ")} |`,
+    `| --- | ${TOOL_COMPARISON_TOOLS.map(() => "---").join(" | ")} |`,
+    ...rows.map(({ label, cells }) => {
+      const columns = TOOL_COMPARISON_TOOLS.map(
+        (tool) =>
+          `${escapeTableCell(cells[tool].text)} (${escapeTableCell(markdownSources(cells[tool].sources, origin))})`,
+      );
+      return `| ${label} | ${columns.join(" | ")} |`;
+    }),
+    "",
+    "## What each tool is for",
+    "",
+    ...TOOL_COMPARISON_TOOLS.flatMap((tool) => [
+      `**${tool}.** ${summaries[tool].text} ${sourcesNote(summaries[tool].sources, origin)}`,
+      "",
+    ]),
+    "## Common questions",
+    "",
+    ...faq.flatMap((item) => [`### ${item.question}`, "", item.answer, ""]),
+    "## Compared with AgentClash",
+    "",
+    ...TOOL_COMPARISON_LINKS.map((link) => `- [${link.label}](${origin}/md${link.href})`),
+  ]
+    .join("\n")
+    .trim();
 }
 
 function renderCompetitor(slug: string, origin: string): string {
@@ -907,6 +966,20 @@ function buildStaticRegistry(): PublicContentDescriptor[] {
     sitemapPriority: 0.8,
     changeFrequency: "monthly",
     renderMarkdown: (origin = PUBLIC_ORIGIN) => renderCompareHub(origin),
+  });
+
+  items.push({
+    canonicalPath: TOOL_COMPARISON.path,
+    markdownPath: markdownPathFor(TOOL_COMPARISON.path),
+    title: TOOL_COMPARISON.name,
+    description: TOOL_COMPARISON.metaDescription,
+    kind: "comparison",
+    lastModified: TOOL_COMPARISON.lastChecked,
+    indexable: true,
+    includeIn: { ...DEFAULT_INCLUDE },
+    sitemapPriority: 0.75,
+    changeFrequency: "monthly",
+    renderMarkdown: (origin = PUBLIC_ORIGIN) => renderToolComparison(origin),
   });
 
   for (const competitor of COMPETITORS) {
