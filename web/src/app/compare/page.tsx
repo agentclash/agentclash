@@ -24,6 +24,7 @@ import {
 } from "@/lib/comparison-hub";
 import { markdownAlternate, ogImageUrl } from "@/lib/seo";
 import { AGENT_EVALUATION_FEATURES } from "@/lib/seo-features";
+import { TOOL_COMPARISON } from "@/lib/tool-comparison";
 import { CompareShell } from "./_components/compare-shell";
 import { InlineText } from "./_components/detailed-comparison";
 import { TrackedLink } from "@/components/analytics/tracked-cta";
@@ -89,11 +90,17 @@ const itemListSchema = {
   "@type": "ItemList",
   name: "AgentClash comparisons",
   url: `${SITE_URL}${PAGE_PATH}`,
-  itemListElement: COMPETITORS.map((competitor, index) => ({
+  itemListElement: [
+    ...COMPETITORS.map((competitor) => ({
+      name: `AgentClash vs ${competitor.name}`,
+      path: `/compare/${competitor.slug}`,
+    })),
+    TOOL_COMPARISON,
+  ].map(({ name, path }, index) => ({
     "@type": "ListItem",
     position: index + 1,
-    name: `AgentClash vs ${competitor.name}`,
-    url: `${SITE_URL}/compare/${competitor.slug}`,
+    name,
+    url: `${SITE_URL}${path}`,
   })),
 };
 
@@ -322,7 +329,15 @@ export default function ComparePage() {
               ))}
             </div>
             <p className="mt-8 max-w-[70ch] text-sm leading-7 text-white/55">
-              These pages compare one tool at a time. For the wider field, read{" "}
+              These pages compare AgentClash with one tool at a time. To compare
+              three open-source tools with each other, read{" "}
+              <Link
+                href={TOOL_COMPARISON.path}
+                className="text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+              >
+                {TOOL_COMPARISON.name}
+              </Link>
+              . For the wider field, read{" "}
               <Link
                 href="/blog/top-ai-agent-evaluation-tools-2026"
                 className="text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"

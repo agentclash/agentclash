@@ -178,7 +178,7 @@ const AC_POINTS = {
 // Competitor sources.
 // ---------------------------------------------------------------------------
 
-const HARBOR = {
+export const HARBOR = {
   docs: { label: "Harbor docs", href: "https://docs.harborframework.com/" },
   repo: { label: "Harbor README", href: "https://github.com/harbor-framework/harbor" },
   sandboxes: {
@@ -203,9 +203,10 @@ const HARBOR = {
     href: "https://docs.harborframework.com/plugins/existing-plugins",
   },
   tasks: { label: "Harbor tasks", href: "https://docs.harborframework.com/tasks/overview" },
+  license: { label: "Harbor LICENSE", href: "https://github.com/harbor-framework/harbor/blob/main/LICENSE" },
 } satisfies Record<string, SourceLink>;
 
-const INSPECT = {
+export const INSPECT = {
   home: { label: "Inspect AI docs", href: "https://inspect.aisi.org.uk/" },
   repo: { label: "inspect_ai repository", href: "https://github.com/UKGovernmentBEIS/inspect_ai" },
   evals: { label: "inspect_evals repository", href: "https://github.com/UKGovernmentBEIS/inspect_evals" },
@@ -219,6 +220,8 @@ const INSPECT = {
   agents: { label: "Inspect agents", href: "https://inspect.aisi.org.uk/agents.html" },
   logViewer: { label: "Inspect View", href: "https://inspect.aisi.org.uk/log-viewer.html" },
   tracing: { label: "Inspect tracing", href: "https://inspect.aisi.org.uk/tracing.html" },
+  license: { label: "Inspect AI LICENSE", href: "https://github.com/UKGovernmentBEIS/inspect_ai/blob/main/LICENSE" },
+  docsIndex: { label: "Inspect docs index", href: "https://inspect.aisi.org.uk/llms.txt" },
 } satisfies Record<string, SourceLink>;
 
 const BRAINTRUST = {
@@ -325,12 +328,16 @@ const LANGFUSE = {
   },
 } satisfies Record<string, SourceLink>;
 
-const PROMPTFOO = {
+export const PROMPTFOO = {
   readme: { label: "Promptfoo README", href: "https://github.com/promptfoo/promptfoo#readme" },
   home: { label: "Promptfoo", href: "https://www.promptfoo.dev/" },
   pricing: { label: "Promptfoo pricing", href: "https://www.promptfoo.dev/pricing/" },
   agents: { label: "Evaluate coding agents", href: "https://www.promptfoo.dev/docs/guides/evaluate-coding-agents/" },
   ci: { label: "Promptfoo CI/CD", href: "https://www.promptfoo.dev/docs/integrations/ci-cd/" },
+  cli: { label: "Promptfoo command line", href: "https://www.promptfoo.dev/docs/usage/command-line/" },
+  tracing: { label: "Promptfoo tracing", href: "https://www.promptfoo.dev/docs/tracing/" },
+  webUi: { label: "Promptfoo web viewer", href: "https://www.promptfoo.dev/docs/usage/web-ui/" },
+  selfHost: { label: "Promptfoo self-hosting", href: "https://www.promptfoo.dev/docs/usage/self-hosting/" },
 } satisfies Record<string, SourceLink>;
 
 const MLFLOW = {

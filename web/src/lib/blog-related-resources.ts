@@ -20,6 +20,11 @@ const LINKS = {
     label: "Compare tools",
     description: "Sourced comparisons with Harbor, Inspect AI, Braintrust, LangSmith, Langfuse, and others.",
   },
+  inspectHarborPromptfoo: {
+    href: "/compare/inspect-ai-vs-harbor-vs-promptfoo",
+    label: "Inspect AI vs Harbor vs Promptfoo",
+    description: "Test format, sandboxes, CI gates, license, and price side by side.",
+  },
   evaluationToolsGuide: {
     href: "/blog/top-ai-agent-evaluation-tools-2026",
     label: "AI agent evaluation tools compared",
@@ -190,6 +195,7 @@ const BLOG_RELATED_RESOURCES: Record<string, BlogRelatedResourceLink[]> = {
   ],
   "top-ai-agent-evaluation-tools-2026": [
     LINKS.compare,
+    LINKS.inspectHarborPromptfoo,
     LINKS.openSourceEvaluation,
     LINKS.ciCdAgentEvaluation,
   ],

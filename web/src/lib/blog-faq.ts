@@ -12,6 +12,10 @@ function readableText(node: MarkdownNode): string {
   return "value" in node && node.type !== "html" ? node.value : "";
 }
 
+// Level-two headings whose level-three questions go into the FAQ schema. A post
+// can answer a few questions near the top and keep the rest at the end.
+const FAQ_HEADINGS = new Set(["FAQ", "Quick answers"]);
+
 export function extractBlogFaq(content: string) {
   const entries: { question: string; answer: string }[] = [];
   let inFaq = false;
@@ -19,7 +23,7 @@ export function extractBlogFaq(content: string) {
 
   for (const node of fromMarkdown(content).children) {
     if (node.type === "heading" && node.depth <= 2) {
-      inFaq = node.depth === 2 && readableText(node).trim() === "FAQ";
+      inFaq = node.depth === 2 && FAQ_HEADINGS.has(readableText(node).trim());
       current = undefined;
     } else if (inFaq && node.type === "heading" && node.depth === 3) {
       current = { question: readableText(node), answer: "" };
