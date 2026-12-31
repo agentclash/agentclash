@@ -44,6 +44,7 @@ describe("public navigation in initial HTML", () => {
     expect(links(<AgentEvaluationPage />).has("/ai-agent-testing")).toBe(true);
     expect(links(<DataSmithPage />).has("/trace-to-dataset")).toBe(true);
     expect(links(<BenchmarksHubContent published={[]} />).has("/publications")).toBe(true);
+    expect(links(<BenchmarksHubContent published={[]} />).has("/blog/pass-at-k-vs-pass-power-k")).toBe(true);
     expect(links(<MarketingFooter />).has("/publications")).toBe(true);
   });
 

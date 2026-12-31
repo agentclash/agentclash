@@ -1,3 +1,6 @@
+export const BENCHMARKS_INTRO_ANSWER =
+  "An AI agent benchmark gives agents the same task, tools, and limits, then scores what each one produced. It shows how they compare on that workload, not which agent is better at everything.";
+
 export const BENCHMARKS_HUB_FAQ = [
   { question: "What does the public report compare?", answer: "The expression evaluator report compares four OpenAI models on one task, with one run per model. It is not a general model ranking." },
   { question: "Can I reproduce the exact results?", answer: "The report describes its configuration, but the fixture link points to mutable main and raw replay artifacts are not attached. Treat it as a starting point for your own evaluation." },
@@ -21,6 +24,11 @@ export const BENCHMARKS_CHILD_PAGES = [
     href: "/agent-reliability-benchmark",
     title: "Agent reliability benchmark",
     text: "Track pass rates, cost drift, and promoted failures with repeatable packs and CI regression gates.",
+  },
+  {
+    href: "/docs/guides/interpret-results",
+    title: "Interpret results",
+    text: "Read a run from its top-line score down to the replay timeline.",
   },
 ] as const;
 
@@ -49,6 +57,10 @@ export const BENCHMARKS_READING = [
   {
     href: "/blog/pass-k-reliability-enterprise-teams",
     title: "Pass@k reliability for enterprise teams",
+  },
+  {
+    href: "/blog/pass-at-k-vs-pass-power-k",
+    title: "pass@k vs pass^k: definitions and formulas",
   },
   {
     href: "/blog/why-agentclash-races-agents-head-to-head",

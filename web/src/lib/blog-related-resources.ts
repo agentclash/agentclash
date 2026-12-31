@@ -78,7 +78,7 @@ const LINKS = {
   benchmarks: {
     href: "/benchmarks",
     label: "Benchmarks",
-    description: "Measured field reports with frozen challenge packs.",
+    description: "Published reports with configurations, scoring, and limitations.",
   },
   datasmith: {
     href: "/platform/datasmith",
@@ -179,6 +179,7 @@ const BLOG_RELATED_RESOURCES: Record<string, BlogRelatedResourceLink[]> = {
   ],
   "pass-at-k-vs-pass-power-k": [
     LINKS.agentReliabilityBenchmark,
+    LINKS.benchmarks,
     LINKS.releaseGate,
     LINKS.agentEvals,
   ],

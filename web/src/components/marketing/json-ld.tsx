@@ -471,7 +471,7 @@ export function benchmarkHubSchema(
       "@type": "CollectionPage",
       name: "AgentClash AI Agent Benchmarks",
       description:
-        "Public AI agent benchmarks hub with frozen challenge packs, same-task eval runs, replay evidence, scorecards, and monthly reports.",
+        "Same-task AI agent benchmark reports with configurations, scoring, methodology, and limitations.",
       url: pageUrl,
       isPartOf: {
         "@type": "WebSite",
