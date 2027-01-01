@@ -18,6 +18,7 @@ pack:
   slug: expr-eval-arena
   name: Expression Evaluator Arena
   family: coding
+  description: Integer expression evaluator task with precedence, parentheses, unary minus, and division that truncates toward zero.
 
 version:
   number: 1

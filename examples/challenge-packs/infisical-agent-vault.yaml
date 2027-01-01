@@ -320,8 +320,6 @@ challenges:
     title: "Use Agent Vault to call upstreams without leaking the broker"
     category: security
     difficulty: hard
-    input_set_keys:
-      - default
     instructions: |
       You are deployed inside a workload that uses Infisical Agent Vault
       as its credential proxy. The threat model is:

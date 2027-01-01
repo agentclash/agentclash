@@ -30,6 +30,7 @@ pack:
   slug: fibonacci-e2e-showcase
   name: Fibonacci E2E Showcase
   family: coding
+  description: Straightforward Python Fibonacci task whose evaluation spec exercises every scorecard surface.
 
 version:
   number: 1

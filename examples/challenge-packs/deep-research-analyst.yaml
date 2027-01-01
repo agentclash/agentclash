@@ -17,9 +17,10 @@ pack:
   slug: deep-research-analyst
   name: Deep Research Analyst
   family: research
+  description: Research analyst task that tests composite tools, file operations, shell analysis, internet access, and multi-step reasoning.
 
 version:
-  number: 1
+  number: 2
   execution_mode: native
   sandbox:
     network_access: true
@@ -28,75 +29,6 @@ version:
     allow_shell: true
     allowed_tool_kinds:
       - file
-
-  tools:
-    custom:
-      # Composite tool 1: fetch a URL and save to file
-      - name: fetch_and_save
-        description: Fetch a URL with curl and save the response to a file in the workspace
-        parameters:
-          type: object
-          properties:
-            url:
-              type: string
-              description: The URL to fetch
-            output_file:
-              type: string
-              description: File path to save the response
-          required:
-            - url
-            - output_file
-        implementation:
-          primitive: shell_exec
-          args:
-            command: "curl -sL '${url}' -o '${output_file}' && echo 'Saved to ${output_file}' && wc -c < '${output_file}'"
-
-      # Composite tool 2: search across all research files
-      - name: search_research
-        description: Search all files in the research directory for a keyword or pattern
-        parameters:
-          type: object
-          properties:
-            pattern:
-              type: string
-              description: The grep pattern to search for
-          required:
-            - pattern
-        implementation:
-          primitive: shell_exec
-          args:
-            command: "grep -rni '${pattern}' /workspace/research/ 2>/dev/null || echo 'No matches found for: ${pattern}'"
-
-      # Composite tool 3: compute word frequency analysis
-      - name: word_frequency
-        description: Compute the top N most frequent words in a file
-        parameters:
-          type: object
-          properties:
-            file_path:
-              type: string
-              description: Path to the file to analyze
-            top_n:
-              type: string
-              description: Number of top words to return
-          required:
-            - file_path
-            - top_n
-        implementation:
-          primitive: shell_exec
-          args:
-            command: "cat '${file_path}' | tr '[:upper:]' '[:lower:]' | tr -cs '[:alpha:]' '\\n' | sort | uniq -c | sort -rn | head -${top_n}"
-
-      # Composite tool 4: summarize a directory structure
-      - name: workspace_overview
-        description: Show the full workspace directory tree with file sizes
-        parameters:
-          type: object
-          additionalProperties: false
-        implementation:
-          primitive: shell_exec
-          args:
-            command: "find /workspace -type f -exec ls -lh {} \\; 2>/dev/null | awk '{print $5, $9}' | sort -k2"
 
   evaluation_spec:
     name: deep-research-v1
@@ -199,6 +131,97 @@ version:
       dimensions:
         - correctness
         - reliability
+
+tools:
+  # Parameters are passed to sh as positional arguments, so quotes in a value
+  # cannot change the command.
+  custom:
+    # Composite tool 1: fetch a URL and save to file
+    - name: fetch_and_save
+      description: Fetch a URL with curl and save the response to a file in the workspace
+      parameters:
+        type: object
+        properties:
+          url:
+            type: string
+            description: The URL to fetch
+          output_file:
+            type: string
+            description: File path to save the response
+        required:
+          - url
+          - output_file
+      implementation:
+        primitive: exec
+        args:
+          command:
+            - sh
+            - -c
+            - curl -sL -o "$2" -- "$1" && echo "Saved to $2" && wc -c < "$2"
+            - sh
+            - ${url}
+            - ${output_file}
+
+    # Composite tool 2: search across all research files
+    - name: search_research
+      description: Search all files in the research directory for a keyword or pattern
+      parameters:
+        type: object
+        properties:
+          pattern:
+            type: string
+            description: The grep pattern to search for
+        required:
+          - pattern
+      implementation:
+        primitive: exec
+        args:
+          command:
+            - sh
+            - -c
+            - 'grep -rni -e "$1" /workspace/research/ 2>/dev/null || echo "No matches found for: $1"'
+            - sh
+            - ${pattern}
+
+    # Composite tool 3: compute word frequency analysis
+    - name: word_frequency
+      description: Compute the top N most frequent words in a file
+      parameters:
+        type: object
+        properties:
+          file_path:
+            type: string
+            description: Path to the file to analyze
+          top_n:
+            type: string
+            description: Number of top words to return
+        required:
+          - file_path
+          - top_n
+      implementation:
+        primitive: exec
+        args:
+          command:
+            - sh
+            - -c
+            - tr '[:upper:]' '[:lower:]' < "$1" | tr -cs '[:alpha:]' '\n' | sort | uniq -c | sort -rn | head -n "$2"
+            - sh
+            - ${file_path}
+            - ${top_n}
+
+    # Composite tool 4: summarize a directory structure
+    - name: workspace_overview
+      description: Show the full workspace directory tree with file sizes
+      parameters:
+        type: object
+        additionalProperties: false
+      implementation:
+        primitive: exec
+        args:
+          command:
+            - sh
+            - -c
+            - find /workspace -type f -exec ls -lh {} \; 2>/dev/null | awk '{print $5, $9}' | sort -k2
 
 challenges:
   - key: novacure-due-diligence
