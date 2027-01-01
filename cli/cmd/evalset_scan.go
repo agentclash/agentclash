@@ -58,7 +58,7 @@ func init() {
 
 	evalsetFindingListCmd.Flags().String("severity", "", "Show only the findings of this severity: low, medium, high or critical")
 	evalsetFindingListCmd.Flags().String("status", "", "Show only the findings with this status: open, triaged or dismissed")
-	evalsetFindingListCmd.Flags().Int("limit", 100, "Maximum findings to return, newest first (1-500)")
+	evalsetFindingListCmd.Flags().Var(newDecimal(100), "limit", "Maximum findings to return, newest first (1-500)")
 
 	evalsetFindingUpdateCmd.Flags().String("status", "", "New status of the finding: open, triaged or dismissed")
 	evalsetFindingUpdateCmd.MarkFlagRequired("status")

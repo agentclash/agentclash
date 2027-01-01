@@ -14,13 +14,13 @@ func init() {
 	replayCmd.AddCommand(replayTriageCmd)
 	runCmd.AddCommand(runReplayCmd)
 
-	replayGetCmd.Flags().Int("cursor", 0, "Step offset to start from")
-	replayGetCmd.Flags().Int("limit", 50, "Steps per page (1-200)")
+	replayGetCmd.Flags().Var(newDecimal(0), "cursor", "Step offset to start from")
+	replayGetCmd.Flags().Var(newDecimal(50), "limit", "Steps per page (1-200)")
 	replayTriageCmd.Flags().String("agent", "", "Run agent ID or label to triage")
-	replayTriageCmd.Flags().Int("cursor", 0, "Replay step offset to start from")
-	replayTriageCmd.Flags().Int("limit", 5, "Replay steps to include (1-50)")
-	runReplayCmd.Flags().Int("cursor", 0, "Step offset to start from")
-	runReplayCmd.Flags().Int("limit", 50, "Steps per page (1-200)")
+	replayTriageCmd.Flags().Var(newDecimal(0), "cursor", "Replay step offset to start from")
+	replayTriageCmd.Flags().Var(newDecimal(5), "limit", "Replay steps to include (1-50)")
+	runReplayCmd.Flags().Var(newDecimal(0), "cursor", "Step offset to start from")
+	runReplayCmd.Flags().Var(newDecimal(50), "limit", "Steps per page (1-200)")
 }
 
 var replayCmd = &cobra.Command{

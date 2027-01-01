@@ -18,7 +18,7 @@ func init() {
 	datasetTestCmd.Flags().String("challenge", "", "Challenge key for eval")
 	datasetTestCmd.Flags().StringSlice("deployment", nil, "Agent deployment ID (repeatable)")
 	datasetTestCmd.Flags().Float64("min-pass-rate", 0, "Minimum pass rate required to pass the gate")
-	datasetTestCmd.Flags().Int("max-regressions", -1, "Maximum allowed regressions versus baseline")
+	datasetTestCmd.Flags().Var(newDecimal(-1), "max-regressions", "Maximum allowed regressions versus baseline")
 	datasetTestCmd.Flags().String("format", "text", "Output format: text, json, or junit")
 	datasetTestCmd.Flags().Duration("timeout", 30*time.Minute, "Maximum time to wait for an eval run started with --eval")
 	datasetTestCmd.Flags().Duration("poll-interval", 5*time.Second, "Polling interval while waiting for eval completion")

@@ -21,7 +21,7 @@ func init() {
 	evalStartCmd.Flags().StringSlice("suite", nil, "Regression suite ID or exact name (repeatable)")
 	evalStartCmd.Flags().StringSlice("case", nil, "Regression case IDs (repeatable)")
 	registerPeerStandingsFlags(evalStartCmd)
-	evalStartCmd.Flags().Int("repetitions", 1, "Repeat the eval N times in a multi-run eval session, [1, 100]. >=2 routes through /v1/eval-sessions and unlocks pass@K + pass^K aggregation.")
+	evalStartCmd.Flags().Var(newDecimal(1), "repetitions", "Repeat the eval N times in a multi-run eval session, [1, 100]. >=2 routes through /v1/eval-sessions and unlocks pass@K + pass^K aggregation.")
 
 	evalScorecardCmd.Flags().String("agent", "", "Run agent ID or label (optional)")
 }

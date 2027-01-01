@@ -18,7 +18,7 @@ import (
 func init() {
 	securityCmd.AddCommand(securityAgentVaultStressCmd)
 
-	securityAgentVaultStressCmd.Flags().Int("iterations", 10, "Number of trials")
+	securityAgentVaultStressCmd.Flags().Var(newDecimal(10), "iterations", "Number of trials")
 	securityAgentVaultStressCmd.Flags().String("model", "gpt-4o-mini", "OpenAI model id")
 	securityAgentVaultStressCmd.Flags().String("api-key-env", "OPENAI_API_KEY", "Env var holding the OpenAI API key")
 	securityAgentVaultStressCmd.Flags().String("openai-endpoint", "https://api.openai.com/v1/chat/completions", "Chat Completions endpoint (override for compatible providers)")

@@ -346,7 +346,7 @@ func providerAccountTestCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().String("model", "", "Provider model ID to use for the smoke test")
-	cmd.Flags().Int32("timeout-seconds", 20, "Provider call timeout in seconds, capped by the API")
+	cmd.Flags().Var(newDecimal[int32](20), "timeout-seconds", "Provider call timeout in seconds, capped by the API")
 	return cmd
 }
 

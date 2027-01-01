@@ -45,8 +45,8 @@ func init() {
 	runCreateCmd.Flags().StringSlice("case", nil, "Regression case IDs (repeatable)")
 	runCreateCmd.Flags().Bool("include-proposed-regressions", false, "Include proposed regression cases for validation runs")
 	registerPeerStandingsFlags(runCreateCmd)
-	runCreateCmd.Flags().Int("max-iter", 0, "Override max iterations for this run (1-1000). 0 uses the pack/runtime default.")
-	runCreateCmd.Flags().Int("seeds", 0, "Create a seeded eval session with N child runs, one per seed (1-100). 0 creates a single run.")
+	runCreateCmd.Flags().Var(newDecimal(0), "max-iter", "Override max iterations for this run (1-1000). 0 uses the pack/runtime default.")
+	runCreateCmd.Flags().Var(newDecimal(0), "seeds", "Create a seeded eval session with N child runs, one per seed (1-100). 0 creates a single run.")
 	runCreateCmd.Flags().String("mode", "", "Voice eval mode: text-sim (future: audio-sim, live-call, replay-import)")
 	runEventsCmd.Flags().StringSlice("filter", nil, "Filter streamed events by event type pattern (exact, comma-separated, or glob; '*' matches any non-slash chars, so 'model.*' matches 'model.call.started'; repeatable)")
 	runEventsCmd.Flags().String("since", "", "Resume the stream after this event ID (sent as Last-Event-ID; the server replays everything recorded after it)")
@@ -58,7 +58,7 @@ func init() {
 	runFailuresCmd.Flags().String("evidence-tier", "", "Filter by evidence tier")
 	runFailuresCmd.Flags().String("cluster", "", "Filter by failure cluster key")
 	runFailuresCmd.Flags().String("cursor", "", "Pagination cursor")
-	runFailuresCmd.Flags().Int("limit", 0, "Maximum failures to return")
+	runFailuresCmd.Flags().Var(newDecimal(0), "limit", "Maximum failures to return")
 
 	runPromoteFailureCmd.Flags().String("from-file", "", "JSON file with promotion payload")
 	runPromoteFailureCmd.Flags().String("run-agent", "", "Run agent ID")
@@ -71,9 +71,9 @@ func init() {
 	runSeriesCreateCmd.Flags().String("challenge-pack-version", "", "Challenge pack version ID")
 	runSeriesCreateCmd.Flags().String("input-set", "", "Challenge input set ID (optional)")
 	runSeriesCreateCmd.Flags().StringSlice("deployment-lineups", nil, "Challenge pack deployment lineups to cross with --seeds")
-	runSeriesCreateCmd.Flags().Int("seeds", 0, "Number of seeds to cross with each deployment lineup (1-100)")
+	runSeriesCreateCmd.Flags().Var(newDecimal(0), "seeds", "Number of seeds to cross with each deployment lineup (1-100)")
 	runSeriesCreateCmd.Flags().String("name", "", "Series name (optional)")
-	runSeriesCreateCmd.Flags().Int("max-iter", 0, "Override max iterations for each child run (1-1000). 0 uses the pack/runtime default.")
+	runSeriesCreateCmd.Flags().Var(newDecimal(0), "max-iter", "Override max iterations for each child run (1-1000). 0 uses the pack/runtime default.")
 }
 
 var runCmd = &cobra.Command{

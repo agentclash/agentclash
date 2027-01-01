@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"strconv"
@@ -12,31 +11,13 @@ import (
 
 const calibrationReviewLimit = 100
 
-// decimalIntValue is an int flag that reads base 10 only. The pflag Int
-// flag reads base 0, so "010" becomes 8 and a review goes to the wrong turn.
-type decimalIntValue int
-
-func (v *decimalIntValue) Set(s string) error {
-	n, err := strconv.ParseInt(s, 10, strconv.IntSize)
-	if err != nil {
-		return errors.New("must be a base-10 integer")
-	}
-	*v = decimalIntValue(n)
-	return nil
-}
-
-func (v *decimalIntValue) String() string { return strconv.Itoa(int(*v)) }
-
-// Type returns "int", so GetInt and the schema treat the flag as an int.
-func (v *decimalIntValue) Type() string { return "int" }
-
 func init() {
 	rootCmd.AddCommand(calibrationCmd)
 	calibrationCmd.AddCommand(calibrationCreateCmd)
 	calibrationCmd.AddCommand(calibrationListCmd)
 
 	calibrationCreateCmd.Flags().String("run-agent", "", "Run agent UUID for the review")
-	calibrationCreateCmd.Flags().Var(new(decimalIntValue), "turn", "Turn index (0 or more)")
+	calibrationCreateCmd.Flags().Var(newDecimal(0), "turn", "Turn index (0 or more)")
 	calibrationCreateCmd.Flags().Float64("score", 0, "Calibration score from 1 to 5")
 	calibrationCreateCmd.Flags().String("rubric-key", "", "Rubric key for the review")
 	calibrationCreateCmd.Flags().String("notes", "", "Notes for the review")

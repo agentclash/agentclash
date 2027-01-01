@@ -18,8 +18,8 @@ func init() {
 	datasetBaselineCreateCmd.Flags().String("label", "", "Optional label, for example the release name")
 	datasetBaselineCreateCmd.MarkFlagRequired("run")
 
-	datasetBaselineListCmd.Flags().Int("limit", 0, "Maximum baselines to return (1-100; 0 = server default of 50)")
-	datasetBaselineListCmd.Flags().Int("offset", 0, "Number of baselines to skip before the first result")
+	datasetBaselineListCmd.Flags().Var(newDecimal(0), "limit", "Maximum baselines to return (1-100; 0 = server default of 50)")
+	datasetBaselineListCmd.Flags().Var(newDecimal(0), "offset", "Number of baselines to skip before the first result")
 }
 
 var datasetBaselineCmd = &cobra.Command{

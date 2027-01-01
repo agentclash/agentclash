@@ -20,13 +20,13 @@ func registerPeerStandingsFlags(cmd *cobra.Command) {
 		false,
 		"Enable live peer-standings injection during the run (requires 2+ agents)",
 	)
-	flags.Int(
+	flags.Var(
+		newDecimal(0),
 		peerStandingsCadenceFlagName,
-		0,
 		"Override peer-standings cadence; minimum steps between standings injections, [1, 10]. 0 uses the backend default.",
 	)
 	flags.Bool(legacyRaceContextFlagName, false, "Deprecated: use --peer-standings")
-	flags.Int(legacyRaceContextCadenceName, 0, "Deprecated: use --peer-standings-cadence")
+	flags.Var(newDecimal(0), legacyRaceContextCadenceName, "Deprecated: use --peer-standings-cadence")
 	_ = flags.MarkDeprecated(legacyRaceContextFlagName, "use --peer-standings instead")
 	_ = flags.MarkDeprecated(legacyRaceContextCadenceName, "use --peer-standings-cadence instead")
 }

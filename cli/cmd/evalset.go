@@ -44,7 +44,7 @@ func init() {
 	evalsetLogsCmd.Flags().String("combination", "", "Filter to a single matrix_key")
 
 	evalsetReportCmd.Flags().String("format", "table", "Output format: table, json, or csv")
-	evalsetListCmd.Flags().Int("limit", 20, "Max eval sets to list")
+	evalsetListCmd.Flags().Var(newDecimal(20), "limit", "Max eval sets to list")
 }
 
 var evalsetCmd = &cobra.Command{
