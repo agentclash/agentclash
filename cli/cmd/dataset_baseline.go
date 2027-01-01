@@ -54,19 +54,21 @@ replace an older one.`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		rc := GetRunContext(cmd)
-		datasetID := args[0]
 		runID, _ := cmd.Flags().GetString("run")
 		deploymentID, _ := cmd.Flags().GetString("deployment")
 		label, _ := cmd.Flags().GetString("label")
 
-		if err := requireUUID("dataset ID", datasetID); err != nil {
+		datasetID, err := canonicalUUID("dataset ID", args[0])
+		if err != nil {
 			return err
 		}
-		if err := requireUUID("--run", runID); err != nil {
+		runID, err = canonicalUUID("--run", runID)
+		if err != nil {
 			return err
 		}
 		if cmd.Flags().Changed("deployment") {
-			if err := requireUUID("--deployment", deploymentID); err != nil {
+			deploymentID, err = canonicalUUID("--deployment", deploymentID)
+			if err != nil {
 				return err
 			}
 		}
@@ -116,8 +118,8 @@ var datasetBaselineListCmd = &cobra.Command{
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		rc := GetRunContext(cmd)
-		datasetID := args[0]
-		if err := requireUUID("dataset ID", datasetID); err != nil {
+		datasetID, err := canonicalUUID("dataset ID", args[0])
+		if err != nil {
 			return err
 		}
 		q, err := listPaginationQuery(cmd)

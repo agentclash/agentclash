@@ -39,8 +39,8 @@ interactive_input_required unless you pass --yes.`,
 	Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		rc := GetRunContext(cmd)
-		wsID := RequireWorkspace(cmd)
-		if err := requireUUID("workspace ID", wsID); err != nil {
+		wsID, err := canonicalUUID("workspace ID", RequireWorkspace(cmd))
+		if err != nil {
 			return err
 		}
 		prompt := fmt.Sprintf("Cancel every active eval set in workspace %s? Standalone runs and agent tryouts continue.", wsID)

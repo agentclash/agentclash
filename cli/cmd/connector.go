@@ -186,10 +186,10 @@ func invalidConnectorConfig(path string, err error) error {
 
 func runConnectorApprove(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	if err := requireUUID("snapshot ID", args[0]); err != nil {
+	snapshotID, err := canonicalUUID("snapshot ID", args[0])
+	if err != nil {
 		return err
 	}
-	snapshotID := uuid.MustParse(args[0]).String()
 	workspaceID := RequireWorkspace(cmd)
 	if yes, _ := cmd.Flags().GetBool("yes"); !yes && nonInteractiveMode() {
 		return confirmLargeEffect(cmd, rc, "")
@@ -263,10 +263,10 @@ func connectorRequestURL(adapter, endpoint string) (string, error) {
 
 func runConnectorRevoke(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	if err := requireUUID("snapshot ID", args[0]); err != nil {
+	snapshotID, err := canonicalUUID("snapshot ID", args[0])
+	if err != nil {
 		return err
 	}
-	snapshotID := uuid.MustParse(args[0]).String()
 	workspaceID := RequireWorkspace(cmd)
 	prompt := fmt.Sprintf("Revoke snapshot %s? New runs and later connector requests that use this snapshot stop. A request that passed its approval check can still finish.", snapshotID)
 	if err := confirmLargeEffect(cmd, rc, prompt); err != nil {

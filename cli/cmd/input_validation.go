@@ -7,14 +7,20 @@ import (
 	"github.com/google/uuid"
 )
 
-// requireUUID rejects a value that is not a UUID before any HTTP call. The
+// canonicalUUID rejects a value that is not a UUID before any HTTP call. The
 // result is an invalid_argument error (exit 64), so an agent can tell a typo
-// apart from a resource that the server cannot find (exit 66).
-func requireUUID(label, value string) error {
-	if _, err := uuid.Parse(value); err == nil {
-		return nil
+// apart from a resource that the server cannot find (exit 66). Send the
+// returned lowercase form, not the input: the input can be a URN, have braces
+// or have no hyphens.
+func canonicalUUID(label, value string) (string, error) {
+	// uuid.Parse drops the first and last of 38 characters without a check, so
+	// it accepts "[...]". uuid.Validate accepts only "{...}".
+	if uuid.Validate(value) == nil {
+		if id, err := uuid.Parse(value); err == nil {
+			return id.String(), nil
+		}
 	}
-	return &cliError{
+	return "", &cliError{
 		Code:    "invalid_argument",
 		Message: fmt.Sprintf("%s must be a UUID, got %q", label, value),
 		Details: map[string]any{"argument": label, "value": value},

@@ -149,8 +149,8 @@ var deploymentDeleteCmd = &cobra.Command{
   agentclash deployment delete <deploymentId> --yes`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		deploymentID := args[0]
-		if err := requireUUID("deploymentId", deploymentID); err != nil {
+		deploymentID, err := canonicalUUID("deploymentId", args[0])
+		if err != nil {
 			return err
 		}
 		wsID := RequireWorkspace(cmd)

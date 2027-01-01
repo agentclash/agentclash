@@ -53,7 +53,7 @@ Use exactly one of these flags.`,
 }
 
 type arenaVoteRequest struct {
-	TaskID           uuid.UUID          `json:"task_id"`
+	TaskID           string             `json:"task_id"`
 	WinnerRunAgentID string             `json:"winner_run_agent_id"`
 	RubricScores     map[string]float64 `json:"rubric_scores,omitempty"`
 }
@@ -107,10 +107,10 @@ func runArenaTasks(cmd *cobra.Command, _ []string) error {
 func runArenaVote(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
 	workspaceID := RequireWorkspace(cmd)
-	if err := requireUUID("task ID", args[0]); err != nil {
+	taskID, err := canonicalUUID("task ID", args[0])
+	if err != nil {
 		return err
 	}
-	taskID, _ := uuid.Parse(args[0])
 
 	hasSide := cmd.Flags().Changed("winner")
 	hasWinnerID := cmd.Flags().Changed("winner-run-agent")
@@ -127,7 +127,7 @@ func runArenaVote(cmd *cobra.Command, args []string) error {
 		if err := requireOneOf("winner", side, arenaWinnerValues); err != nil {
 			return err
 		}
-	} else if err := requireUUID("--winner-run-agent", winnerID); err != nil {
+	} else if winnerID, err = canonicalUUID("--winner-run-agent", winnerID); err != nil {
 		return err
 	}
 	scores, _ := cmd.Flags().GetStringArray("rubric-score")
@@ -136,7 +136,7 @@ func runArenaVote(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	if hasSide {
-		winnerID, err = resolveArenaWinner(cmd, rc, workspaceID, taskID.String(), side)
+		winnerID, err = resolveArenaWinner(cmd, rc, workspaceID, taskID, side)
 		if err != nil {
 			return err
 		}
@@ -210,7 +210,7 @@ func resolveArenaWinner(cmd *cobra.Command, rc *RunContext, workspaceID, taskID,
 			continue
 		}
 		winnerID, _ := task[side+"_run_agent_id"].(string)
-		if _, err := uuid.Parse(winnerID); err != nil {
+		if uuid.Validate(winnerID) != nil {
 			return "", fmt.Errorf("arena task %s has no valid UUID for its %s run agent", taskID, side)
 		}
 		return winnerID, nil

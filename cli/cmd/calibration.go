@@ -87,7 +87,8 @@ func runCalibrationCreate(cmd *cobra.Command, _ []string) error {
 	rc := GetRunContext(cmd)
 	workspaceID := RequireWorkspace(cmd)
 	runAgentID, _ := cmd.Flags().GetString("run-agent")
-	if err := requireUUID("--run-agent", runAgentID); err != nil {
+	runAgentID, err := canonicalUUID("--run-agent", runAgentID)
+	if err != nil {
 		return err
 	}
 	turn, _ := cmd.Flags().GetInt("turn")

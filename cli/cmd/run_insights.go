@@ -52,10 +52,12 @@ The text comes from a model. Compare it with the deterministic ranking from
 		providerAccountID, _ := cmd.Flags().GetString("provider-account")
 		model, _ := cmd.Flags().GetString("model")
 
-		if err := requireUUID("run ID", runID); err != nil {
+		runID, err := canonicalUUID("run ID", runID)
+		if err != nil {
 			return err
 		}
-		if err := requireUUID("--provider-account", providerAccountID); err != nil {
+		providerAccountID, err = canonicalUUID("--provider-account", providerAccountID)
+		if err != nil {
 			return err
 		}
 		model = strings.TrimSpace(model)

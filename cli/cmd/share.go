@@ -136,10 +136,11 @@ func runShareCreate(cmd *cobra.Command, args []string) error {
 	if err := requireOneOf("resource-type", resourceType, shareResourceTypeValues); err != nil {
 		return err
 	}
-	if err := requireUUID("--resource-id", resourceID); err != nil {
+	resourceID, err := canonicalUUID("--resource-id", resourceID)
+	if err != nil {
 		return err
 	}
-	if parsed, _ := uuid.Parse(resourceID); parsed == uuid.Nil {
+	if resourceID == uuid.Nil.String() {
 		return &cliError{
 			Code:    "invalid_argument",
 			Message: "--resource-id must not be the zero UUID",
@@ -300,8 +301,8 @@ func shareExpiry(cmd *cobra.Command) (*time.Time, error) {
 
 func runShareUpdate(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	shareID := args[0]
-	if err := requireUUID("share ID", shareID); err != nil {
+	shareID, err := canonicalUUID("share ID", args[0])
+	if err != nil {
 		return err
 	}
 	enabled, _ := cmd.Flags().GetBool("search-indexing")
@@ -319,8 +320,8 @@ func runShareUpdate(cmd *cobra.Command, args []string) error {
 
 func runShareRevoke(cmd *cobra.Command, args []string) error {
 	rc := GetRunContext(cmd)
-	shareID := args[0]
-	if err := requireUUID("share ID", shareID); err != nil {
+	shareID, err := canonicalUUID("share ID", args[0])
+	if err != nil {
 		return err
 	}
 	if err := confirmLargeEffect(cmd, rc, fmt.Sprintf("Revoke share link %s? The URL stops at once for every person who has it.", shareID)); err != nil {
