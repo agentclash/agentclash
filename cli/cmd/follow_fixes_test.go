@@ -229,3 +229,31 @@ func nonEmptyLines(s string) []string {
 	}
 	return lines
 }
+
+// --timeout must also stop the wait before a GET retry.
+func TestFollowTimeoutStopsRetryWait(t *testing.T) {
+	isolateCLIEnv(t)
+	limited := func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Retry-After", "5")
+		w.WriteHeader(http.StatusTooManyRequests)
+	}
+	srv := fakeAPI(t, map[string]http.HandlerFunc{
+		"GET " + tryoutTestGet: limited,
+		"POST /v1/workspaces/" + tryoutTestWorkspace + "/datasets/ds-1/generate":         jsonHandler(201, map[string]any{"id": "job-1", "status": "running"}),
+		"GET /v1/workspaces/" + tryoutTestWorkspace + "/datasets/ds-1/generations/job-1": limited,
+	})
+	defer srv.Close()
+	for name, args := range map[string][]string{
+		"tryout get":       {"tryout", "get", tryoutTestID},
+		"dataset generate": {"dataset", "generate", "ds-1", "--count", "5", "--provider-account", "pa-1", "--model", "m"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			start := time.Now()
+			err := executeCommand(t, append(args, "--follow", "--timeout", "50ms", "-w", tryoutTestWorkspace), srv.URL)
+			assertCLIErrorCode(t, err, "follow_timeout")
+			if elapsed := time.Since(start); elapsed > 2*time.Second {
+				t.Fatalf("follow stopped after %v, want about 50ms", elapsed)
+			}
+		})
+	}
+}
