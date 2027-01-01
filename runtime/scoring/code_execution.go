@@ -12,6 +12,9 @@ import (
 
 const DefaultCodeExecutionTimeoutMS int64 = 30000
 
+// classifyValidatorErrorOutcome matches on this prefix.
+const runtimeMissingReasonPrefix = "validator runtime is missing"
+
 type CodeExecutionScoringMode string
 
 const (
@@ -38,6 +41,7 @@ type CodeExecutionResult struct {
 	Stderr         string   `json:"stderr,omitempty"`
 	TimedOut       bool     `json:"timed_out,omitempty"`
 	ExecutionError string   `json:"execution_error,omitempty"`
+	MissingCommand string   `json:"missing_command,omitempty"`
 	PassedTests    *int     `json:"passed_tests,omitempty"`
 	FailedTests    *int     `json:"failed_tests,omitempty"`
 	ErrorTests     *int     `json:"error_tests,omitempty"`
@@ -123,6 +127,10 @@ func ComputeCodeExecutionScore(result CodeExecutionResult, cfg CodeExecutionConf
 		}
 	case CodeExecutionScoringPassAtK:
 		return nil, "pass_at_k requires multi-sample execution and is not supported for single run-agent scoring", OutputStateError
+	}
+
+	if result.MissingCommand != "" {
+		return nil, fmt.Sprintf("%s: command %q is not installed in the sandbox, so the agent output was not checked", runtimeMissingReasonPrefix, result.MissingCommand), OutputStateError
 	}
 
 	if result.ExitCode != nil {

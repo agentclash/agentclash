@@ -41,6 +41,7 @@ const (
 	ValidatorOutcomePass           ValidatorOutcomeClass = "pass"
 	ValidatorOutcomeFail           ValidatorOutcomeClass = "fail"
 	ValidatorOutcomeUnavailable    ValidatorOutcomeClass = "unavailable"
+	ValidatorOutcomeRuntimeMissing ValidatorOutcomeClass = "runtime_missing"
 	ValidatorOutcomeInfraError     ValidatorOutcomeClass = "infra_error"
 	ValidatorOutcomePackError      ValidatorOutcomeClass = "pack_error"
 	ValidatorOutcomeEvaluatorError ValidatorOutcomeClass = "evaluator_error"

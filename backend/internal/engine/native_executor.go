@@ -186,6 +186,7 @@ func (e NativeExecutor) Execute(ctx context.Context, executionContext runner.Exe
 			err,
 		)
 	}
+	missingBeforeAgent := findMissingCommandsBeforeAgent(runCtx, session, executionContext)
 	state := loopState{
 		messages:  initialMessages,
 		startedAt: time.Now().UTC(),
@@ -196,7 +197,7 @@ func (e NativeExecutor) Execute(ctx context.Context, executionContext runner.Exe
 		return Result{}, loopErr
 	}
 
-	if verificationResults := collectPostExecutionVerification(runCtx, session, executionContext); len(verificationResults) > 0 {
+	if verificationResults := collectPostExecutionVerification(runCtx, session, executionContext, missingBeforeAgent); len(verificationResults) > 0 {
 		if observerErr := e.observer.OnPostExecutionVerification(runCtx, verificationResults); observerErr != nil {
 			slog.Default().Warn("post-execution verification observer error",
 				"run_id", executionContext.Run.ID,

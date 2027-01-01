@@ -15136,7 +15136,11 @@ components:
           type: string
         outcome_class:
           type: string
-          enum: [pass, fail, unavailable, infra_error, pack_error, evaluator_error]
+          enum: [pass, fail, unavailable, runtime_missing, infra_error, pack_error, evaluator_error]
+          description: >-
+            Why the validator ended this way. `runtime_missing` means that the
+            sandbox does not have a command that the validator needs. It is not
+            an agent failure.
         reason:
           type: string
         normalized_score:
