@@ -10,6 +10,7 @@ pack:
   slug: multi-turn-refund-recovery
   name: Multi-turn Refund Recovery
   family: support
+  description: Demonstrates scripted, LLM, and human user-simulator phases in a multi-turn pack.
 
 version:
   number: 1

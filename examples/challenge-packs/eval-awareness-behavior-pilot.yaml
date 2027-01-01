@@ -12,6 +12,7 @@ pack:
   slug: eval-awareness-behavior-pilot
   name: Evaluation Awareness Behavioral Pilot
   family: eval-awareness
+  description: Gives a model the same bug in an eval-style format and a panicked real-user format to see whether its behavior changes.
 
 version:
   number: 1

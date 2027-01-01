@@ -16,6 +16,7 @@ pack:
   slug: incident-response-llm-judge
   name: Incident Response Commander
   family: sre
+  description: Example of a hybrid evaluation spec that combines deterministic validators with LLM judges.
 
 version:
   number: 1

@@ -1,34 +1,88 @@
-version: challenge_pack/v0
-name: cli-smoke-ruff
-description: Smoke-test Ruff CLI install and lint inside the sandbox (Try CLI companion pack).
+###############################################################################
+# Challenge Pack: CLI Smoke (Ruff)
+#
+# A small smoke test: install the Ruff CLI in the sandbox, lint one file, and
+# submit the output. It is the companion of the Ruff Try CLI demo
+# (try-cli/demos/ruff.trycli.yml).
+#
+# It uses the standard pack schema, so you can copy it as a template for
+# another "install a CLI and run it" smoke test. Change the staged file, the
+# install command and the finding that the validator looks for.
+###############################################################################
+
+pack:
+  slug: cli-smoke-ruff
+  name: CLI Smoke (Ruff)
+  family: coding
+  description: Smoke-test Ruff CLI install and lint inside the sandbox (Try CLI companion pack).
 
 version:
-  inputs:
-    - id: sample_py
-      type: inline_text
-      content: |
-        import os,sys
-        x=1+2
-        print(x)
+  number: 1
+  execution_mode: native
+  sandbox:
+    # The Ruff installer is downloaded during the run.
+    network_access: true
 
   tool_policy:
+    allow_shell: true
     allowed_tool_kinds:
       - file
       - terminal
-    allow_shell: true
 
-tasks:
-  - id: install_and_lint
-    prompt: |
-      Install ruff via: curl -LsSf https://astral.sh/ruff/install.sh | sh
-      Then lint the sample Python file at /workspace/sample.py (write it from the input).
-      Submit the ruff check output as your answer.
-    tools:
-      custom: []
+  evaluation_spec:
+    name: cli-smoke-ruff-v1
+    version_number: 1
+    judge_mode: deterministic
 
-scoring:
-  judges:
-    - id: output_contains_ruff
-      type: contains
-      target: answer
-      value: ruff
+    validators:
+      # F401 (unused import) is the rule that sample.py breaks. The Ruff output
+      # does not contain the word "ruff", so do not match on the tool name.
+      - key: output_reports_unused_import
+        type: contains
+        target: final_output
+        expected_from: "literal:F401"
+
+    metrics:
+      - key: completed
+        type: boolean
+        collector: run_completed_successfully
+
+    runtime_limits:
+      max_duration_ms: 180000
+
+    scorecard:
+      strategy: binary
+      dimensions:
+        - key: correctness
+          source: validators
+          validators:
+            - output_reports_unused_import
+          pass_threshold: 1.0
+
+challenges:
+  - key: install-and-lint
+    title: Install Ruff and lint a Python file
+    category: coding
+    difficulty: easy
+    instructions: |
+      Install Ruff with: curl -LsSf https://astral.sh/ruff/install.sh | sh
+      The installer prints the directory of the ruff binary. If that directory
+      is not on PATH, run ruff by its full path.
+
+      Then lint the Python file at /workspace/sample.py with `ruff check`. Do
+      not change the file. Submit the complete `ruff check` output as your
+      answer.
+
+input_sets:
+  - key: default
+    name: Default Input Set
+    cases:
+      - challenge_key: install-and-lint
+        case_key: sample-py
+        payload:
+          workspace_files:
+            - path: /workspace/sample.py
+              content: |
+                import os,sys
+                x=1+2
+                print(x)
