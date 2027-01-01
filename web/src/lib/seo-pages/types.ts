@@ -5,6 +5,17 @@ export type SeoPageWorkflowStep = {
   text: string;
 };
 
+export type SeoPageStepChecks = {
+  title: string;
+  description: string;
+  rows: Array<{
+    step: string;
+    question: string;
+    agentclash: string;
+    doc: { label: string; href: string };
+  }>;
+};
+
 export type SeoPageFaqItem = {
   question: string;
   answer: string;
@@ -55,6 +66,8 @@ export type SeoPageConfig = {
   proofSectionTitle: string;
   proofSectionDescription: string;
   proofPoints: string[];
+  // Optional table of what to check at each agent step, rendered after the proof points.
+  stepChecks?: SeoPageStepChecks;
   workflowSectionTitle: string;
   workflow: SeoPageWorkflowStep[];
   docsSectionTitle: string;

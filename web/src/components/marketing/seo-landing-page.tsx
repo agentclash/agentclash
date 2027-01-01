@@ -336,6 +336,47 @@ export function SeoLandingPage({ config }: { config: SeoPageConfig }) {
           </div>
         </section>
 
+        {config.stepChecks ? (
+          <section className="border-b border-white/[0.06] px-6 py-20 sm:px-12">
+            <div className="mx-auto max-w-[1440px]">
+              <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+                {config.stepChecks.title}
+              </h2>
+              <p className="mt-5 max-w-[72ch] text-sm leading-7 text-white/55 sm:text-base">
+                {config.stepChecks.description}
+              </p>
+              <div className="mt-10 overflow-x-auto">
+                <table className="w-full min-w-[760px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-white/[0.14] text-sm font-semibold text-white">
+                      <th scope="col" className="w-[16%] py-4 pr-4">Step check</th>
+                      <th scope="col" className="w-[38%] px-3 py-4">What to ask</th>
+                      <th scope="col" className="w-[46%] px-3 py-4">How AgentClash records or scores it</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {config.stepChecks.rows.map((row) => (
+                      <tr key={row.step} className="border-b border-white/[0.06] align-top text-sm leading-6 text-white/70">
+                        <th scope="row" className="py-5 pr-4 font-medium text-white">{row.step}</th>
+                        <td className="px-3 py-5">{row.question}</td>
+                        <td className="px-3 py-5">
+                          {row.agentclash}{" "}
+                          <Link
+                            href={row.doc.href}
+                            className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-white"
+                          >
+                            {row.doc.label}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         <section className="px-6 py-20 sm:px-12">
           <div className="mx-auto max-w-[1440px]">
             <h2 className="text-3xl font-semibold tracking-tight">{config.editorial.title}</h2>
