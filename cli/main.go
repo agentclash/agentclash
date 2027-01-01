@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"github.com/agentclash/agentclash/cli/cmd"
+	"github.com/agentclash/agentclash/cli/internal/output"
 )
 
 // Set via ldflags at build time.
@@ -30,12 +31,13 @@ func main() {
 	var exitErr *cmd.ExitCodeError
 	if errors.As(err, &exitErr) {
 		if !exitErr.Silent() {
-			fmt.Fprintln(os.Stderr, exitErr)
+			fmt.Fprintln(os.Stderr, output.SanitizeControl(exitErr.Error()))
 		}
 		os.Exit(exitErr.Code)
 	}
 
-	fmt.Fprintln(os.Stderr, err)
+	// SanitizeControl keeps newlines, because some CLI errors have many lines.
+	fmt.Fprintln(os.Stderr, output.SanitizeControl(err.Error()))
 	// Same failure-class exit band as JSON mode (RenderError computes it even
 	// when it does not render), so scripts can branch identically either way.
 	os.Exit(code)

@@ -62,7 +62,7 @@ func runEvalsetLogs(cmd *cobra.Command, args []string) error {
 		if line.Err != nil {
 			failedStreams++
 			if !rc.Output.IsStructured() {
-				fmt.Fprintf(os.Stderr, "%s [%s] stream error: %v\n", output.Faint("▸"), line.MatrixKey, line.Err)
+				fmt.Fprintf(os.Stderr, "%s [%s] stream error: %v\n", output.Faint("▸"), output.SanitizeLine(line.MatrixKey), output.SanitizeLine(line.Err.Error()))
 			}
 			// Survive one (or more) run stream failures; keep multiplexing.
 			continue

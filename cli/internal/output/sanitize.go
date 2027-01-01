@@ -1,6 +1,11 @@
 package output
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+
+	"github.com/fatih/color"
+)
 
 // SanitizeControl strips ANSI escape sequences and C0 control bytes from s,
 // preserving only tab (\t) and newline (\n). Use it before printing
@@ -74,4 +79,38 @@ func SanitizeLine(s string) string {
 		return s
 	}
 	return b.String()
+}
+
+// colorSpan matches text in one color of this package (see color.go), with its
+// reset. The text has no other escape sequence.
+var colorSpan = regexp.MustCompile(`(\x1b\[(?:1|2|3[1-6])m)([^\x1b]*)(\x1b\[(?:0|22)m)`)
+
+// sanitizeCell is SanitizeLine for a table cell or a detail value. It keeps the
+// colors that the CLI adds, for example with StatusColor.
+func sanitizeCell(s string) string {
+	if color.NoColor {
+		return SanitizeLine(s)
+	}
+	var b strings.Builder
+	last := 0
+	for _, m := range colorSpan.FindAllStringSubmatchIndex(s, -1) {
+		b.WriteString(SanitizeLine(s[last:m[0]]))
+		b.WriteString(s[m[2]:m[3]])
+		b.WriteString(SanitizeLine(s[m[4]:m[5]]))
+		b.WriteString(s[m[6]:m[7]])
+		last = m[1]
+	}
+	b.WriteString(SanitizeLine(s[last:]))
+	return b.String()
+}
+
+func sanitizeRows(rows [][]string) [][]string {
+	clean := make([][]string, len(rows))
+	for i, row := range rows {
+		clean[i] = make([]string, len(row))
+		for j, cell := range row {
+			clean[i][j] = sanitizeCell(cell)
+		}
+	}
+	return clean
 }

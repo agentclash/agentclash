@@ -220,5 +220,5 @@ func (f *Formatter) PrintError(msg string) {
 
 // PrintDetail prints a key-value detail line to stdout (for `get` commands in table mode).
 func (f *Formatter) PrintDetail(key, value string) {
-	fmt.Fprintf(f.writer, "%-20s %s\n", Bold(key+":"), value)
+	fmt.Fprintf(f.writer, "%-20s %s\n", Bold(SanitizeLine(key)+":"), sanitizeCell(value))
 }
